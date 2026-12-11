@@ -22,7 +22,7 @@ En el prototipo, el corte a la vista compacta está en 760 px, para que la lista
 | Crear ticket | **FAB** en el rail | Es la acción que inicia el trabajo: Material 3 ubica la acción principal de la pantalla en el FAB |
 | Formulario de ticket nuevo | **Side sheet** en pantallas anchas, a pantalla completa en celular | Se completa sin perder de vista la lista |
 | Buscar | **Search bar** | Un solo campo para título o id (MDA-1 R5 y R9) |
-| Filtros | **Filter chips** con menú desplegable; "Vencidos" es un chip de encendido y apagado | Los chips de filtro muestran el filtro activo con un tilde y se combinan (MDA-1 R8) |
+| Filtros | **Filter chips** con menú desplegable; "Vencidos" es un chip de encendido y apagado | Los chips de filtro muestran el filtro activo con un tilde y se combinan (MDA-1 R8). Si no entran en una línea, pasan a la siguiente: un filtro que no se ve no se usa. |
 | Orden | Filter chip con menú: "Vence antes" o "Más reciente" | Hace visible el orden actual |
 | Filas de ticket | **List item** de tres líneas | Tres niveles de información (ver la revisión de UX, sección 4) |
 | Asignar en la fila, Tomar | **Filled tonal button** | Es una acción importante pero no la principal de la pantalla: Material 3 usa tonal para eso |

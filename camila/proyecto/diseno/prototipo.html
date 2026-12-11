@@ -70,7 +70,7 @@ button{cursor:pointer;border:0;background:none}
 .search{display:flex;align-items:center;gap:12px;height:56px;padding:0 16px;border-radius:28px;background:var(--c-high);margin-top:12px}
 .search input{flex:1;border:0;background:none;outline:none;font-size:16px;height:100%}
 .search:focus-within{outline:3px solid var(--pri);outline-offset:0}
-.chips{display:flex;gap:8px;padding:4px 16px 12px;overflow-x:auto;scrollbar-width:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:4px 16px 12px}
 .chip{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 16px;border-radius:8px;border:1px solid var(--outline-v);color:var(--on-surf-v);white-space:nowrap;flex:none}
 .chip:hover{background:color-mix(in srgb,var(--on-surf-v) 8%,transparent)}
 .chip.on{background:var(--sec-c);color:var(--on-sec-c);border-color:transparent;padding-inline-start:8px}
