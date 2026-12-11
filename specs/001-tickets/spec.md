@@ -78,4 +78,9 @@ Siguen abiertas, además:
 - Listar tickets: historia de usuario de listado, criterio R3.
 - Un ticket creado sigue disponible para una consulta que lo alcance: criterio R4.
 - Obtener un ticket y listarlos son dos consultas distintas: criterio R5.
-- Tests: no hay. Cada `R<n>` todavía no tiene un test. La fase no está cubierta.
+- Tests: cada `R<n>` tiene al menos un test. Detalle en [pr.md](pr.md#trazabilidad).
+  - R1: [tests/test_r1_crear_ticket.py](../../tests/test_r1_crear_ticket.py).
+  - R2: [tests/test_r2_obtener_ticket.py](../../tests/test_r2_obtener_ticket.py).
+  - R3: [tests/test_r3_listar_tickets.py](../../tests/test_r3_listar_tickets.py).
+  - R4: [tests/test_r4_conservar_ticket.py](../../tests/test_r4_conservar_ticket.py).
+  - R5: [tests/test_r5_consultas_separadas.py](../../tests/test_r5_consultas_separadas.py).

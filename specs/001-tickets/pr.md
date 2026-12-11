@@ -1,7 +1,7 @@
 # PR — MDA-1 Crear y consultar tickets
 
-**Rama:** `MDA-1-tickets` → `mesa-de-ayuda` (base, sin `main` ni remoto).
-**Estado:** listo para revisión humana. No se hizo merge ni push.
+**Rama:** `Curso-IA-Agus` → `main`.
+**Estado:** los commits T1 a T7 ya están en `origin/main` sin haber pasado por Merge Request (ver "Revisión solicitada"). Pendiente la revisión humana a posteriori.
 
 ## Resumen
 
@@ -23,14 +23,14 @@ Historia MDA-1 → Criterio R<n> → Test → Implementación → Commit → PR.
 
 | Tarea | Commit | Mensaje |
 |---|---|---|
-| Docs | `c0d7920` | MDA-1: plan de implementación, desglose de tareas y README del encargo |
-| T1 | `f901310` | MDA-1 T1: estructura del proyecto, configuración por entorno y pytest |
-| T2 | `68a84fc` | MDA-1 T2: R1 crear ticket (parcial) |
-| T3 | `dbbafcf` | MDA-1 T3: R2 obtener ticket por ID |
-| T4 | `9427d6f` | MDA-1 T4: R3 listar tickets (cierra T2) |
-| T5 | `af1fe35` | MDA-1 T5: R4 conservar ticket (caracterización) |
-| T6 | `13303c5` | MDA-1 T6: R5 consultas separadas (caracterización) |
-| T7 | (este commit) | MDA-1 T7: trazabilidad y texto del PR |
+| Docs | `ba74ada` | MDA-1: plan de implementación, desglose de tareas y README del encargo |
+| T1 | `e7fa41c` | MDA-1 T1: estructura del proyecto, configuración por entorno y pytest |
+| T2 | `b3273cb` | MDA-1 T2: R1 crear ticket (parcial) |
+| T3 | `d1227df` | MDA-1 T3: R2 obtener ticket por ID |
+| T4 | `fd7de83` | MDA-1 T4: R3 listar tickets (cierra T2) |
+| T5 | `3b85fba` | MDA-1 T5: R4 conservar ticket (caracterización) |
+| T6 | `ff5c64a` | MDA-1 T6: R5 consultas separadas (caracterización) |
+| T7 | `d745df1` | MDA-1 T7: trazabilidad y texto del PR |
 
 ## Decisiones técnicas
 
@@ -51,7 +51,7 @@ Historia MDA-1 → Criterio R<n> → Test → Implementación → Commit → PR.
 
 ## Cambios en el spec
 
-Ninguno. `specs/001-tickets/spec.md` no fue modificado. El contrato del ticket (D8) está en `plan.md`, no en el spec.
+Solo la sección 6 (trazabilidad) de `specs/001-tickets/spec.md`, que decía que no había tests y ahora enlaza los tests de cada `R<n>`. Los criterios no cambiaron. El contrato del ticket (D8) está en `plan.md`, no en el spec.
 
 ## Tests ejecutados
 
@@ -78,6 +78,7 @@ Ninguno. `specs/001-tickets/spec.md` no fue modificado. El contrato del ticket (
 
 ## Revisión solicitada
 
+- Revisar a posteriori los commits `ba74ada` a `d745df1`, que entraron a `main` sin Merge Request. La constitución (sección 5, punto 9) exige revisión humana antes de marcar la fase.
 - Confirmar o reemplazar D8 con Martín.
 - Aprobar el desvío D1 o pedir PostgreSQL antes del merge.
 - Decidir si el título de solo espacios se rechaza.
