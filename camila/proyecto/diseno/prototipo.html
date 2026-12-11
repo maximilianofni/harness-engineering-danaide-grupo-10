@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mesa de Ayuda: prototipo Material 3</title>
+<meta name="claude:search" content="Prototipo navegable de una mesa de ayuda con Material Design 3. Se elige con qué rol entrar (admin, soporte u operaciones) y se crean, asignan, responden, escalan y finalizan tickets, con plazos de SLA, avisos de vencidos y reportes. Tiene navigation rail, vista lista y detalle, chips de filtro y diálogos al estilo Material.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0..1,0&display=block">
+<style>
+/* Material 3 · esquema base del kit (semilla #6750A4), claro y oscuro */
+:root{color-scheme:light dark;
+--pri:light-dark(#6750A4,#D0BCFF);--on-pri:light-dark(#FFFFFF,#381E72);
+--pri-c:light-dark(#EADDFF,#4F378B);--on-pri-c:light-dark(#4F378B,#EADDFF);
+--sec-c:light-dark(#E8DEF8,#4A4458);--on-sec-c:light-dark(#4A4458,#E8DEF8);
+--ter-c:light-dark(#FFD8E4,#633B48);--on-ter-c:light-dark(#633B48,#FFD8E4);
+--err:light-dark(#B3261E,#F2B8B5);--err-c:light-dark(#F9DEDC,#8C1D18);--on-err-c:light-dark(#8C1D18,#F9DEDC);
+--surf:light-dark(#FEF7FF,#141218);--on-surf:light-dark(#1D1B20,#E6E0E9);--on-surf-v:light-dark(#49454F,#CAC4D0);
+--c-lowest:light-dark(#FFFFFF,#0F0D13);--c-low:light-dark(#F7F2FA,#1D1B20);--c:light-dark(#F3EDF7,#211F26);--c-high:light-dark(#ECE6F0,#2B2930);--c-highest:light-dark(#E6E0E9,#36343B);
+--outline:light-dark(#79747E,#938F99);--outline-v:light-dark(#CAC4D0,#49454F);
+--inv-surf:light-dark(#322F35,#E6E0E9);--inv-on:light-dark(#F5EFF7,#322F35);--inv-pri:light-dark(#D0BCFF,#6750A4);
+--scrim:rgb(0 0 0/.32)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--surf);color:var(--on-surf);font:14px/20px Roboto,system-ui,sans-serif;letter-spacing:.25px;overflow:hidden;display:flex;flex-direction:column}
+button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+.ms{font-family:'Material Symbols Outlined';font-size:24px;line-height:1;font-weight:400;font-style:normal;display:inline-block;white-space:nowrap;direction:ltr;-webkit-font-smoothing:antialiased;font-feature-settings:'liga';flex:none;width:1em;overflow:hidden}
+.ms.s18{font-size:18px}.ms.fill{font-variation-settings:'FILL' 1}
+/* Escala tipográfica M3 */
+.headline-s{font-size:24px;line-height:32px;font-weight:400;letter-spacing:0;margin:0}
+.title-l{font-size:22px;line-height:28px;font-weight:400;letter-spacing:0;margin:0}
+.title-m{font-size:16px;line-height:24px;font-weight:500;letter-spacing:.15px;margin:0}
+.title-s{font-size:14px;line-height:20px;font-weight:500;letter-spacing:.1px;margin:0}
+.label-m{font-size:13px;line-height:16px;font-weight:500;letter-spacing:.5px}
+.body-l{font-size:16px;line-height:24px}
+.muted{color:var(--on-surf-v)}
+
+/* Barra del prototipo (no es parte de la interfaz) */
+.proto{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:8px 16px;background:var(--inv-surf);color:var(--inv-on)}
+.proto b{font-weight:500}
+.proto .seg{display:flex;flex-wrap:wrap;gap:4px}
+.proto button{padding:6px 12px;border-radius:16px;border:1px solid color-mix(in srgb,var(--inv-on) 40%,transparent);min-height:32px}
+.proto button[aria-pressed=true]{background:var(--inv-pri);color:var(--inv-surf);border-color:var(--inv-pri)}
+.proto .clock{margin-inline-start:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+/* Estructura: navigation rail + lista + detalle (layout canónico list-detail) */
+.app{flex:1;display:flex;min-height:0}
+.rail{width:96px;flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 0;background:var(--surf)}
+.fab{display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:16px;background:var(--pri-c);color:var(--on-pri-c);box-shadow:0 1px 3px rgb(0 0 0/.3),0 4px 8px 3px rgb(0 0 0/.15);margin-bottom:20px}
+.fab:hover{filter:brightness(.96)}
+.dest{display:flex;flex-direction:column;align-items:center;gap:4px;width:80px;padding:0 0 4px;color:var(--on-surf-v)}
+.dest .ind{position:relative;width:56px;height:32px;border-radius:16px;display:flex;align-items:center;justify-content:center}
+.dest:hover .ind{background:var(--c-highest)}
+.dest[aria-current=page]{color:var(--on-surf)}
+.dest[aria-current=page] .ind{background:var(--sec-c);color:var(--on-sec-c)}
+.dest[aria-current=page] .ms{font-variation-settings:'FILL' 1}
+.badge{position:absolute;top:-2px;left:30px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--err);color:light-dark(#fff,#601410);font-size:11px;line-height:16px;font-weight:500;text-align:center}
+.panes{flex:1;display:flex;gap:12px;padding:0 12px 12px 0;min-height:0}
+.pane{background:var(--c-low);border-radius:16px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.listpane{flex:0 0 400px}
+.detail{flex:1}
+.single{flex:1;overflow:auto}
+
+/* Lista */
+.lhead{padding:16px 16px 8px}
+.search{display:flex;align-items:center;gap:12px;height:56px;padding:0 16px;border-radius:28px;background:var(--c-high);margin-top:12px}
+.search input{flex:1;border:0;background:none;outline:none;font-size:16px;height:100%}
+.search:focus-within{outline:3px solid var(--pri);outline-offset:0}
+.chips{display:flex;gap:8px;padding:4px 16px 12px;overflow-x:auto;scrollbar-width:none}
+.chip{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 16px;border-radius:8px;border:1px solid var(--outline-v);color:var(--on-surf-v);white-space:nowrap;flex:none}
+.chip:hover{background:color-mix(in srgb,var(--on-surf-v) 8%,transparent)}
+.chip.on{background:var(--sec-c);color:var(--on-sec-c);border-color:transparent;padding-inline-start:8px}
+.chip .ms{font-size:18px}
+.list{flex:1;overflow:auto;padding:0 8px 8px;margin:0;list-style:none}
+.row{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;padding:12px;border-radius:12px;position:relative}
+.row:hover{background:color-mix(in srgb,var(--on-surf) 6%,transparent)}
+.row[aria-current=true]{background:var(--sec-c);color:var(--on-sec-c)}
+.row .main{flex:1;display:flex;flex-direction:column;gap:2px}
+.row .l1{display:flex;gap:8px;align-items:baseline}
+.row .l1 .title-m{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .meta{color:var(--on-surf-v);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.row[aria-current=true] .meta{color:inherit}
+.prio{display:inline-flex;align-items:center;gap:2px}
+.risk{display:inline-flex;align-items:center;gap:4px;font-weight:500}
+.risk.warn{color:var(--on-ter-c);background:var(--ter-c);border-radius:6px;padding:0 6px 0 4px}
+.risk.err{color:var(--on-err-c);background:var(--err-c);border-radius:6px;padding:0 6px 0 4px}
+.lvl{border:1px solid var(--outline);border-radius:4px;padding:0 4px;font-size:12px;line-height:16px;font-weight:500}
+.empty{padding:48px 24px;text-align:center;color:var(--on-surf-v)}
+.empty .ms{font-size:48px;display:block;margin:0 auto 12px;opacity:.6}
+
+/* Botones M3 */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 24px;border-radius:20px;font-weight:500;font-size:14px;letter-spacing:.1px;white-space:nowrap}
+.btn .ms{font-size:18px}
+.filled{background:var(--pri);color:var(--on-pri)}
+.tonal{background:var(--sec-c);color:var(--on-sec-c)}
+.outlined{border:1px solid var(--outline);color:var(--pri)}
+.text{color:var(--pri);padding:0 12px}
+.btn:hover{filter:brightness(.95)}
+.btn:disabled{background:color-mix(in srgb,var(--on-surf) 12%,transparent);color:color-mix(in srgb,var(--on-surf) 38%,transparent);border-color:transparent;cursor:default;filter:none}
+.icon-btn{width:40px;height:40px;border-radius:20px;display:inline-flex;align-items:center;justify-content:center;color:var(--on-surf-v)}
+.icon-btn:hover{background:color-mix(in srgb,var(--on-surf-v) 8%,transparent)}
+.row .btn{height:36px;padding:0 16px;align-self:center}
+
+/* Detalle */
+.dscroll{flex:1;overflow:auto;padding:16px 24px 24px}
+.dtop{display:flex;align-items:center;gap:4px;padding:8px 8px 0 12px}
+.dtop .sp{flex:1}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 16px}
+.tag{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px 0 8px;border-radius:8px;border:1px solid var(--outline-v);color:var(--on-surf-v)}
+.tag .ms{font-size:18px}
+.next{display:flex;gap:12px;align-items:flex-start;padding:16px;border-radius:12px;background:var(--c-highest);margin-bottom:16px}
+.next.warn{background:var(--ter-c);color:var(--on-ter-c)}
+.next.err{background:var(--err-c);color:var(--on-err-c)}
+.next .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.sla{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:20px}
+.slabox{padding:12px 16px;border-radius:12px;border:1px solid var(--outline-v)}
+.bar{height:4px;border-radius:2px;background:var(--sec-c);margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--pri);border-radius:2px}
+.bar.warn i{background:light-dark(#7D5260,#EFB8C8)}.bar.err i{background:var(--err)}
+h3.sect{font-size:14px;line-height:20px;font-weight:500;color:var(--on-surf-v);margin:20px 0 8px}
+.desc{margin:0;white-space:pre-wrap}
+.resol{padding:16px;border-radius:12px;background:var(--pri-c);color:var(--on-pri-c);margin-bottom:16px}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:flex;gap:12px;padding:8px 0}
+.tl .av{width:32px;height:32px;border-radius:16px;flex:none;display:flex;align-items:center;justify-content:center;background:var(--c-highest);color:var(--on-surf-v);font-size:13px;font-weight:500}
+.tl .msg{flex:1;padding:12px 16px;border-radius:4px 16px 16px 16px;background:var(--c-highest)}
+.tl .evt{flex:1;color:var(--on-surf-v);padding-top:6px}
+.composer{border-top:1px solid var(--outline-v);padding:12px 16px;background:var(--c-low)}
+.composer .box{display:flex;gap:12px;align-items:flex-end}
+.composer .note{display:flex;gap:8px;align-items:center;color:var(--on-surf-v);padding:8px 4px}
+.field{position:relative;flex:1;display:flex;flex-direction:column}
+.field textarea,.field input,.field select{width:100%;border:1px solid var(--outline);border-radius:4px;background:transparent;padding:16px;font-size:16px;line-height:24px;outline:none;resize:vertical}
+.field textarea:focus,.field input:focus,.field select:focus{border:2px solid var(--pri);padding:15px}
+.field label{font-size:12px;line-height:16px;color:var(--on-surf-v);margin-bottom:4px}
+.field .sup{font-size:12px;line-height:16px;color:var(--on-surf-v);padding:4px 16px 0}
+.field.bad textarea,.field.bad input,.field.bad select{border:2px solid var(--err);padding:15px}
+.field.bad .sup{color:var(--err)}
+.field select option{background:var(--c-high);color:var(--on-surf)}
+.back{display:none}
+
+/* Diálogo, menú, hoja lateral, snackbar */
+.scrim{position:fixed;inset:0;background:var(--scrim);display:none;align-items:center;justify-content:center;padding:24px;z-index:20}
+.scrim.open{display:flex}
+.dialog{width:min(560px,100%);background:var(--c-high);border-radius:28px;padding:24px;display:flex;flex-direction:column;gap:16px;box-shadow:0 4px 12px rgb(0 0 0/.25)}
+.dialog .btns{display:flex;justify-content:flex-end;gap:8px}
+.menu{position:fixed;z-index:30;min-width:240px;max-width:320px;background:var(--c);border-radius:4px;padding:8px 0;box-shadow:0 2px 6px rgb(0 0 0/.2),0 6px 16px rgb(0 0 0/.15);display:none}
+.menu.open{display:block}
+.menu .mhead{padding:8px 16px;color:var(--on-surf-v);font-size:12px;line-height:16px}
+.menu button{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:0 16px;text-align:left}
+.menu button:hover,.menu button:focus-visible{background:color-mix(in srgb,var(--on-surf) 8%,transparent);outline:none}
+.menu button[aria-checked=true]{background:var(--sec-c);color:var(--on-sec-c)}
+.menu .sub{margin-inline-start:auto;color:var(--on-surf-v);font-size:12px}
+.sheet{position:fixed;top:0;right:0;bottom:0;width:min(400px,100%);background:var(--c-low);z-index:25;border-radius:16px 0 0 16px;box-shadow:0 4px 16px rgb(0 0 0/.2);transform:translateX(105%);transition:transform .25s;display:flex;flex-direction:column}
+.sheet.open{transform:none}
+.sheet form{flex:1;overflow:auto;padding:8px 24px 24px;display:flex;flex-direction:column;gap:16px}
+.sheet .sh{display:flex;align-items:center;gap:8px;padding:16px 16px 8px 24px}
+.sheet .sh h2{flex:1}
+.sheet .foot{display:flex;justify-content:flex-start;gap:8px;padding:16px 24px;border-top:1px solid var(--outline-v)}
+.snack{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(150%);min-width:288px;max-width:min(560px,calc(100% - 32px));background:var(--inv-surf);color:var(--inv-on);border-radius:4px;padding:14px 16px;box-shadow:0 3px 8px rgb(0 0 0/.3);transition:transform .2s,visibility .2s;z-index:40;visibility:hidden}
+.snack.open{transform:translateX(-50%);visibility:visible}
+
+/* Reportes */
+.rep{padding:24px;max-width:1100px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{text-align:left;padding:16px;border-radius:12px;border:1px solid var(--outline-v);background:var(--surf);display:flex;flex-direction:column;gap:4px}
+button.card:hover{background:var(--c)}
+.big{font-size:36px;line-height:44px;font-weight:400}
+.segbtn{display:inline-flex;border:1px solid var(--outline);border-radius:20px;overflow:hidden;margin:4px 0 16px}
+.segbtn button{height:40px;padding:0 16px;display:flex;align-items:center;gap:8px;font-weight:500;border-inline-start:1px solid var(--outline)}
+.segbtn button:first-child{border:0}
+.segbtn button[aria-pressed=true]{background:var(--sec-c);color:var(--on-sec-c)}
+.ptable{width:100%;border-collapse:collapse;margin-top:8px}
+.ptable th{text-align:left;font-weight:500;color:var(--on-surf-v);padding:8px;border-bottom:1px solid var(--outline-v)}
+.ptable td{padding:10px 8px;border-bottom:1px solid var(--outline-v);vertical-align:middle}
+.hbar{display:flex;align-items:center;gap:8px}
+.hbar .t{flex:1;height:8px;border-radius:4px;background:var(--c-highest);overflow:hidden;min-width:60px}
+.hbar .t i{display:block;height:100%;background:var(--pri)}
+.dates{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.dates .field{flex:0 1 200px}
+.navbar{display:none}
+
+/* Ventana compacta: barra de navegación abajo y lista o detalle a pantalla completa */
+@media (max-width:760px){
+ .rail{display:none}
+ .navbar{display:flex;justify-content:space-around;background:var(--c);padding:12px 0 16px;flex:none}
+ .navbar .dest{width:auto;flex:1}
+ .panes{padding:0}
+ .pane{border-radius:0}
+ .listpane{flex:1}
+ .detail{display:none}
+ .app.showdetail .listpane{display:none}
+ .app.showdetail .detail{display:flex}
+ .back{display:inline-flex}
+ .fabm{position:fixed;right:16px;bottom:96px;z-index:5;margin:0}
+ .proto{font-size:13px}
+}
+@media (min-width:761px){.fabm{display:none}}
+@media (prefers-reduced-motion:reduce){.sheet,.snack{transition:none}}
+</style>
+</head>
+<body>
+<div class="proto" role="region" aria-label="Controles del prototipo">
+  <b>Prototipo</b><span>Datos de ejemplo: personas, clientes y tickets inventados.</span>
+  <span>Ver como:</span>
+  <div class="seg" id="roles"></div>
+  <div class="clock"><span id="now"></span><button id="tick" type="button">Avanzar 1 hora</button><button id="reset" type="button">Reiniciar</button></div>
+</div>
+<div class="app" id="app">
+  <nav class="rail" id="rail" aria-label="Navegación principal"></nav>
+  <main class="panes" id="panes"></main>
+</div>
+<nav class="navbar" id="navbar" aria-label="Navegación principal"></nav>
+<div class="scrim" id="scrim"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlgT" id="dlg"></div></div>
+<div class="menu" id="menu" role="menu"></div>
+<aside class="sheet" id="sheet" aria-labelledby="shT" aria-hidden="true"></aside>
+<div class="snack" id="snack" role="status" aria-live="polite"></div>
+
+<script>
+{
+const P={laura:{n:'Laura Gómez',rol:'admin'},ana:{n:'Ana Pérez',rol:'soporte',nv:1},diego:{n:'Diego Sosa',rol:'soporte',nv:1},bruno:{n:'Bruno Díaz',rol:'soporte',nv:2},carla:{n:'Carla Ruiz',rol:'soporte',nv:3},sofia:{n:'Sofía Méndez',rol:'ops'}};
+const ROLES=[['laura','Laura · admin'],['ana','Ana · soporte N1'],['bruno','Bruno · soporte N2'],['sofia','Sofía · operaciones']];
+const PRIO={urgente:{i:'keyboard_double_arrow_up',l:'Urgente',p:[60,240]},alta:{i:'keyboard_arrow_up',l:'Alta',p:[240,1440]},media:{i:'drag_handle',l:'Media',p:[480,4320]},baja:{i:'keyboard_arrow_down',l:'Baja',p:[1440,7200]}};
+const EST={abierto:{i:'radio_button_unchecked',l:'Abierto'},asignado:{i:'person',l:'Asignado'},respondido:{i:'mark_chat_read',l:'Respondido'},finalizado:{i:'check_circle',l:'Finalizado'}};
+const M=60000,H=60*M,D=24*H;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const ini=n=>n.split(' ').map(w=>w[0]).join('').slice(0,2);
+let S;
+
+function seed(){
+  const now=new Date(2026,11,11,10,0).getTime();
+  const tk=[];
+  const add=(o)=>{const t=Object.assign({estado:'abierto',nivel:1,asig:null,r1:null,fin:null,finPor:null,resol:null,slaRfin:null,v1m:null,vRm:null,act:[]},o);t.creado=now-o.hace;delete t.hace;t.act.unshift({k:'evt',at:t.creado,txt:'Ticket creado'});tk.push(t);return t};
+  // tickets viejos, ya cerrados, para que los reportes tengan datos
+  const viejos=[['urgente',3,true,true],['alta',4,true,false],['media',5,true,true],['baja',6,false,true],['alta',2,true,true],['media',8,true,true],['urgente',12,false,false],['baja',20,true,true]];
+  viejos.forEach(([pr,d,ok1,okR],i)=>{const p=PRIO[pr].p;const c=now-d*D;const r1=c+(ok1?p[0]*.5:p[0]*1.4)*M;const fin=c+(okR?p[1]*.7:p[1]*1.3)*M;
+    const t=add({id:'T-'+(990+i),t:['Ajuste de permisos','Alta de usuario','Error en factura','Cambio de clave','Backup fallido','Monitor sin señal','Caída del servidor','Consulta de horarios'][i],cli:['Estudio Norte','Colegio Arce','Panadería Sol','Ferretería Río'][i%4],cat:['Acceso','Acceso','Facturación','Acceso','Sistema','Hardware','Red','Consulta'][i],prio:pr,desc:'Ticket de ejemplo ya resuelto.',hace:now-c,estado:'finalizado',asig:'diego',r1,fin,finPor:'diego',resol:'Se resolvió y el cliente confirmó que funciona.',slaRfin:okR?'cumplido':'incumplido'});
+    if(!ok1)t.v1m=c+p[0]*M;if(!okR)t.vRm=c+p[1]*M;});
+  add({id:'T-1001',t:'La impresora fiscal no imprime',cli:'Ferretería Río',cat:'Hardware',prio:'urgente',desc:'Desde esta mañana la impresora fiscal de la caja 1 no imprime tickets. Ya la reiniciamos.',hace:50*M});
+  const t2=add({id:'T-1002',t:'No puedo entrar al sistema',cli:'Estudio Norte',cat:'Acceso',prio:'alta',desc:'Dos personas del estudio no pueden iniciar sesión desde ayer.',hace:2*H,estado:'asignado',asig:'ana'});
+  t2.act.push({k:'evt',at:t2.creado+10*M,txt:'Laura Gómez lo asignó a Ana Pérez'});
+  const t3=add({id:'T-1003',t:'Factura duplicada en el sistema',cli:'Panadería Sol',cat:'Facturación',prio:'media',desc:'La factura 0001-00045 aparece dos veces en el listado.',hace:10*H,estado:'respondido',asig:'ana',r1:now-9*H});
+  t3.act.push({k:'evt',at:t3.creado+20*M,txt:'Laura Gómez lo asignó a Ana Pérez'},{k:'resp',who:'ana',at:now-9*H,txt:'Hola, ya vimos el duplicado. Estamos revisando de dónde sale y te aviso hoy.'});
+  const t4=add({id:'T-1004',t:'Se cae la red de la sucursal',cli:'Colegio Arce',cat:'Red',prio:'urgente',desc:'La red de la sucursal centro se corta cada 10 minutos.',hace:3*H,estado:'asignado',asig:'ana'});
+  t4.act.push({k:'evt',at:t4.creado+5*M,txt:'Laura Gómez lo asignó a Ana Pérez'});
+  const t5=add({id:'T-1005',t:'Error al exportar reportes',cli:'Estudio Norte',cat:'Sistema',prio:'alta',desc:'Al exportar a Excel aparece "error 500".',hace:5*H,nivel:2,r1:now-4.5*H});
+  t5.act.push({k:'evt',at:t5.creado+10*M,txt:'Laura Gómez lo asignó a Diego Sosa'},{k:'resp',who:'diego',at:now-4.5*H,txt:'Lo estamos revisando. ¿Nos pasás una captura del error?'},{k:'evt',at:now-4*H,txt:'Diego Sosa lo escaló a nivel 2: "Probé reinstalar el módulo; el error viene del servidor."'});
+  const t7=add({id:'T-1007',t:'Lentitud en la terminal 3',cli:'Ferretería Río',cat:'Hardware',prio:'media',desc:'La terminal 3 tarda varios minutos en abrir el sistema.',hace:20*H,estado:'respondido',asig:'bruno',nivel:2,r1:now-19*H});
+  t7.act.push({k:'evt',at:t7.creado+30*M,txt:'Escalado a nivel 2'},{k:'evt',at:t7.creado+40*M,txt:'Bruno Díaz lo tomó'},{k:'resp',who:'bruno',at:now-19*H,txt:'Vamos a revisar la terminal en remoto mañana a las 9.'});
+  add({id:'T-1008',t:'Consulta por la nueva sucursal',cli:'Colegio Arce',cat:'Consulta',prio:'baja',desc:'Queremos saber qué hace falta para sumar la sucursal oeste.',hace:30*M});
+  S={me:'laura',view:'sin',sel:null,now,tk,avisos:[],seen:0,f:{q:'',prio:'',cli:'',cat:'',estado:'',nivel:'',venc:false},orden:null,per:'7',d1:'',d2:''};
+  check();
+}
+const venc=(t,i)=>t.creado+PRIO[t.prio].p[i]*M;
+const plazo=(t,i)=>PRIO[t.prio].p[i]*M;
+function dur(ms){ms=Math.abs(ms);const m=Math.round(ms/M);if(m<60)return m+' min';const h=Math.floor(m/60),r=m%60;if(h<10)return h+' h'+(r?' '+r+' min':'');if(h<48)return h+' h';return Math.round(h/24)+' días'}
+const fmt=ms=>{const d=new Date(ms);return d.getDate()+'/'+(d.getMonth()+1)+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+function sla(t,i){ // estado de cada SLA (MDA-4)
+  if(i===0){if(t.r1)return t.r1<=venc(t,0)?'cumplido':'incumplido';return S.now>venc(t,0)?'incumplido':'en curso'}
+  if(t.slaRfin)return t.slaRfin;return S.now>venc(t,1)?'incumplido':'en curso'}
+function riesgo(t){ // el único indicador de tiempo que se muestra en la fila
+  if(t.estado==='finalizado')return null;
+  const i=t.r1?1:0,lab=i?'Resolución':'1ª respuesta',rest=venc(t,i)-S.now;
+  if(rest<0)return{c:'err',i:'error',txt:'Venció '+lab.toLowerCase()+' hace '+dur(rest)};
+  if(rest<plazo(t,i)*.25)return{c:'warn',i:'schedule',txt:lab+' vence en '+dur(rest)};
+  return{c:'',i:'schedule',txt:lab+' vence en '+dur(rest)}}
+function check(){ // marca vencidos y crea avisos (MDA-6)
+  for(const t of S.tk){
+    if(!t.r1&&!t.v1m&&S.now>venc(t,0)){t.v1m=venc(t,0);t.act.push({k:'evt',at:t.v1m,txt:'Venció el plazo de 1ª respuesta',w:1});S.avisos.unshift({id:t.id,sla:'1ª respuesta',at:t.v1m})}
+    if(t.estado!=='finalizado'&&!t.vRm&&S.now>venc(t,1)){t.vRm=venc(t,1);t.act.push({k:'evt',at:t.vRm,txt:'Venció el plazo de resolución',w:1});S.avisos.unshift({id:t.id,sla:'resolución',at:t.vRm})}
+  }
+
+}
+const me=()=>P[S.me];
+const tkt=id=>S.tk.find(t=>t.id===id);
+function views(){const u=me();
+  if(u.rol==='admin')return[{id:'sin',l:'Sin asignar',i:'inbox'},{id:'avisos',l:'Avisos',i:'notifications'},{id:'todos',l:'Todos',i:'list'},{id:'rep',l:'Reportes',i:'bar_chart'}];
+  if(u.rol==='ops')return[{id:'rep',l:'Reportes',i:'bar_chart'},{id:'todos',l:'Todos',i:'list'}];
+  const v=[{id:'mis',l:'Mis tickets',i:'assignment_ind'}];if(u.nv>1)v.push({id:'tomar',l:'Para tomar',i:'pan_tool'});v.push({id:'todos',l:'Todos',i:'list'});return v}
+function base(v){const u=me();
+  if(v==='sin')return S.tk.filter(t=>t.estado==='abierto');
+  if(v==='mis')return S.tk.filter(t=>t.asig===S.me&&t.estado!=='finalizado');
+  if(v==='tomar')return S.tk.filter(t=>t.estado==='abierto'&&t.nivel===u.nv);
+  return S.tk}
+function badge(v){
+  if(v==='sin')return base('sin').length;
+  if(v==='mis')return base('mis').filter(t=>t.estado==='asignado').length;
+  if(v==='tomar')return base('tomar').length;
+  if(v==='avisos')return S.avisos.length-S.seen;
+  return 0}
+const defOrden=v=>v==='todos'?'reciente':'vence';
+function nextDue(t){if(t.estado==='finalizado')return Infinity;return venc(t,t.r1?1:0)}
+function lista(){
+  const f=S.f,q=f.q.trim().toLowerCase();
+  let r=base(S.view).filter(t=>(!f.prio||t.prio===f.prio)&&(!f.cli||t.cli.toLowerCase()===f.cli.toLowerCase())&&(!f.cat||t.cat.toLowerCase()===f.cat.toLowerCase())&&(!f.nivel||t.nivel==f.nivel)&&(!f.venc||((t.v1m||t.vRm)&&t.estado!=='finalizado'))&&(!f.estado||(f.estado==='activos'?t.estado!=='finalizado':t.estado===f.estado))&&(!q||t.t.toLowerCase().includes(q)||t.id.toLowerCase()===q||t.id.toLowerCase()==='t-'+q));
+  const o=S.orden||defOrden(S.view);
+  r.sort(o==='vence'?(a,b)=>nextDue(a)-nextDue(b):(a,b)=>b.creado-a.creado);
+  return r}
+
+/* ---------- Render ---------- */
+function render(){
+  $('now').textContent='Ahora: '+fmt(S.now);
+  $('roles').innerHTML=ROLES.map(([id,l])=>`<button type="button" data-role="${id}" aria-pressed="${S.me===id}">${esc(l)}</button>`).join('');
+  const vs=views(),canCreate=me().rol!=='ops';
+  const dest=v=>{const b=badge(v.id);return`<button class="dest" type="button" data-view="${v.id}" aria-label="${esc(v.l)}${b?`, ${b} pendiente${b===1?"":"s"}`:''}" ${S.view===v.id?'aria-current="page"':''}><span class="ind"><span class="ms" aria-hidden="true">${v.i}</span>${b?`<span class="badge" aria-hidden="true">${b}</span>`:''}</span><span class="label-m">${esc(v.l)}</span></button>`};
+  $('rail').innerHTML=(canCreate?`<button class="fab" type="button" data-act="nuevo" aria-label="Nuevo ticket" title="Nuevo ticket"><span class="ms" aria-hidden="true">edit_square</span></button>`:'<div style="height:76px"></div>')+vs.map(dest).join('');
+  $('navbar').innerHTML=vs.map(dest).join('');
+  if(S.view==='rep')return renderRep();
+  if(S.view==='avisos')return renderAvisos();
+  const r=lista();
+  if(!S.sel&&r.length&&S.view!=='todos'&&innerWidth>760)S.sel=r[0].id; // en las bandejas de trabajo se abre lo más urgente
+  const v=vs.find(x=>x.id===S.view);
+  const chipSet=S.view==='todos'?['orden','estado','prio','nivel','cli','cat','venc']:S.view==='mis'?['orden','prio','venc']:['orden','prio','nivel'];
+  $('panes').innerHTML=`<section class="pane listpane" aria-label="${esc(v.l)}">
+   <div class="lhead"><h1 class="title-l">${esc(v.l)} <span class="muted title-m">${r.length}</span></h1>
+   <label class="search"><span class="ms" aria-hidden="true">search</span><input id="q" type="search" placeholder="Buscar por título o id" value="${esc(S.f.q)}" aria-label="Buscar por título o id"></label></div>
+   <div class="chips" role="toolbar" aria-label="Filtros">${chipSet.map(chip).join('')}</div>
+   <ul class="list" id="list">${r.length?r.map(row).join(''):emptyList()}</ul>
+   ${canCreate?`<button class="fab fabm" type="button" data-act="nuevo" aria-label="Nuevo ticket"><span class="ms" aria-hidden="true">edit_square</span></button>`:''}
+  </section><section class="pane detail" aria-label="Detalle del ticket" id="detail">${detail()}</section>`;
+  $('app').classList.toggle('showdetail',!!S.sel&&S.mobileDetail);
+}
+function chip(k){
+  const f=S.f;
+  if(k==='venc')return`<button class="chip ${f.venc?'on':''}" type="button" data-chip="venc" aria-pressed="${f.venc}">${f.venc?'<span class="ms" aria-hidden="true">check</span>':''}Vencidos</button>`;
+  if(k==='orden'){const o=S.orden||defOrden(S.view);return`<button class="chip" type="button" data-chip="orden" aria-haspopup="menu"><span class="ms" aria-hidden="true">sort</span>${o==='vence'?'Vence antes':'Más reciente'}<span class="ms" aria-hidden="true">arrow_drop_down</span></button>`}
+  const lab={prio:'Prioridad',cli:'Cliente',cat:'Categoría',nivel:'Nivel',estado:'Estado'}[k];
+  const val=f[k];const shown=val?(k==='prio'?PRIO[val].l:k==='nivel'?'Nivel '+val:k==='estado'?(val==='activos'?'Sin finalizar':EST[val].l):val):lab;
+  return`<button class="chip ${val?'on':''}" type="button" data-chip="${k}" aria-haspopup="menu">${val?'<span class="ms" aria-hidden="true">check</span>':''}${esc(shown)}<span class="ms" aria-hidden="true">arrow_drop_down</span></button>`}
+function emptyList(){
+  const any=S.f.q||S.f.prio||S.f.cli||S.f.cat||S.f.nivel||S.f.venc||S.f.estado;
+  const msg=any?'Ningún ticket cumple la búsqueda o los filtros.':{sin:'No hay tickets sin asignar.',mis:'No tenés tickets asignados. Los nuevos te los asigna un admin.',tomar:'No hay tickets de tu nivel para tomar.',todos:'Todavía no hay tickets.'}[S.view];
+  return`<li class="empty"><span class="ms" aria-hidden="true">${any?'filter_alt_off':'inbox'}</span>${esc(msg)}${any?'<div><button class="btn text" type="button" data-act="limpiar">Quitar filtros</button></div>':''}</li>`}
+function row(t){
+  const rk=riesgo(t),pr=PRIO[t.prio],showLvl=S.view==='todos'||S.view==='sin';
+  let trail='';
+  if(S.view==='sin')trail=`<button class="btn tonal" type="button" data-act="asignar" data-id="${t.id}">Asignar</button>`;
+  if(S.view==='tomar')trail=`<button class="btn tonal" type="button" data-act="tomar" data-id="${t.id}">Tomar</button>`;
+  const who=t.asig?P[t.asig].n:'Sin asignar';
+  return`<li><div class="row" ${S.sel===t.id?'aria-current="true"':''}>
+   <button class="main" type="button" data-open="${t.id}" style="text-align:left">
+    <span class="l1"><span class="title-m">${esc(t.t)}</span></span>
+    <span class="meta"><span>${t.id}</span><span>${esc(t.cli)}</span><span class="prio"><span class="ms s18" aria-hidden="true">${pr.i}</span>${pr.l}</span>${showLvl?`<span class="lvl" title="Nivel ${t.nivel}">N${t.nivel}</span>`:''}</span>
+    <span class="meta"><span class="prio"><span class="ms s18" aria-hidden="true">${EST[t.estado].i}</span>${EST[t.estado].l}${t.estado!=='abierto'?' · '+esc(who):''}</span>${rk?`<span class="risk ${rk.c}"><span class="ms s18" aria-hidden="true">${rk.i}</span>${esc(rk.txt)}</span>`:''}</span>
+   </button>${trail}</div></li>`}
+
+/* Qué puede hacer quien mira (regla: lo que tu rol nunca puede hacer no se muestra; lo que se puede pero no ahora, se explica) */
+function puede(t){const u=me(),mine=t.asig===S.me,adm=u.rol==='admin',fin=t.estado==='finalizado';
+  return{asignar:adm&&t.estado==='abierto',reasignar:!fin&&t.estado!=='abierto'&&(adm||mine),responder:!fin&&mine,finalizar:!fin&&t.estado!=='abierto'&&(adm||mine),
+    escalar:!fin&&t.nivel<3&&(adm||mine),bajar:!fin&&adm&&t.nivel>1,reabrir:fin&&adm,tomar:u.rol==='soporte'&&t.estado==='abierto'&&t.nivel>1&&t.nivel===u.nv}}
+function proximo(t){ // tarjeta "próximo paso": una frase que dice qué hacer
+  const u=me(),c=puede(t),rk=riesgo(t),cls=rk?rk.c:'';
+  if(t.estado==='finalizado')return{c:'',i:'check_circle',txt:`Finalizado por ${P[t.finPor].n} el ${fmt(t.fin)}.`+(u.rol==='soporte'?' Para reabrirlo, pedíselo a un admin.':''),acts:c.reabrir?[['reabrir','Reabrir','tonal']]:[]};
+  if(u.rol==='ops')return{c:cls,i:'visibility',txt:'Tu rol es de consulta.'+(rk?' '+rk.txt+'.':''),acts:[]};
+  if(c.asignar)return{c:cls,i:'person_add',txt:`Sin asignar. Asignalo a alguien de nivel ${t.nivel}.`+(rk?' '+rk.txt+'.':''),acts:[['asignar','Asignar','filled']]};
+  if(c.tomar)return{c:cls,i:'pan_tool',txt:'Está esperando a alguien de tu nivel.'+(rk?' '+rk.txt+'.':''),acts:[['tomar','Tomar','filled']]};
+  if(t.estado==='abierto')return{c:'',i:'info',txt:t.nivel===1?'Sin asignar. Lo asigna un admin.':`Sin asignar. Lo toma alguien de nivel ${t.nivel}.`,acts:[]};
+  if(c.responder&&t.estado==='asignado')return{c:cls,i:'reply',txt:'Te toca responder.'+(rk?' '+rk.txt+'.':''),acts:[]};
+  if(c.responder)return{c:cls,i:'task_alt',txt:'Ya respondiste. Cuando esté resuelto, finalizalo.'+(rk?' '+rk.txt+'.':''),acts:[['finalizar','Finalizar','tonal']]};
+  if(u.rol==='admin'&&(t.v1m||t.vRm))return{c:'err',i:'error',txt:`Venció un plazo. Lo tiene ${P[t.asig].n}: decidí si reasignarlo o escalarlo.`,acts:[['reasignar','Reasignar','tonal'],...(c.escalar?[['escalar','Escalar a nivel '+(t.nivel+1),'outlined']]:[])]};
+  return{c:cls,i:'person',txt:`Lo tiene ${P[t.asig].n}.`+(rk?' '+rk.txt+'.':''),acts:[]}}
+function detail(){
+  const t=tkt(S.sel);
+  if(!t)return`<div class="empty" style="margin:auto"><span class="ms" aria-hidden="true">touch_app</span>Elegí un ticket de la lista para ver el detalle.</div>`;
+  const c=puede(t),nx=proximo(t),pr=PRIO[t.prio];
+  const acts=[];
+  if(c.reasignar&&!nx.acts.some(a=>a[0]==='reasignar'))acts.push(['reasignar','Reasignar','swap_horiz']);
+  if(c.finalizar&&!nx.acts.some(a=>a[0]==='finalizar'))acts.push(['finalizar','Finalizar','task_alt']);
+  if(c.escalar&&!nx.acts.some(a=>a[0]==='escalar'))acts.push(['escalar','Escalar a nivel '+(t.nivel+1),'arrow_upward']);
+  const slab=i=>{const st=sla(t,i),v=venc(t,i),lab=i?'Resolución':'1ª respuesta',done=i?(t.slaRfin):t.r1;
+    let txt,cl='';
+    if(st==='en curso'){const rest=v-S.now;txt='Vence en '+dur(rest);if(rest<plazo(t,i)*.25)cl='warn'}
+    else if(st==='cumplido')txt='Cumplido';
+    else{cl='err';txt=done?'Incumplido: llegó tarde':'Venció hace '+dur(v-S.now)}
+    const pct=Math.min(100,Math.max(0,((done?(i?t.fin:t.r1):S.now)-t.creado)/plazo(t,i)*100));
+    const ic=st==='cumplido'?'check':st==='incumplido'?'error':'schedule';
+    return`<div class="slabox"><div class="label-m muted">${lab}</div><div class="title-s" style="display:flex;gap:6px;align-items:center;margin-top:4px;${cl==='err'?'color:var(--err)':''}"><span class="ms s18" aria-hidden="true">${ic}</span>${txt}</div><div class="muted" style="font-size:13px">Vencimiento: ${fmt(v)}</div><div class="bar ${cl}" role="img" aria-label="${Math.round(pct)} % del plazo usado"><i style="width:${pct}%"></i></div></div>`};
+  const tl=t.act.slice().sort((a,b)=>a.at-b.at).map(a=>a.k==='resp'?`<li><span class="av" aria-hidden="true">${ini(P[a.who].n)}</span><div class="msg"><div class="label-m">${esc(P[a.who].n)} · respuesta al cliente · ${fmt(a.at)}</div><div style="margin-top:4px">${esc(a.txt)}</div></div></li>`:`<li><span class="av" aria-hidden="true"><span class="ms s18">${a.w?'error':'history'}</span></span><div class="evt">${esc(a.txt)} · ${fmt(a.at)}</div></li>`).join('');
+  let comp='';
+  if(me().rol!=='ops'&&t.estado!=='finalizado'){
+    if(c.responder)comp=`<form class="composer" id="resp"><div class="box"><div class="field"><label for="rt">Respuesta al cliente</label><textarea id="rt" rows="2" placeholder="Contale al cliente qué hiciste y cómo sigue"></textarea></div><button class="btn filled" type="submit" id="send" disabled><span class="ms" aria-hidden="true">send</span>Enviar</button></div></form>`;
+    else{const why=!t.asig?(me().rol==='admin'?'Para responder, primero asigná el ticket.':'Responde la persona asignada al ticket.'):`Solo ${P[t.asig].n} puede responder este ticket.`;
+      comp=`<div class="composer"><div class="note"><span class="ms" aria-hidden="true">lock</span><span style="flex:1">${esc(why)}</span>${c.reasignar?'<button class="btn text" type="button" data-act="reasignar">Reasignar</button>':''}</div></div>`}}
+  return`<div class="dtop"><button class="icon-btn back" type="button" data-act="volver" aria-label="Volver a la lista"><span class="ms" aria-hidden="true">arrow_back</span></button><span class="label-m muted">${t.id} · creado ${fmt(t.creado)}</span><span class="sp"></span>${c.bajar?`<button class="icon-btn" type="button" data-act="mas" aria-label="Más acciones" aria-haspopup="menu"><span class="ms" aria-hidden="true">more_vert</span></button>`:''}</div>
+  <div class="dscroll">
+   <h2 class="headline-s">${esc(t.t)}</h2>
+   <div class="tags">
+    <span class="tag"><span class="ms" aria-hidden="true">${EST[t.estado].i}</span>${EST[t.estado].l}${t.asig?' · '+esc(P[t.asig].n):''}</span>
+    <span class="tag"><span class="ms" aria-hidden="true">${pr.i}</span>Prioridad ${pr.l.toLowerCase()}</span>
+    <span class="tag"><span class="ms" aria-hidden="true">stairs</span>Nivel ${t.nivel}</span>
+    <span class="tag"><span class="ms" aria-hidden="true">storefront</span>${esc(t.cli)}</span>
+    <span class="tag"><span class="ms" aria-hidden="true">sell</span>${esc(t.cat)}</span>
+   </div>
+   <div class="next ${nx.c}"><span class="ms" aria-hidden="true">${nx.i}</span><div style="flex:1"><div class="body-l">${esc(nx.txt)}</div>${nx.acts.length?`<div class="acts">${nx.acts.map(a=>`<button class="btn ${a[2]}" type="button" data-act="${a[0]}">${esc(a[1])}</button>`).join('')}</div>`:''}</div></div>
+   ${acts.length?`<div class="actions">${acts.map(a=>`<button class="btn outlined" type="button" data-act="${a[0]}"><span class="ms" aria-hidden="true">${a[2]}</span>${esc(a[1])}</button>`).join('')}</div>`:''}
+   ${t.resol?`<div class="resol"><div class="label-m">Resolución para el cliente</div><div class="body-l" style="margin-top:4px">${esc(t.resol)}</div></div>`:''}
+   <div class="sla">${slab(0)}${slab(1)}</div>
+   ${(t.v1m||t.vRm)?`<p class="risk err" style="display:flex;width:fit-content;padding:4px 8px;margin:0 0 16px"><span class="ms s18" aria-hidden="true">error</span>Marcado como vencido${t.v1m?' en 1ª respuesta':''}${t.v1m&&t.vRm?' y':''}${t.vRm?' en resolución':''}${t.r1&&t.v1m?' · respondido después':''}</p>`:''}
+   <h3 class="sect">Descripción</h3><p class="desc">${esc(t.desc)}</p>
+   <h3 class="sect">Actividad</h3><ul class="tl">${tl}</ul>
+  </div>${comp}`}
+function renderAvisos(){
+  const vis=S.avisos;
+  S.seen=S.avisos.length;
+  $('panes').innerHTML=`<section class="pane single" aria-label="Avisos"><div class="rep"><h1 class="title-l">Avisos de SLA vencido</h1><p class="muted">Cada aviso dice lo necesario para decidir sin abrir el ticket. El sistema no escala solo: decidís vos.</p>
+   ${vis.length?vis.map(a=>{const t=tkt(a.id);const c=puede(t);return`<div class="card" style="margin-bottom:12px;flex-direction:row;gap:16px;align-items:flex-start"><span class="ms" aria-hidden="true" style="color:var(--err)">error</span><div style="flex:1"><div class="title-m">${t.id} · ${esc(t.t)}</div><div class="muted">${PRIO[t.prio].l} · venció ${a.sla} hace ${dur(a.at-S.now)} · nivel ${t.nivel} · ${t.asig?esc(P[t.asig].n):'sin asignar'}${t.estado==='finalizado'?' · ya finalizado':''}</div><div class="actions" style="margin:12px 0 0">${c.reasignar?`<button class="btn tonal" type="button" data-act="reasignar" data-id="${t.id}">Reasignar</button>`:''}${c.asignar?`<button class="btn tonal" type="button" data-act="asignar" data-id="${t.id}">Asignar</button>`:''}${c.escalar?`<button class="btn outlined" type="button" data-act="escalar" data-id="${t.id}">Escalar a nivel ${t.nivel+1}</button>`:''}<button class="btn text" type="button" data-goto="${t.id}">Ver ticket</button></div></div></div>`}).join(''):`<div class="empty"><span class="ms" aria-hidden="true">notifications_off</span>No hay tickets vencidos. Todo en plazo.</div>`}
+  </div></section>`}
+function renderRep(){
+  const act=S.tk.filter(t=>t.estado!=='finalizado');
+  const niv=[1,2,3].map(n=>{const a=act.filter(t=>t.nivel===n);return{n,a:a.length,v:a.filter(t=>t.v1m||t.vRm).length}});
+  let from,to=S.now;const d0=new Date(S.now);
+  if(S.per==='7')from=S.now-7*D;else if(S.per==='mes')from=new Date(d0.getFullYear(),d0.getMonth(),1).getTime();else{from=S.d1?new Date(S.d1+'T00:00').getTime():-Infinity;to=S.d2?new Date(S.d2+'T23:59').getTime():Infinity}
+  const bad=S.per==='custom'&&S.d1&&S.d2&&S.d1>S.d2;
+  const inP=bad?[]:S.tk.filter(t=>t.creado>=from&&t.creado<=to);
+  const cuenta=(arr,i)=>{let ok=0,no=0,cur=0;arr.forEach(t=>{const s=sla(t,i);s==='cumplido'?ok++:s==='incumplido'?no++:cur++});return{ok,no,cur,tot:ok+no}};
+  const pct=c=>c.tot?Math.round(c.ok/c.tot*100)+' %':'Sin datos';
+  const k0=cuenta(inP,0),k1=cuenta(inP,1);
+  const kpi=(lab,c)=>`<div class="card"><div class="title-s">${lab}</div><div class="big">${pct(c)}</div><div class="muted">${c.tot?`${c.ok} de ${c.tot} a tiempo`:"Todavía no hay tickets con este SLA cerrado en el período."}</div>${c.cur?`<div class="muted">Además, ${c.cur} en plazo que no se cuentan</div>`:""}</div>`;
+  const cell=c=>c.tot?`<div class="hbar"><span class="t" aria-hidden="true"><i style="width:${c.ok/c.tot*100}%"></i></span><span>${c.ok} de ${c.tot}</span></div>`:'<span class="muted">Sin datos</span>';
+  $('panes').innerHTML=`<section class="pane single" aria-label="Reportes"><div class="rep">
+   <h1 class="title-l">Reportes</h1>
+   <h2 class="title-m" style="margin:20px 0 4px">Ahora: tickets sin finalizar por nivel</h2><p class="muted" style="margin:0 0 12px">Tocá un nivel para ver sus tickets.</p>
+   <div class="cards">${niv.map(x=>`<button class="card" type="button" data-nivel="${x.n}"><span class="title-s">Nivel ${x.n}</span><span class="big">${x.a}</span><span class="${x.v?'risk err':'muted'}" style="width:fit-content">${x.v?'<span class="ms s18" aria-hidden="true">error</span>':''}${x.v} vencido${x.v===1?'':'s'}</span></button>`).join('')}</div>
+   <h2 class="title-m" style="margin:32px 0 4px">Cumplimiento de SLA por período</h2>
+   <div class="segbtn" role="group" aria-label="Período">${[['7','Últimos 7 días'],['mes','Este mes'],['custom','Personalizado']].map(([k,l])=>`<button type="button" data-per="${k}" aria-pressed="${S.per===k}">${S.per===k?'<span class="ms s18" aria-hidden="true">check</span>':''}${l}</button>`).join('')}</div>
+   ${S.per==='custom'?`<div class="dates"><div class="field ${bad?'bad':''}"><label for="d1">Desde</label><input type="date" id="d1" value="${S.d1}"></div><div class="field ${bad?'bad':''}"><label for="d2">Hasta</label><input type="date" id="d2" value="${S.d2}"></div></div>${bad?'<p style="color:var(--err);margin-top:-8px">La fecha de inicio tiene que ser anterior a la de fin.</p>':''}`:''}
+   <div class="cards">${kpi('1ª respuesta a tiempo',k0)}${kpi('Resolución a tiempo',k1)}</div>
+   <h3 class="sect">Por prioridad</h3>
+   <table class="ptable"><thead><tr><th>Prioridad</th><th>1ª respuesta a tiempo</th><th>Resolución a tiempo</th></tr></thead><tbody>
+   ${Object.keys(PRIO).map(p=>{const a=inP.filter(t=>t.prio===p);return`<tr><td><span class="prio"><span class="ms s18" aria-hidden="true">${PRIO[p].i}</span>${PRIO[p].l}</span></td><td>${cell(cuenta(a,0))}</td><td>${cell(cuenta(a,1))}</td></tr>`}).join('')}
+   </tbody></table></div></section>`}
+
+/* ---------- Diálogos, menús y mensajes ---------- */
+let lastFocus=null,snackT;
+function snack(msg){const s=$('snack');s.textContent=msg;s.classList.add('open');clearTimeout(snackT);snackT=setTimeout(()=>s.classList.remove('open'),4000)}
+function dialog({title,body,label,help,ok,onOk,err}){
+  lastFocus=document.activeElement;
+  $('dlg').innerHTML=`<h2 class="headline-s" id="dlgT">${esc(title)}</h2>${body?`<p class="muted" style="margin:0">${esc(body)}</p>`:''}<div class="field"><label for="dt">${esc(label)}</label><textarea id="dt" rows="3" placeholder="${esc(help)}"></textarea><div class="sup" id="dsup">${esc(help)}</div></div><div class="btns"><button class="btn text" type="button" id="dc">Cancelar</button><button class="btn filled" type="button" id="dok" disabled>${esc(ok)}</button></div>`;
+  $('scrim').classList.add('open');const ta=$('dt');ta.focus();
+  ta.oninput=()=>{$('dok').disabled=!ta.value.trim()};
+  $('dc').onclick=closeDlg;
+  $('dok').onclick=()=>{const v=ta.value.trim();if(!v){$('dsup').textContent=err;ta.parentNode.classList.add('bad');return}closeDlg();onOk(v)};
+}
+function closeDlg(){$('scrim').classList.remove('open');if(lastFocus&&lastFocus.isConnected)lastFocus.focus()}
+function menu(anchor,head,items,onPick){
+  const m=$('menu');lastFocus=anchor;
+  m.innerHTML=(head?`<div class="mhead">${esc(head)}</div>`:'')+(items.length?items.map((it,i)=>`<button type="button" role="menuitemradio" aria-checked="${!!it.on}" data-i="${i}">${it.icon?`<span class="ms s18" aria-hidden="true">${it.icon}</span>`:''}${esc(it.l)}${it.sub?`<span class="sub">${esc(it.sub)}</span>`:''}</button>`).join(''):'<div class="mhead">No hay opciones.</div>');
+  const r=anchor.getBoundingClientRect();m.classList.add('open');
+  const w=m.offsetWidth,h=m.offsetHeight;
+  m.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+'px';
+  m.style.top=(r.bottom+h+8>innerHeight?Math.max(8,r.top-h-4):r.bottom+4)+'px';
+  m.onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;closeMenu();onPick(items[+b.dataset.i])};
+  const first=m.querySelector('button');if(first)first.focus();
+}
+function closeMenu(){$('menu').classList.remove('open')}
+function log(t,txt,w){t.act.push({k:'evt',at:S.now,txt,w})}
+function pickPerson(anchor,t,re){
+  const carga=id=>S.tk.filter(x=>x.asig===id&&x.estado!=='finalizado').length;
+  const ppl=Object.entries(P).filter(([id,p])=>p.rol==='soporte'&&p.nv===t.nivel&&id!==t.asig);
+  const head=(re?'Reasignar a alguien de nivel '+t.nivel:'Asignar a alguien de nivel '+t.nivel)+(t.estado==='respondido'?'. Vuelve a Asignado hasta que la persona nueva responda.':'');
+  menu(anchor,ppl.length?head:`No hay otra persona de nivel ${t.nivel}.`,ppl.map(([id,p])=>({id,l:p.n,sub:carga(id)+' activos',icon:'person'})),it=>{
+    const antes=t.asig;t.asig=it.id;t.estado='asignado';
+    log(t,`${me().n} lo ${re?'reasignó':'asignó'} ${antes?'de '+P[antes].n+' ':''}a ${P[it.id].n}`);
+    snack(`${t.id} ${re?'reasignado':'asignado'} a ${P[it.id].n}`);
+    if(S.view==='mis'||S.view==='sin')S.sel=null;render()});
+}
+function doAct(act,id,el){
+  const t=tkt(id||S.sel);
+  if(act==='nuevo')return openSheet();
+  if(act==='limpiar'){S.f={q:'',prio:'',cli:'',cat:'',estado:'',nivel:'',venc:false};return render()}
+  if(act==='volver'){S.mobileDetail=false;return render()}
+  if(!t)return;
+  if(act==='asignar')return pickPerson(el,t,false);
+  if(act==='reasignar')return pickPerson(el,t,true);
+  if(act==='tomar'){if(t.estado!=='abierto'){snack('Otra persona ya tomó este ticket.');return render()}t.asig=S.me;t.estado='asignado';log(t,`${me().n} lo tomó`);snack(`Tomaste ${t.id}. Ahora está en Mis tickets.`);S.sel=t.id;return render()}
+  if(act==='finalizar')return dialog({title:'Finalizar '+t.id,body:'La resolución le llega al cliente y queda destacada en el ticket.',label:'Resolución para el cliente',help:'Contale qué hiciste y cómo quedó',ok:'Finalizar',err:'Escribí la resolución antes de finalizar.',onOk:v=>{t.estado='finalizado';t.resol=v;t.fin=S.now;t.finPor=S.me;if(!t.slaRfin)t.slaRfin=S.now<=venc(t,1)?'cumplido':'incumplido';log(t,`${me().n} lo finalizó`);snack(`Ticket ${t.id} finalizado`);render()}});
+  if(act==='reabrir')return dialog({title:'Reabrir '+t.id,body:`Vuelve a Asignado con ${P[t.asig].n}. El plazo de resolución sigue contando desde que se creó.`,label:'¿Por qué se reabre?',help:'Por ejemplo: el cliente dice que volvió a fallar',ok:'Reabrir',err:'Contá por qué se reabre.',onOk:v=>{t.estado='asignado';t.resol=null;log(t,`${me().n} lo reabrió: "${v}"`);snack(`${t.id} reabierto y asignado a ${P[t.asig].n}`);render()}});
+  if(act==='escalar')return dialog({title:`Escalar ${t.id} a nivel ${t.nivel+1}`,body:`Queda sin asignar y lo toma alguien de nivel ${t.nivel+1}.`,label:'¿Qué intentaste y por qué lo escalás?',help:'Esto lo lee quien lo tome',ok:'Escalar',err:'Contá qué intentaste antes de escalar.',onOk:v=>{t.nivel++;t.asig=null;t.estado='abierto';log(t,`${me().n} lo escaló a nivel ${t.nivel}: "${v}"`);snack(`Escalado a nivel ${t.nivel}. Lo va a tomar alguien de ese nivel.`);if(S.view==='mis')S.sel=null;render()}});
+  if(act==='mas')return menu(el,'',[{l:`Bajar a nivel ${t.nivel-1}`,icon:'arrow_downward'}],()=>dialog({title:`Bajar ${t.id} a nivel ${t.nivel-1}`,body:'Es una corrección: queda sin asignar en el nivel de abajo.',label:'Motivo',help:'Por ejemplo: se escaló por error',ok:'Bajar de nivel',err:'Contá el motivo.',onOk:v=>{t.nivel--;t.asig=null;t.estado='abierto';log(t,`${me().n} lo bajó a nivel ${t.nivel}: "${v}"`);snack(`${t.id} bajó a nivel ${t.nivel}`);render()}}));
+}
+function chipMenu(k,el){
+  const uniq=key=>[...new Set(S.tk.map(t=>t[key]))].sort();
+  let items;
+  if(k==='orden')items=[{v:'vence',l:'Vence antes',sub:'para trabajar'},{v:'reciente',l:'Más reciente',sub:'para buscar'}].map(i=>({...i,on:(S.orden||defOrden(S.view))===i.v}));
+  else{const opts=k==='prio'?Object.keys(PRIO).map(p=>({v:p,l:PRIO[p].l,icon:PRIO[p].i})):k==='nivel'?[1,2,3].map(n=>({v:String(n),l:'Nivel '+n})):k==='estado'?[{v:'activos',l:'Sin finalizar'},...Object.keys(EST).map(e=>({v:e,l:EST[e].l,icon:EST[e].i}))]:uniq(k).map(v=>({v,l:v}));
+    items=[{v:'',l:'Todos'},...opts].map(i=>({...i,on:String(S.f[k])===i.v}))}
+  menu(el,'',items,it=>{if(k==='orden')S.orden=it.v;else S.f[k]=it.v;render()});
+}
+function openSheet(){
+  lastFocus=document.activeElement;
+  const sh=$('sheet');
+  sh.innerHTML=`<div class="sh"><h2 class="title-l" id="shT">Nuevo ticket</h2><button class="icon-btn" type="button" id="shx" aria-label="Cerrar"><span class="ms" aria-hidden="true">close</span></button></div>
+  <form id="nf" novalidate>
+   ${[['t','Título','Ej.: La impresora no imprime'],['cli','Cliente','Nombre del cliente'],['cat','Categoría','Ej.: Hardware, Acceso, Facturación']].map(([k,l,h])=>`<div class="field" id="f_${k}"><label for="n_${k}">${l}</label><input id="n_${k}" placeholder="${h}" autocomplete="off"><div class="sup"></div></div>`).join('')}
+   <div class="field" id="f_prio"><label for="n_prio">Prioridad</label><select id="n_prio"><option value="">Elegí una prioridad</option>${Object.keys(PRIO).map(p=>`<option value="${p}">${PRIO[p].l} · 1ª respuesta en ${dur(PRIO[p].p[0]*M)}</option>`).join('')}</select><div class="sup">Define los plazos de SLA</div></div>
+   <div class="field" id="f_desc"><label for="n_desc">Descripción</label><textarea id="n_desc" rows="4" placeholder="Qué pasa y desde cuándo"></textarea><div class="sup"></div></div>
+  </form>
+  <div class="foot"><button class="btn filled" type="submit" form="nf">Crear ticket</button><button class="btn text" type="button" id="shc">Cancelar</button></div>`;
+  sh.classList.add('open');sh.setAttribute('aria-hidden','false');$('n_t').focus();
+  const close=()=>{sh.classList.remove('open');sh.setAttribute('aria-hidden','true');if(lastFocus&&lastFocus.isConnected)lastFocus.focus()};
+  $('shx').onclick=close;$('shc').onclick=close;
+  $('nf').onsubmit=e=>{e.preventDefault();
+    const val={t:$('n_t').value.trim(),cli:$('n_cli').value.trim(),cat:$('n_cat').value.trim(),prio:$('n_prio').value,desc:$('n_desc').value.trim()};
+    const msg={t:'Completá el título',cli:'Completá el cliente',cat:'Completá la categoría',prio:'Elegí una prioridad',desc:'Completá la descripción'};
+    let first=null;
+    for(const k in val){const f=$('f_'+k);const bad=!val[k];f.classList.toggle('bad',bad);if(k!=='prio')f.querySelector('.sup').textContent=bad?msg[k]:'';else f.querySelector('.sup').textContent=bad?msg[k]:'Define los plazos de SLA';if(bad&&!first)first=k}
+    if(first){$('n_'+first).focus();return}
+    const n=Math.max(...S.tk.map(t=>+t.id.slice(2)))+1;
+    const t={id:'T-'+n,...val,estado:'abierto',nivel:1,asig:null,creado:S.now,r1:null,fin:null,finPor:null,resol:null,slaRfin:null,v1m:null,vRm:null,act:[{k:'evt',at:S.now,txt:'Ticket creado por '+me().n}]};
+    S.tk.push(t);close();S.f={q:'',prio:'',cli:'',cat:'',estado:'',nivel:'',venc:false};
+    if(me().rol==='admin'){S.view='sin'}else{S.view='todos'}
+    S.sel=t.id;S.mobileDetail=true;snack(`Ticket ${t.id} creado`);render()};
+}
+
+/* ---------- Eventos ---------- */
+document.addEventListener('click',e=>{
+  const m=$('menu');if(m.classList.contains('open')&&!m.contains(e.target)&&!e.target.closest('[data-chip],[data-act=asignar],[data-act=reasignar],[data-act=mas]'))closeMenu();
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.role){S.me=b.dataset.role;try{history.replaceState(null,"","#"+S.me)}catch(_){}S.view=views()[0].id;S.sel=null;S.orden=null;S.mobileDetail=false;S.f={q:'',prio:'',cli:'',cat:'',estado:'',nivel:'',venc:false};return render()}
+  if(b.dataset.view){S.view=b.dataset.view;S.sel=null;S.orden=null;S.mobileDetail=false;S.f={q:'',prio:'',cli:'',cat:'',estado:'',nivel:'',venc:false};return render()}
+  if(b.dataset.open){S.sel=b.dataset.open;S.mobileDetail=true;return render()}
+  if(b.dataset.goto){S.view='todos';S.sel=b.dataset.goto;S.mobileDetail=true;return render()}
+  if(b.dataset.nivel){S.view='todos';S.sel=null;S.f={q:'',prio:'',cli:'',cat:'',estado:'activos',nivel:b.dataset.nivel,venc:false};S.orden='vence';return render()}
+  if(b.dataset.per){S.per=b.dataset.per;return render()}
+  if(b.dataset.chip){if(b.dataset.chip==='venc'){S.f.venc=!S.f.venc;return render()}return chipMenu(b.dataset.chip,b)}
+  if(b.dataset.act)return doAct(b.dataset.act,b.dataset.id,b);
+  if(b.id==='tick'){S.now+=H;check();const nuevos=badge('avisos');render();snack(nuevos&&me().rol==='admin'?`Avanzó 1 hora. ${nuevos} aviso${nuevos===1?'':'s'} de SLA vencido.`:'Avanzó 1 hora.');return}
+  if(b.id==='reset'){seed();render();snack('Datos de ejemplo reiniciados');return}
+});
+document.addEventListener('input',e=>{
+  if(e.target.id==='q'){S.f.q=e.target.value;const pos=e.target.selectionStart;S.sel=S.view==='todos'?S.sel:S.sel;render();const q=$('q');q.focus();q.setSelectionRange(pos,pos)}
+  if(e.target.id==='rt')$('send').disabled=!e.target.value.trim();
+  if(e.target.id==='d1'||e.target.id==='d2'){S[e.target.id]=e.target.value;render()}
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){if($('menu').classList.contains('open')){closeMenu();lastFocus&&lastFocus.focus()}else if($('scrim').classList.contains('open'))closeDlg();else if($('sheet').classList.contains('open'))$('shc').click()}
+  if(e.target.id==='q'&&e.key==='Enter'){const q=e.target.value.trim().toLowerCase();const t=S.tk.find(t=>t.id.toLowerCase()===q||t.id.toLowerCase()==='t-'+q);if(t){S.view=views().some(v=>v.id==='todos')?'todos':S.view;S.f.q='';S.sel=t.id;S.mobileDetail=true;render()}else if(/^(t-)?\d+$/.test(q))snack(`No encontramos el ticket ${e.target.value.trim()}. Puede que el id esté mal escrito.`)}
+  if($('menu').classList.contains('open')&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();const bs=[...$('menu').querySelectorAll('button')];let i=bs.indexOf(document.activeElement);i=(i+(e.key==='ArrowDown'?1:-1)+bs.length)%bs.length;bs[i].focus()}
+});
+document.addEventListener('submit',e=>{
+  if(e.target.id!=='resp')return;e.preventDefault();
+  const t=tkt(S.sel),v=$('rt').value.trim();if(!v)return;
+  t.act.push({k:'resp',who:S.me,at:S.now,txt:v});
+  if(!t.r1)t.r1=S.now;
+  if(t.estado==='asignado')t.estado='respondido';
+  snack('Respuesta enviada al cliente');render();
+});
+addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(render,150)});
+seed();{const h=location.hash.slice(1);if(P[h]&&ROLES.some(r=>r[0]===h)){S.me=h;S.view=views()[0].id}}render();
+}
+</script>
+</body>
+</html>

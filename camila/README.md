@@ -34,3 +34,4 @@ La carpeta tiene tres partes:
 |---|---|
 | [constitucion-propuesta.md](proyecto/constitucion-propuesta.md) | Constitución del grupo con mis cambios: roles (admin, soporte con nivel, operaciones), mail, estados del ticket |
 | [backlog-propuesta.md](proyecto/backlog-propuesta.md) | Backlog con una casilla por fase, dos historias nuevas (usuarios y roles; avisos por mail) y links a los borradores |
+| [diseno/](proyecto/diseno/) | Revisión de UX de todo el recorrido, UI con Material 3 y [prototipo navegable](https://claude.ai/artifact/87XnG3GeuURVaa4SNonnAU) |
