@@ -38,8 +38,8 @@ El equipo piensa el ticket como algo que "pasa de mano en mano" y "avanza": abie
 
 - La respuesta es para el cliente: cuenta cómo avanza el ticket y qué se hizo. El cuadro se llama "Respuesta al cliente" y tiene un texto de ayuda: "Contale al cliente qué hiciste y cómo sigue".
 - El cuadro de respuesta va al pie del detalle, debajo de las respuestas anteriores (como un hilo).
-- **Si quien mira no es la persona asignada**, el cuadro no se esconde: se muestra deshabilitado con el motivo y una salida. "Solo Ana Pérez puede responder porque el ticket está asignado a ella. ¿Reasignarlo?". Esconder el control confunde; explicarlo enseña la regla.
-- Si el ticket no está asignado: "Asigná el ticket antes de responder", con el botón de asignar al lado.
+- **Si quien mira no es la persona asignada**, el cuadro no se esconde: se muestra deshabilitado con el motivo. "Solo Ana Pérez puede responder este ticket." Solo el admin ve además el atajo "Reasignar", porque soporte no puede reasignar tickets ajenos. Esconder el control confunde; explicarlo enseña la regla.
+- Si el ticket no está asignado: el admin ve "Para responder, primero asigná el ticket" con el botón de asignar; soporte ve "Responde la persona asignada al ticket", sin botón, porque no asigna.
 - El botón "Enviar respuesta" se activa recién cuando hay texto. Si el texto son solo espacios, el mensaje es: "Escribí una respuesta antes de enviar".
 
 ## Textos sugeridos (microcopy)
@@ -50,7 +50,7 @@ El equipo piensa el ticket como algo que "pasa de mano en mano" y "avanza": abie
 | Responde quien no está asignado (R9) | "Solo {persona asignada} puede responder este ticket." |
 | Respuesta vacía (R10) | "Escribí una respuesta antes de enviar." |
 | Ticket inexistente (R12) | "No encontramos el ticket {id}. Puede que el id esté mal escrito." |
-| Bandeja vacía | "No tenés tickets asignados. Los nuevos aparecen en Abiertos." |
+| Bandeja vacía | "No tenés tickets asignados. Los nuevos te los asigna un admin." |
 
 ## Qué mejorar respecto de MDA-1 (UI)
 

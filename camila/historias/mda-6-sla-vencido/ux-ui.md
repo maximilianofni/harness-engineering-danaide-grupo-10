@@ -18,7 +18,7 @@ Notas de Cami sobre cómo se ve un ticket vencido y cómo le llega el aviso al a
 
 ## El aviso al admin
 
-- Un ícono de **avisos con contador** en la barra superior, solo para el admin.
+- Los avisos son un **destino propio de la navegación, "Avisos", con contador**, solo para el admin. Ver la [revisión de UX](../../proyecto/diseno/revision-ux.md): es una cola de trabajo con acciones, no una notificación pasajera.
 - Cada aviso dice todo lo necesario para decidir sin abrir el ticket: "T-1004 · urgente · venció 1ª respuesta · nivel 1 · Ana Pérez".
 - Cada aviso tiene **acciones directas**: "Reasignar", "Escalar" y "Ver ticket". Escalar sigue siendo una decisión de una persona.
 
@@ -29,7 +29,7 @@ Notas de Cami sobre cómo se ve un ticket vencido y cómo le llega el aviso al a
 | Aviso de 1ª respuesta | "T-1004 venció la primera respuesta hace 5 min. Está en nivel 1, asignado a Ana Pérez." |
 | Aviso en nivel 3 | "T-1009 venció la resolución. Ya está en el nivel más alto: revisalo con el equipo de nivel 3." |
 | Sin avisos | "No hay tickets vencidos. Todo en plazo." |
-| Soporte abre un ticket suyo vencido | "Este ticket venció su primera respuesta. Respondé o pedí ayuda para escalarlo." |
+| Soporte abre un ticket suyo vencido | "Este ticket venció su primera respuesta. Respondé o escalalo si no lo podés resolver." |
 
 ## Accesibilidad
 
