@@ -8,7 +8,7 @@ Cerrar las preguntas abiertas del spec de MDA-1 y dejar listos la constitución 
 
 ## Qué hice
 
-El spec quedó actualizado en su lugar de siempre, porque es un archivo del grupo: [specs/001-tickets/spec.md](../../specs/001-tickets/spec.md). En esta carpeta hay una copia con mi propuesta, [spec.md](spec.md), tal como quedó el 2026-12-11.
+Mi propuesta del spec está en esta carpeta: [spec.md](spec.md), tal como quedó el 2026-12-11. El spec del grupo, [specs/001-tickets/spec.md](../../specs/001-tickets/spec.md), queda sin cambios hasta que el grupo apruebe la propuesta.
 
 - **Respondí las 7 preguntas abiertas** con el equipo y las dejé anotadas en el spec.
 - **Reescribí los criterios.** Quedaron 12, en formato EARS, cada uno con un solo "deberá" y sin stack:
@@ -22,7 +22,7 @@ El spec quedó actualizado en su lugar de siempre, porque es un archivo del grup
     - si no hay resultados, devuelve una lista vacía.
   - **Conservar (R12):** los tickets siguen existiendo después de un reinicio.
 - **Actualicé "Fuera de alcance" y "Trazabilidad".**
-- **En el backlog agregué el enlace al spec** de MDA-1, en [specs/backlog.md](../../specs/backlog.md).
+- **Para el backlog propongo agregar el enlace al spec** en la fase MDA-1 de [specs/backlog.md](../../specs/backlog.md), cuando el grupo apruebe la propuesta.
 - **La constitución no necesitó cambios.**
 
 ## Decisiones de UX

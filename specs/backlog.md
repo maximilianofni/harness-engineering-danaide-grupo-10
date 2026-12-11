@@ -6,7 +6,7 @@ No hay URL de Jira en el encargo. La trazabilidad apunta al ancla de la historia
 
 ## Fase 1 — MDA-1: Crear y consultar tickets
 
-Historia: [MDA-1 Crear y consultar tickets](../README.md#mda-1-crear-y-consultar-tickets). Spec: [001-tickets/spec.md](001-tickets/spec.md).
+Historia: [MDA-1 Crear y consultar tickets](../README.md#mda-1-crear-y-consultar-tickets).
 
 - [ ] Objetivo. Crear tickets de soporte y consultarlos.
 - [ ] Alcance. Crear tickets de soporte y consultarlos.

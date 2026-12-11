@@ -4,7 +4,7 @@ Borrador de Cami para revisar con el grupo. No reemplaza a `specs/`: pasa a `spe
 
 Este spec sigue [constitution.md](../../constitution.md). Describe el comportamiento. No elige stack, códigos de respuesta ni formato de error.
 
-Historia: [MDA-2 Asignar y responder](../../README.md#mda-2-asignar-y-responder). Depende de [MDA-1](../../specs/001-tickets/spec.md).
+Historia: [MDA-2 Asignar y responder](../../README.md#mda-2-asignar-y-responder). Depende de MDA-1, según [mi propuesta del spec](../clase-01-mda-1/spec.md).
 
 ## 1. Contexto
 

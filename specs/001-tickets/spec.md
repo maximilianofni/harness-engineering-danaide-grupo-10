@@ -1,102 +1,81 @@
 # MDA-1 — Crear y consultar tickets
 
-Este spec sigue [constitution.md](../../constitution.md). Describe el comportamiento. No elige stack, formato de identificador, códigos de respuesta ni formato de error.
-
-Historia: [MDA-1 Crear y consultar tickets](../../README.md#mda-1-crear-y-consultar-tickets).
+Este spec sigue [constitution.md](../../constitution.md). Describe el comportamiento. No elige stack.
 
 ## 1. Contexto
 
-Mesa de Ayuda necesita registrar pedidos de soporte y encontrarlos después. Es la primera fase del backlog y no depende de otra.
+Mesa de Ayuda necesita registrar pedidos de soporte y consultarlos. Hoy el encargo no describe un comportamiento previo: esta es la primera fase del backlog y no depende de otra.
 
-Soporte registra cada pedido como un ticket. Soporte y operaciones necesitan recuperar un ticket por su identificador, listar los tickets filtrando por prioridad, cliente y categoría, y buscar tickets por parte de su título.
+Soporte necesita crear un ticket, obtener uno y listar los tickets.
 
-Un ticket guarda: identificador, título, cliente, categoría, prioridad y descripción. Las prioridades válidas son `baja`, `media`, `alta` y `urgente`.
+El objetivo de esta historia es crear tickets de soporte y consultarlos. Consultar, en esta fase, es obtener un ticket y listar tickets.
 
-En esta fase la prioridad se registra y se usa para filtrar. Los vencimientos que dependen de la prioridad corresponden a MDA-4.
+La misión del producto incluye SLA por prioridad y escalamiento en tres niveles. Esas capacidades están en historias posteriores. La prioridad y el vencimiento corresponden a MDA-4. La autenticación, los roles y los permisos quedan fuera de esta historia.
 
-La audiencia de esta fase es soporte y operaciones. Los reportes de operaciones siguen en MDA-7. Ingeniería mantiene el sistema.
+La audiencia de esta fase es soporte y producto. Operaciones entra en los reportes. Ingeniería mantiene el sistema.
 
 ## 2. Historias de usuario
 
 Como soporte,
-quiero crear un ticket con título, cliente, categoría, prioridad y descripción,
+quiero crear un ticket de soporte,
 para dejar registrado un pedido.
 
-Como soporte u operaciones,
-quiero obtener un ticket por su identificador,
-para ver ese pedido completo.
+Como soporte,
+quiero obtener un ticket de soporte,
+para ver ese pedido.
 
-Como soporte u operaciones,
-quiero listar los tickets filtrando por prioridad, cliente y categoría,
-para encontrar los que me importan.
+Como soporte,
+quiero listar los tickets de soporte,
+para ver los pedidos registrados.
 
-Como soporte u operaciones,
-quiero buscar tickets por parte de su título,
-para encontrar un pedido sin conocer su identificador.
-
-Origen: [MDA-1 Crear y consultar tickets](../../README.md#mda-1-crear-y-consultar-tickets).
+Origen: [MDA-1 Crear y consultar tickets](../../README.md#mda-1-crear-y-consultar-tickets). El actor es soporte, según Martín, soporte y producto.
 
 ## 3. Criterios de aceptación
 
-### Crear
+- R1. Cuando se solicita crear un ticket de soporte, el sistema deberá crear ese ticket.
+- R2. Cuando se solicita obtener un ticket de soporte, el sistema deberá devolver ese ticket.
+- R3. Cuando se solicita listar los tickets de soporte, el sistema deberá devolver el listado de tickets de soporte.
+- R4. Mientras un ticket de soporte esté creado, el sistema deberá conservarlo de modo que una consulta que lo alcance pueda devolverlo.
+- R5. El sistema deberá atender la obtención de un ticket y el listado de tickets como dos consultas distintas.
 
-- R1. Cuando se solicita crear un ticket con título, cliente, categoría y descripción no vacíos después de recortar espacios, y con prioridad `baja`, `media`, `alta` o `urgente`, el sistema deberá registrar el ticket.
-- R2. Cuando el sistema registra un ticket, el sistema deberá devolverlo completo, con un identificador único asignado por el sistema.
-- R3. Si falta título, cliente, categoría, prioridad o descripción, o alguno de esos textos queda vacío después de recortar espacios, entonces el sistema deberá rechazar la creación sin registrar el ticket.
-- R4. Si la prioridad no es `baja`, `media`, `alta` ni `urgente`, entonces el sistema deberá rechazar la creación sin registrar el ticket.
-
-### Obtener
-
-- R5. Cuando se solicita obtener un ticket con un identificador que corresponde a un ticket registrado, el sistema deberá devolver ese ticket completo.
-- R6. Si el identificador no corresponde a ningún ticket registrado, entonces el sistema deberá indicar que el ticket no existe.
-
-### Listar y buscar
-
-- R7. Cuando se solicita el listado sin filtros, el sistema deberá devolver todos los tickets, del más reciente al más antiguo, sin paginar.
-- R8. Cuando se solicita el listado con filtro de prioridad, cliente, categoría o cualquier combinación de ellos, el sistema deberá devolver solo los tickets que cumplen a la vez cada filtro presente, comparando cliente y categoría sin distinguir mayúsculas de minúsculas, del más reciente al más antiguo.
-- R9. Cuando se busca por un texto de título, con o sin filtros, el sistema deberá devolver los tickets cuyo título contiene ese texto, sin distinguir mayúsculas de minúsculas, y que cumplen cada filtro presente, del más reciente al más antiguo.
-- R10. Si el filtro de prioridad no es `baja`, `media`, `alta` ni `urgente`, entonces el sistema deberá rechazar el listado.
-- R11. Si ningún ticket cumple el listado o la búsqueda, entonces el sistema deberá devolver un listado vacío.
-
-### Conservar
-
-- R12. El sistema deberá conservar los tickets registrados después de un reinicio del sistema.
+R1 corresponde a la historia de crear. R2 y R3 corresponden a consultar: obtener uno y listar. R4 corresponde a conservar lo creado para que esa consulta pueda devolverlo. R5 corresponde a la decisión de que consultar incluye las dos operaciones, por separado.
 
 ## 4. Fuera de alcance
 
-- Asignar y responder tickets. Historia MDA-2.
+- Asignar tickets. Historia MDA-2.
+- Responder tickets. Historia MDA-2.
 - Cerrar tickets. Historia MDA-3.
-- Vencimientos según la prioridad. Historia MDA-4.
+- Prioridad y vencimientos. Historia MDA-4.
 - Escalar tickets. Historia MDA-5.
 - Marcar SLA vencidos. Historia MDA-6.
-- Reportes para operaciones. Historia MDA-7.
-- Editar o borrar un ticket ya creado.
-- Paginación del listado.
-- Búsqueda por texto en campos que no sean el título.
-- Autenticación, autorización, roles y permisos.
+- Generar reportes operativos. Historia MDA-7.
+- Autenticación, autorización, roles y permisos. Quedan fuera de MDA-1.
 - Decisiones de stack. Están en [constitution.md](../../constitution.md).
 
 ## 5. Preguntas abiertas
 
-Respondidas por el equipo (Cami, 2026-12-10):
+El encargo no formula estas preguntas. Cada grupo se lleva una.
 
-- Datos obligatorios para crear: título, cliente, categoría, prioridad y descripción (R1, R3).
-- Prioridades válidas: `baja`, `media`, `alta` y `urgente` (R4).
-- Qué devuelve la creación (Martín): el ticket completo, con su identificador (R2).
-- Cómo se identifica un ticket: con un identificador único que asigna el sistema (R2, R5).
-- Errores: faltan datos, se rechaza sin registrar; el ticket no existe, se indica; no hay resultados, listado vacío (R3, R6, R11).
-- Listado: filtros por prioridad, cliente y categoría, del más reciente al más antiguo, sin paginar, y búsqueda por id y por título (R5, R7 a R9).
-- Filtros de cliente y categoría: sin distinguir mayúsculas de minúsculas (R8).
-- Buscador por título: se combina con los filtros (R9).
-- Prioridades: la lista es fija y solo existen las cuatro definidas. Un filtro con otra prioridad se rechaza (R10). Cómo se elige la prioridad en pantalla (por ejemplo, con un select) es diseño de la interfaz, no de esta API.
-- Conservar tras un reinicio (Lucía): sí (R12).
-- Operaciones usa el listado de MDA-1 (Sofía): sí, además de los reportes de MDA-7.
+- Martín, soporte y producto: ¿La creación devuelve el ticket creado, o solo deja constancia y la consulta es otra operación?
+- Sofía, operaciones: ¿Operaciones usa el listado de MDA-1, o su primera vista del trabajo son los reportes de MDA-7?
+- Lucía, ingeniería y mantenimiento: ¿Conservar un ticket creado obliga a que siga disponible después de un reinicio, o alcanza con conservarlo durante esa ejecución? El encargo no define retención.
 
-Siguen abiertas: ninguna.
+Siguen abiertas, además:
+
+1. ¿Qué datos son obligatorios para crear un ticket, y qué datos devuelven la obtención de un ticket y el listado?
+2. ¿Cómo se identifica el ticket que se obtiene?
+3. ¿Cómo responde el sistema si faltan datos para crear, si el ticket pedido no existe, o si el listado no tiene tickets?
+4. ¿El listado tiene filtros, orden o paginación?
 
 ## 6. Trazabilidad
 
-- Historia: [MDA-1 Crear y consultar tickets](../../README.md#mda-1-crear-y-consultar-tickets). El README no contiene una URL de Jira.
+- Historia: [MDA-1 Crear y consultar tickets](../../README.md#mda-1-crear-y-consultar-tickets).
+- Identificador: MDA-1. El README no contiene una URL de Jira.
 - Fase: [MDA-1 — Crear y consultar tickets](../backlog.md). La casilla sigue en `[ ]`.
-- Crear: R1 a R4. Obtener: R5 y R6. Listar y buscar: R7 a R11. Conservar: R12.
-- Tests: los tests de `tests/` cubren la versión anterior de este spec (R1 a R5 anteriores). Los ids cambiaron al cerrar las preguntas abiertas: hay que reescribir los tests y el plan contra estos criterios antes de cerrar la fase.
+- Stakeholder: Martín, soporte y producto, según [README.md](../../README.md).
+- Crear un ticket: historia de usuario de alta, criterio R1.
+- Obtener un ticket: historia de usuario de obtención, criterio R2.
+- Listar tickets: historia de usuario de listado, criterio R3.
+- Un ticket creado sigue disponible para una consulta que lo alcance: criterio R4.
+- Obtener un ticket y listarlos son dos consultas distintas: criterio R5.
+- Tests: no hay. Cada `R<n>` todavía no tiene un test. La fase no está cubierta.

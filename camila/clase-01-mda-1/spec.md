@@ -1,6 +1,6 @@
 # MDA-1 — Crear y consultar tickets
 
-> **Copia de la propuesta de Cami (2026-12-11).** Es una foto del spec de MDA-1 con sus decisiones; no se actualiza sola. La versión que usa el grupo es [specs/001-tickets/spec.md](../../specs/001-tickets/spec.md).
+> **Copia de la propuesta de Cami (2026-12-11).** Es una foto del spec de MDA-1 con sus decisiones; no se actualiza sola. La versión del grupo, sin estos cambios, es [specs/001-tickets/spec.md](../../specs/001-tickets/spec.md).
 
 Este spec sigue [constitution.md](../../constitution.md). Describe el comportamiento. No elige stack, formato de identificador, códigos de respuesta ni formato de error.
 
