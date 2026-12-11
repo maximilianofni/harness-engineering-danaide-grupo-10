@@ -2,6 +2,8 @@
 
 Trabajo de Cami (UX) en la rama `cami-ux-prueba-curso`. Son propuestas para revisar con el grupo: nada de esto cambia los archivos del grupo (`specs/`, `constitution.md`, el código).
 
+**Presentación de mi propuesta, con todo junto y el prototipo:** [presentacion/](presentacion/) · [verla online](https://claude.ai/artifact/FhGr6Mqwiz7yZGV5jFYRY7)
+
 La carpeta tiene tres partes:
 
 - **[historias/](historias/)**: una carpeta por historia del backlog, con su spec y sus notas de UX/UI.

@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Propuesta de UX y UI: Mesa de Ayuda</title>
+<meta name="claude:search" content="Presentación de una propuesta de UX y UI para una mesa de ayuda con tickets, SLA y escalamiento, hecha durante un curso de ingeniería de agentes. Reúne el prototipo en Material 3, las decisiones de diseño con capturas, los recorridos con cantidad de clics, las siete historias, las tareas de cada clase y las preguntas para el grupo. Es un caso de estudio de UX de una sola página con links a los archivos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Flex:opsz,wght@8..144,400;8..144,600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0..1,0&display=block">
+<style>
+:root{color-scheme:light dark;
+--pri:light-dark(#6750A4,#D0BCFF);--on-pri:light-dark(#FFFFFF,#381E72);--pri-c:light-dark(#EADDFF,#4F378B);--on-pri-c:light-dark(#4F378B,#EADDFF);
+--sec-c:light-dark(#E8DEF8,#4A4458);--on-sec-c:light-dark(#4A4458,#E8DEF8);
+--ter-c:light-dark(#FFD8E4,#633B48);--on-ter-c:light-dark(#633B48,#FFD8E4);
+--err:light-dark(#B3261E,#F2B8B5);--err-c:light-dark(#F9DEDC,#8C1D18);--on-err-c:light-dark(#8C1D18,#F9DEDC);
+--bg:light-dark(#FEF7FF,#141218);--ink:light-dark(#1D1B20,#E6E0E9);--ink2:light-dark(#49454F,#CAC4D0);
+--c-low:light-dark(#F7F2FA,#1D1B20);--c:light-dark(#F3EDF7,#211F26);--c-high:light-dark(#ECE6F0,#2B2930);--line:light-dark(#CAC4D0,#49454F);--deep:light-dark(#4F378B,#2B2930)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Roboto,system-ui,sans-serif;overflow-x:clip}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+a{color:var(--pri)}
+:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+.ms{font-family:'Material Symbols Outlined';font-weight:400;font-style:normal;font-size:22px;line-height:1;display:inline-block;width:1em;overflow:hidden;white-space:nowrap;flex:none;font-feature-settings:'liga';vertical-align:-5px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+h1,h2,h3{font-family:'Roboto Flex',Roboto,sans-serif;font-weight:600;margin:0;line-height:1.1}
+h1{font-size:clamp(34px,5vw,52px);letter-spacing:-.5px}
+h2{font-size:clamp(26px,3.2vw,36px);letter-spacing:-.25px;margin-bottom:12px}
+h3{font-size:20px;line-height:1.25;margin-bottom:6px}
+p{margin:0 0 12px;max-width:70ch}
+.lead{font-size:19px;color:var(--ink2);max-width:62ch}
+.muted{color:var(--ink2)}
+.small{font-size:14px}
+/* Portada */
+.hero{background:var(--deep);color:#fff;padding:40px 0 48px}
+.hero .grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px;align-items:center}
+.hero .who{font-size:15px;opacity:.85;margin-bottom:16px}
+.hero p.lead{color:#EADDFF;margin:16px 0 24px}
+.hero img{width:100%;border-radius:16px;box-shadow:0 12px 40px rgb(0 0 0/.35);display:block}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 24px;border-radius:22px;font-weight:500;font-size:15px;text-decoration:none}
+.btn.filled{background:#fff;color:#4F378B}
+.btn.out{border:1px solid rgb(255 255 255/.6);color:#fff}
+.btn.tonal{background:var(--sec-c);color:var(--on-sec-c)}
+/* Índice */
+.toc{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.toc .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-block:8px}
+.toc a{flex:none;padding:8px 14px;border-radius:8px;color:var(--ink2);text-decoration:none;font-size:14px;font-weight:500}
+.toc a:hover{background:var(--c-high);color:var(--ink)}
+@media (max-width:900px){.toc{position:static}}
+section{padding:56px 0;border-bottom:1px solid var(--line)}
+section.alt{background:var(--c-low)}
+/* Aclaración */
+.warn{background:var(--ter-c);color:var(--on-ter-c)}
+.warn .tagline{display:inline-flex;gap:8px;align-items:center;font-weight:500;background:var(--on-ter-c);color:var(--ter-c);padding:6px 14px;border-radius:8px;margin-bottom:16px}
+.versus{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:24px 0}
+.versus>div{background:var(--bg);color:var(--ink);border-radius:16px;padding:20px}
+.versus .lab{font-size:13px;font-weight:500;color:var(--ink2);margin-bottom:6px}
+.versus .big{font-size:22px;line-height:1.3;font-weight:500}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}
+.reasons{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+.reasons li{display:flex;gap:12px}
+.reasons .n{flex:none;width:28px;height:28px;border-radius:14px;background:var(--on-ter-c);color:var(--ter-c);display:flex;align-items:center;justify-content:center;font-weight:500;font-size:14px}
+.shot{border-radius:12px;border:1px solid var(--line);width:100%;display:block;background:var(--c)}
+figure{margin:0}
+figcaption{font-size:14px;color:var(--ink2);margin-top:8px}
+/* Problema */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:24px}
+.stat{padding:20px;border-radius:16px;background:var(--bg);border:1px solid var(--line)}
+.stat .num{font-family:'Roboto Flex',Roboto;font-size:52px;line-height:1;font-weight:600;color:var(--pri)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{border:1px solid var(--line);border-radius:8px;padding:2px 10px;font-size:14px;color:var(--ink2)}
+/* Decisiones */
+.dec{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:32px;align-items:center;margin-top:40px}
+.dec .k{font-family:'Roboto Flex',Roboto;font-size:15px;font-weight:600;color:var(--pri);margin-bottom:6px}
+/* Clics */
+.clicks{display:grid;gap:8px;margin-top:20px}
+.click{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:12px;align-items:center;padding:12px 16px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.click .t{font-weight:500}
+.click .who{font-size:14px;color:var(--ink2)}
+.dots{display:flex;gap:6px;align-items:center;justify-content:flex-end;font-weight:500}
+.dots i{width:14px;height:14px;border-radius:7px;background:var(--pri)}
+.dots i.o{background:transparent;border:2px solid var(--line)}
+/* Tablas */
+.tbl{width:100%;border-collapse:collapse;margin-top:16px;font-size:15px}
+.tbl th{text-align:left;font-weight:500;color:var(--ink2);padding:10px 8px;border-bottom:1px solid var(--line)}
+.tbl td{padding:12px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+/* Tarjetas */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-top:24px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:8px}
+.card .id{font-size:13px;font-weight:500;color:var(--pri)}
+.card .links{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:auto;padding-top:8px;font-size:15px}
+.card.flag{border:2px solid var(--on-ter-c)}
+.card .badge{align-self:flex-start;background:var(--ter-c);color:var(--on-ter-c);font-size:13px;font-weight:500;padding:2px 10px;border-radius:8px}
+ul.clean{margin:0;padding-left:20px}
+ul.clean li{margin-bottom:6px}
+.q{display:grid;gap:12px;margin-top:20px;counter-reset:q}
+.q div{padding:16px 20px;border-radius:12px;background:var(--bg);border-left:4px solid var(--pri)}
+.q div.hot{border-left-color:var(--on-ter-c);background:var(--ter-c);color:var(--on-ter-c)}
+.links-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:20px}
+.links-grid a{display:flex;gap:12px;align-items:center;padding:16px;border-radius:12px;background:var(--bg);border:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.links-grid a:hover{background:var(--c-high)}
+.links-grid .ms{color:var(--pri)}
+footer{padding:32px 0 48px;color:var(--ink2);font-size:14px}
+@media (max-width:860px){
+ .hero .grid,.two,.dec,.versus{grid-template-columns:1fr}
+ .dec figure{order:2}
+ .click{grid-template-columns:1fr}
+ .dots{justify-content:flex-start}
+}
+@media(max-width:600px){.tbl{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--ink2);font-weight:500}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="hero">
+ <div class="wrap grid">
+  <div>
+   <div class="who">Cami · UX · Grupo 10 · Ingeniería de Agentes para el Desarrollo de Software</div>
+   <h1>Una mesa de ayuda donde lo urgente se ve primero</h1>
+   <p class="lead">Mi propuesta de UX y UI para la Mesa de Ayuda: cada rol entra directo a su trabajo, cada ticket dice cuál es el próximo paso y las tareas frecuentes se hacen en 1 o 2 clics. Está armada con Material 3 y se puede probar.</p>
+   <div class="btns">
+    <a class="btn filled" href="https://claude.ai/artifact/87XnG3GeuURVaa4SNonnAU"><span class="ms" aria-hidden="true">play_arrow</span>Probar el prototipo</a>
+    <a class="btn out" href="https://github.com/maximilianofni/harness-engineering-danaide-grupo-10/tree/cami-ux-prueba-curso/camila"><span class="ms" aria-hidden="true">folder_open</span>Ver mi carpeta en GitHub</a>
+   </div>
+  </div>
+  <figure><img src="capturas/admin-asignar.png" alt="Prototipo: la admin asigna un ticket urgente desde la lista. El menú ofrece solo personas del nivel del ticket, con cuántos tickets activos tiene cada una."></figure>
+ </div>
+</header>
+
+<nav class="toc" aria-label="Secciones"><div class="wrap">
+ <a href="#vencimientos">Aclaración: vencimientos</a><a href="#problema">El problema</a><a href="#decisiones">Decisiones</a><a href="#clics">Recorridos y clics</a><a href="#roles">Cada rol</a><a href="#historias">Las 7 historias</a><a href="#clases">Tareas del curso</a><a href="#proyecto">Propuestas para el proyecto</a><a href="#grupo">Lo que decide el grupo</a><a href="#verificacion">Cómo lo verifiqué</a><a href="#links">Todos los links</a>
+</div></nav>
+
+<main>
+<section class="warn" id="vencimientos">
+ <div class="wrap">
+  <span class="tagline"><span class="ms" aria-hidden="true">priority_high</span>Aclaración importante</span>
+  <h2>Mi propuesta sobre los vencimientos no coincide con lo que pide la historia</h2>
+  <p class="lead" style="color:inherit">Es una decisión mía desde UX y la quiero dejar a la vista: cuando un ticket vence su plazo, propongo que el sistema lo marque y avise, pero que <strong>no lo escale solo</strong>.</p>
+  <div class="versus">
+   <div><div class="lab">Lo que pide la historia MDA-6 (Martín, en el README del curso)</div><div class="big">"Cuando un SLA se vence, el ticket se marca y se escala."</div></div>
+   <div><div class="lab">Lo que propongo yo</div><div class="big">Se marca y se avisa al admin. Escala una persona, si hace falta.</div></div>
+  </div>
+  <div class="two">
+   <div>
+    <h3>Por qué lo propongo así</h3>
+    <ol class="reasons">
+     <li><span class="n">1</span><span><strong>Escalar saca el ticket de las manos de quien lo atiende.</strong> En mi propuesta de MDA-5, escalar deja el ticket sin asignar hasta que lo tome alguien del nivel siguiente. Si pasara solo, el ticket se queda sin dueño justo cuando más urge.</span></li>
+     <li><span class="n">2</span><span><strong>Vencer no siempre quiere decir que hace falta más nivel.</strong> Puede que la persona no esté o que se esté esperando al cliente. A veces lo mejor es reasignar, no escalar.</span></li>
+     <li><span class="n">3</span><span><strong>En el nivel 3 no hay a dónde escalar.</strong> Ahí tiene que decidir una persona igual, así que conviene que siempre sea así.</span></li>
+     <li><span class="n">4</span><span><strong>Escalar todo lo vencido saturaría los niveles 2 y 3</strong>, y la cola "Para tomar" se llenaría de tickets que quizás no lo necesitaban.</span></li>
+    </ol>
+    <h3 style="margin-top:24px">Qué hace falta</h3>
+    <p>Confirmarlo con el grupo y con Martín. Si el grupo mantiene lo que pide la historia, cambia un criterio del spec de MDA-6 (R5) y la pantalla de avisos pasa a informar lo que el sistema ya escaló, en lugar de pedir una decisión. Por ahora está anotado como pregunta abierta en el spec.</p>
+   </div>
+   <figure><img class="shot" src="capturas/admin-avisos.png" alt="Pantalla de avisos de la admin: cada aviso dice qué ticket venció, hace cuánto, en qué nivel está y quién lo tiene, con botones para reasignar, asignar o escalar."><figcaption>Cada aviso trae lo necesario para decidir sin abrir el ticket: qué venció, hace cuánto, el nivel y quién lo tiene. El admin elige reasignar o escalar.</figcaption></figure>
+  </div>
+ </div>
+</section>
+
+<section class="alt" id="problema">
+ <div class="wrap">
+  <h2>El problema: las historias funcionaban por separado, pero juntas no</h2>
+  <p class="lead">Escribí las notas de UX de cada historia por separado. Cuando las junté como un solo producto, aparecieron dos problemas de recorrido y varias contradicciones con los specs.</p>
+  <div class="stats">
+   <div class="stat"><div class="num">7</div><p><strong>lugares distintos para mirar tickets.</strong> Cada historia sumaba el suyo y nadie sabía dónde buscar.</p><div class="chips"><span class="chip">Listado</span><span class="chip">Mis tickets</span><span class="chip">Para tomar</span><span class="chip">Filtro de vencidos</span><span class="chip">Avisos arriba</span><span class="chip">Contadores</span><span class="chip">Reportes</span></div></div>
+   <div class="stat"><div class="num">7</div><p><strong>datos por ticket al mismo tiempo,</strong> todos con el mismo peso. No se veía qué era urgente.</p><div class="chips"><span class="chip">Prioridad</span><span class="chip">Estado</span><span class="chip">Nivel</span><span class="chip">SLA de respuesta</span><span class="chip">SLA de resolución</span><span class="chip">Vencido</span><span class="chip">Persona</span></div></div>
+   <div class="stat"><div class="num">3</div><p><strong>contradicciones entre las notas de UX y los specs,</strong> ya corregidas. Por ejemplo: le ofrecían "Reasignar" a cualquiera de soporte, cuando solo puede reasignar sus propios tickets.</p></div>
+  </div>
+ </div>
+</section>
+
+<section id="decisiones">
+ <div class="wrap">
+  <h2>Tres decisiones que ordenan todo</h2>
+  <p class="lead">Cada decisión sale de un criterio de los specs, de una nota de UX o de una guía de Material 3. Ninguna está tomada al azar.</p>
+  <div class="dec">
+   <div><div class="k">Decisión 1</div><h3>Cada rol entra directo a su trabajo</h3><p>Cada rol ve entre 2 y 4 secciones en la barra de navegación, no todas. La primera es su tarea principal: la admin entra a "Sin asignar", soporte a "Mis tickets" y operaciones a "Reportes".</p><p class="muted small">Por qué: Material 3 recomienda de 3 a 7 destinos, y una pantalla que responde "¿qué tengo que hacer ahora?" evita buscar.</p></div>
+   <figure><img class="shot" src="capturas/admin-sin-asignar.png" alt="La admin entra a Sin asignar: lista de tickets abiertos ordenados por lo que vence antes, cada uno con su botón Asignar."><figcaption>La admin entra a "Sin asignar", ordenado por lo que vence antes. Puede asignar desde la fila, sin abrir el ticket.</figcaption></figure>
+  </div>
+  <div class="dec">
+   <div><div class="k">Decisión 2</div><h3>Un solo dato de tiempo y un "próximo paso"</h3><p>La fila muestra solo el plazo que está corriendo: primero el de la 1ª respuesta y, cuando se respondió, el de resolución. Al abrir el ticket, una frase dice qué hacer: "Te toca responder. Venció la 1ª respuesta hace 2 h."</p><p class="muted small">Por qué: así se unen en un solo lugar el SLA de MDA-4 y la marca de vencido de MDA-6, y nadie tiene que deducir qué hacer a partir de los estados.</p></div>
+   <figure><img class="shot" src="capturas/soporte-vencido.png" alt="Ana, de soporte, ve sus tickets. El primero está vencido y el detalle dice: Te toca responder. Venció 1ª respuesta hace 2 h."><figcaption>Ana entra a "Mis tickets" y se abre solo el que vence antes. Para responderlo le alcanza con escribir y tocar Enviar.</figcaption></figure>
+  </div>
+  <div class="dec">
+   <div><div class="k">Decisión 3</div><h3>El color se usa solo para el tiempo</h3><p>Rojo quiere decir "vencido", rosa quiere decir "por vencer" y el resto no lleva color. La prioridad y el estado se muestran con ícono y texto.</p><p class="muted small">Por qué: si urgente y vencido fueran rojos los dos, el rojo dejaría de avisar algo. Además, el color nunca es la única señal (WCAG 1.4.1).</p></div>
+   <figure><img class="shot" src="capturas/escalar.png" alt="Diálogo para escalar un ticket a nivel 2 que pregunta qué intentó la persona y por qué lo escala."><figcaption>Los botones dicen el resultado ("Escalar a nivel 2"), y el motivo se pregunta sin que suene a culpa: "¿Qué intentaste y por qué lo escalás?".</figcaption></figure>
+  </div>
+ </div>
+</section>
+
+<section class="alt" id="clics">
+ <div class="wrap">
+  <h2>Las tareas frecuentes se hacen en 1 o 2 clics</h2>
+  <p class="lead">Conté los clics desde la pantalla de inicio de cada rol. Escribir no cuenta. Cada punto es un clic.</p>
+  <div class="clicks" id="clickList"></div>
+ </div>
+</section>
+
+<section id="roles">
+ <div class="wrap">
+  <div class="two">
+   <div>
+    <h2>Qué ve cada rol</h2>
+    <table class="tbl stack"><thead><tr><th>Rol</th><th>Secciones</th><th>Entra a</th></tr></thead><tbody>
+     <tr><td>Admin</td><td>Sin asignar · Avisos · Todos · Reportes</td><td>Sin asignar</td></tr>
+     <tr><td>Soporte nivel 1</td><td>Mis tickets · Todos</td><td>Mis tickets</td></tr>
+     <tr><td>Soporte nivel 2 y 3</td><td>Mis tickets · Para tomar · Todos</td><td>Mis tickets</td></tr>
+     <tr><td>Operaciones</td><td>Reportes · Todos</td><td>Reportes</td></tr>
+    </tbody></table>
+    <h3 style="margin-top:28px">Una regla para los botones</h3>
+    <ul class="clean">
+     <li><strong>Lo que tu rol nunca puede hacer, no se muestra.</strong> Por ejemplo, operaciones no ve ningún botón.</li>
+     <li><strong>Lo que podés hacer, pero no en este ticket, se deshabilita y se explica:</strong> "Solo Ana Pérez puede responder este ticket."</li>
+     <li><strong>Lo que hace otra persona, se dice quién:</strong> "Para reabrirlo, pedíselo a un admin."</li>
+    </ul>
+   </div>
+   <figure><img class="shot" src="capturas/operaciones-reportes.png" alt="Pantalla de reportes de operaciones: tickets sin finalizar por nivel y porcentaje de cumplimiento de SLA, con la cantidad al lado y una tabla por prioridad."><figcaption>Operaciones entra directo a Reportes. Cada porcentaje lleva la cantidad al lado ("7 de 9 a tiempo"), y cada nivel lleva a sus tickets.</figcaption></figure>
+  </div>
+ </div>
+</section>
+
+<section class="alt" id="historias">
+ <div class="wrap">
+  <h2>Las 7 historias</h2>
+  <p class="lead">Para cada historia hay un borrador de spec con criterios EARS (12 como máximo) y una nota de UX que explica cómo se usa y cómo se ve.</p>
+  <div class="cards" id="storyCards"></div>
+ </div>
+</section>
+
+<section id="clases">
+ <div class="wrap">
+  <h2>Lo que hice en cada clase</h2>
+  <div class="cards" id="classCards"></div>
+ </div>
+</section>
+
+<section class="alt" id="proyecto">
+ <div class="wrap">
+  <h2>Propuestas para todo el proyecto</h2>
+  <div class="cards">
+   <div class="card"><span class="id">Constitución</span><h3>Usuarios, roles y ciclo de vida del ticket</h3><ul class="clean"><li>Roles: admin, soporte (con nivel 1, 2 o 3) y operaciones, de solo lectura.</li><li>Estados del ticket: abierto, asignado, respondido y finalizado, más el nivel y la marca de vencido.</li><li>El mail es la única integración externa.</li><li>Una casilla por fase en el backlog.</li></ul><div class="links"><a href="https://github.com/maximilianofni/harness-engineering-danaide-grupo-10/blob/cami-ux-prueba-curso/camila/proyecto/constitucion-propuesta.md">Constitución propuesta</a></div></div>
+   <div class="card"><span class="id">Backlog</span><h3>Dos historias nuevas y MDA-2 partida en dos</h3><ul class="clean"><li>"Usuarios y roles" antes de MDA-2: sin login, el sistema no sabe quién responde.</li><li>"Avisos por mail" después de MDA-2.</li><li>MDA-2 se divide en "Asignar y reasignar" y "Responder".</li></ul><div class="links"><a href="https://github.com/maximilianofni/harness-engineering-danaide-grupo-10/blob/cami-ux-prueba-curso/camila/proyecto/backlog-propuesta.md">Backlog propuesto</a></div></div>
+   <div class="card"><span class="id">Diseño</span><h3>Revisión de UX y UI con Material 3</h3><p>El recorrido completo: el mapa por rol, los recorridos con clics y el componente de Material 3 que va en cada lugar, con color, tipografía y accesibilidad.</p><div class="links"><a href="https://github.com/maximilianofni/harness-engineering-danaide-grupo-10/blob/cami-ux-prueba-curso/camila/proyecto/diseno/revision-ux.md">Revisión de UX</a><a href="https://github.com/maximilianofni/harness-engineering-danaide-grupo-10/blob/cami-ux-prueba-curso/camila/proyecto/diseno/ui-material3.md">UI con Material 3</a></div></div>
+  </div>
+ </div>
+</section>
+
+<section id="grupo">
+ <div class="wrap">
+  <h2>Lo que tiene que decidir el grupo</h2>
+  <p class="lead">Son propuestas mías. Nada de esto cambia los archivos del grupo hasta que el grupo lo apruebe.</p>
+  <div class="q">
+   <div class="hot"><strong>Vencimientos (MDA-6):</strong> ¿marcar y avisar, como propongo, o marcar y escalar, como pide la historia? <a href="#vencimientos" style="color:inherit">Ver la aclaración</a>.</div>
+   <div><strong>Orden por vencimiento:</strong> las bandejas de trabajo necesitan ordenar por "vence antes", y hoy el spec de MDA-1 solo ordena del más reciente al más antiguo.</div>
+   <div><strong>Filtros nuevos:</strong> la interfaz necesita filtrar por estado, nivel y persona asignada. El spec de MDA-1 solo filtra por prioridad, cliente y categoría.</div>
+   <div><strong>Quién crea tickets:</strong> ningún spec lo dice. El prototipo deja crear al admin y a soporte, y no a operaciones.</div>
+   <div><strong>Avisos vistos:</strong> el contador de avisos necesita guardar cuáles ya se vieron.</div>
+   <div><strong>Datos del ticket (MDA-1):</strong> título, cliente, categoría, prioridad y descripción, como pide Martín. El spec y el código del grupo hoy solo tienen título y descripción.</div>
+   <div><strong>Replanning:</strong> partir MDA-2, sumar "Usuarios y roles" y "Avisos por mail", y pasar a una casilla por fase en el backlog.</div>
+  </div>
+ </div>
+</section>
+
+<section class="alt" id="verificacion">
+ <div class="wrap">
+  <div class="two">
+   <div>
+    <h2>Cómo lo verifiqué</h2>
+    <ul class="clean">
+     <li><strong>El prototipo lo probé en Chrome:</strong> en modo claro, en modo oscuro y en pantalla de celular.</li>
+     <li><strong>Corrí 17 recorridos con clics automáticos</strong> (asignar, responder, reasignar, escalar, tomar, finalizar, reabrir, bajar de nivel, crear, buscar, avisos y reportes). Todos funcionaron y no hubo errores de código. La única falla fue del propio test, no de la app.</li>
+     <li><strong>Revisé los specs con las reglas del curso:</strong> 12 criterios como máximo, un solo "deberá" por criterio y sin mencionar tecnología.</li>
+    </ul>
+    <h3 style="margin-top:24px">Lo que no está hecho</h3>
+    <ul class="clean">
+     <li>El prototipo simula el comportamiento: el código del grupo todavía no hace esto.</li>
+     <li>No probé el prototipo con personas usuarias. La revisión de UX propone cómo hacerlo con 3 a 5 personas del equipo.</li>
+     <li>Las pantallas no están en Figma. Usé los colores, la tipografía y los componentes del kit de Material 3, pero el prototipo está hecho en HTML.</li>
+    </ul>
+   </div>
+   <figure style="max-width:320px;justify-self:center"><img class="shot" src="capturas/celular.png" alt="El prototipo en un celular: la lista de Mis tickets con la barra de navegación abajo y el botón para crear un ticket."><figcaption>En el celular, la navegación pasa abajo y el detalle se abre a pantalla completa.</figcaption></figure>
+  </div>
+ </div>
+</section>
+
+<section id="links">
+ <div class="wrap">
+  <h2>Todos los links</h2>
+  <div class="links-grid">
+   <a href="https://claude.ai/artifact/87XnG3GeuURVaa4SNonnAU"><span class="ms" aria-hidden="true">play_circle</span><span><strong>Prototipo con Material 3</strong><br><span class="muted small">Versión principal, con todos los roles</span></span></a>
+   <a href="https://claude.ai/artifact/VGMnVHnCk2cXWu1Jfyu52n"><span class="ms" aria-hidden="true">history</span><span><strong>Primera simulación: MDA-1</strong><br><span class="muted small">Crear, buscar y filtrar tickets</span></span></a>
+   <a href="https://claude.ai/artifact/P3F1iVRdML7Z2NYkr8EGKB"><span class="ms" aria-hidden="true">history</span><span><strong>Primera simulación: MDA-2</strong><br><span class="muted small">Asignar, reasignar y responder</span></span></a>
+   <a href="https://github.com/maximilianofni/harness-engineering-danaide-grupo-10/tree/cami-ux-prueba-curso/camila"><span class="ms" aria-hidden="true">folder_open</span><span><strong>Mi carpeta en GitHub</strong><br><span class="muted small">Rama cami-ux-prueba-curso</span></span></a>
+   <a href="https://www.figma.com/design/cgKEaKXWycG2K2IVLhtAAU/Material-3-Design-Kit--Community-?node-id=11-1833"><span class="ms" aria-hidden="true">palette</span><span><strong>Kit de Material 3 en Figma</strong><br><span class="muted small">La referencia de la UI</span></span></a>
+   <a href="https://github.com/deployr-ai/harness-engineering-danaide"><span class="ms" aria-hidden="true">school</span><span><strong>Repo del curso</strong><br><span class="muted small">Las historias y el pedido de los stakeholders</span></span></a>
+  </div>
+ </div>
+</section>
+</main>
+<footer><div class="wrap">Propuesta de Cami para el grupo 10, diciembre de 2026. Las personas, los clientes y los tickets de las capturas son inventados. Los links al prototipo y a las simulaciones son privados hasta que se compartan.</div></footer>
+
+<script>
+{
+const G='https://github.com/maximilianofni/harness-engineering-danaide-grupo-10/blob/cami-ux-prueba-curso/camila/';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clicks=[
+ ['Ver el cumplimiento de SLA','Operaciones: entra directo a Reportes',0],
+ ['Ir a un ticket por id','Todos: escribir el id y Enter',0],
+ ['Responder lo más urgente','Soporte: "Mis tickets" ya lo abre',1],
+ ['Pasar de un número a sus tickets','Operaciones o admin: tocar la tarjeta del nivel',1],
+ ['Asignar un ticket nuevo','Admin: Asignar en la fila y elegir persona',2],
+ ['Tomar un ticket escalado','Soporte de nivel 2 y 3: Para tomar y Tomar',2],
+ ['Responder otro ticket','Soporte: abrirlo, escribir y Enviar',2],
+ ['Reasignar un ticket propio','Soporte: Reasignar y elegir persona',2],
+ ['Finalizar','Persona asignada o admin: Finalizar, resolución y confirmar',2],
+ ['Escalar','Persona asignada o admin: Escalar a nivel N, motivo y confirmar',2],
+ ['Crear un ticket','Admin o soporte: Nuevo ticket, completar y Crear',2],
+ ['Atender un aviso de vencido','Admin: Avisos, Reasignar en el aviso y elegir persona',3]];
+document.getElementById('clickList').innerHTML=clicks.map(([t,w,n])=>`<div class="click"><div><div class="t">${esc(t)}</div><div class="who">${esc(w)}</div></div><div class="dots" aria-label="${n} clic${n===1?'':'s'}">${n?Array.from({length:n},()=>'<i></i>').join(''):'<i class="o"></i>'}<span>&nbsp;${n} clic${n===1?'':'s'}</span></div></div>`).join('');
+const stories=[
+ ['MDA-1','Crear y consultar tickets','El ticket lleva título, cliente, categoría, prioridad y descripción. El listado va del más reciente al más antiguo, con filtros y buscador por título o id, y los tickets no se pierden si el sistema se reinicia.','12 criterios','historias/mda-1-crear-consultar/spec.md',null],
+ ['MDA-2','Asignar y responder','El admin asigna los tickets que llegan; soporte reasigna solo los suyos. Responde la persona asignada, con una respuesta para el cliente. Estados: abierto, asignado, respondido y finalizado.','12 criterios','historias/mda-2-asignar-responder/spec.md','historias/mda-2-asignar-responder/ux-ui.md'],
+ ['MDA-3','Cerrar tickets','Finaliza la persona asignada o el admin, con una resolución para el cliente. Solo el admin reabre, con un motivo, y el ticket vuelve a la misma persona.','11 criterios','historias/mda-3-cerrar/spec.md','historias/mda-3-cerrar/ux-ui.md'],
+ ['MDA-4','SLA por prioridad','Plazos de 1ª respuesta y de resolución: urgente 1 h y 4 h; alta 4 h y 1 día; media 8 h y 3 días; baja 1 día y 5 días. Corren las 24 horas y se toman de la configuración.','11 criterios','historias/mda-4-sla/spec.md','historias/mda-4-sla/ux-ui.md'],
+ ['MDA-5','Escalar de nivel','Cada persona de soporte tiene un nivel. Escala la persona asignada o el admin, siempre con motivo; solo el admin baja de nivel. Al escalar, el ticket lo toma alguien del nivel nuevo.','12 criterios','historias/mda-5-escalar/spec.md','historias/mda-5-escalar/ux-ui.md'],
+ ['MDA-6','SLA vencido','Marca el ticket y avisa al admin, con lo necesario para decidir. No escala solo: lo decide una persona.','11 criterios · distinto a lo que pide la historia','historias/mda-6-sla-vencido/spec.md','historias/mda-6-sla-vencido/ux-ui.md'],
+ ['MDA-7','Reportes para operaciones','Tickets sin finalizar por nivel y cumplimiento de SLA por período y por prioridad, siempre con la cantidad al lado del porcentaje. Rol nuevo: operaciones, de solo lectura.','10 criterios','historias/mda-7-reportes/spec.md','historias/mda-7-reportes/ux-ui.md']];
+document.getElementById('storyCards').innerHTML=stories.map(([id,t,d,n,spec,ux])=>{const flag=id==='MDA-6';return`<div class="card${flag?' flag':''}"><span class="id">${id}</span><h3>${esc(t)}</h3>${flag?'<a class="badge" href="#vencimientos">Ver la aclaración importante</a>':''}<p>${esc(d)}</p><span class="muted small">${esc(n)}</span><div class="links"><a href="${G+spec}">Spec</a>${ux?`<a href="${G+ux}">Nota de UX</a>`:''}</div></div>`}).join('');
+const classes=[
+ ['Clase 1','Afinar el spec de MDA-1','Pedía cerrar las preguntas abiertas del spec y que cada criterio fuera verificable.','Respondí las 7 preguntas abiertas y reescribí los 12 criterios en formato EARS. Sumé cliente, categoría y prioridad, que pedía Martín, y armé la primera simulación.','clases/clase-01/README.md'],
+ ['Clase 2','Replanning y próximo spec','Pedía revisar el backlog después de MDA-1 y escribir el spec de la historia siguiente.','Hice el replanning con las 4 preguntas, el spec de MDA-2 y su nota de UX y UI. Propuse cambios a la constitución y al backlog, y armé la simulación de MDA-2.','clases/clase-02/README.md'],
+ ['Clase 3','Harness de equipo','Pedía escribir el AGENTS.md del grupo, adaptar una skill y abrir un PR desde la rama harness.','Escribí el AGENTS.md (46 líneas), con su poda, y adapté las skills siguiente-fase y cerrar-fase. En siguiente-fase sumé una pregunta de UX: quién usa la función y qué necesita ver. Lo dejé como propuesta en mi carpeta, sin rama harness ni PR, como acordamos.','clases/clase-03/README.md']];
+document.getElementById('classCards').innerHTML=classes.map(([c,t,ask,did,l])=>`<div class="card"><span class="id">${c}</span><h3>${esc(t)}</h3><p class="muted small" style="margin:0"><strong>Qué pedía:</strong> ${esc(ask)}</p><p style="margin:0"><strong>Qué hice:</strong> ${esc(did)}</p><div class="links"><a href="${G+l}">Ver la clase</a></div></div>`).join('');
+}
+</script>
+</body>
+</html>
