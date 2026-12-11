@@ -1,6 +1,6 @@
 # Replanning después de MDA-1 (propuesta)
 
-Propuesta de Cami para la tarea 2 de la clase 2: las cuatro preguntas del replanning con el setlist en pantalla. Nada de esto cambia `specs/backlog.md` ni `constitution.md` hasta que el equipo lo acuerde.
+Propuesta de Cami para la tarea 2 de la clase 2: las cuatro preguntas del replanning con el setlist en pantalla. Nada de esto cambia `specs/backlog.md` ni `constitution.md` del grupo. Las versiones propuestas están en esta carpeta: [constitución](constitucion-propuesta.md) y [backlog](backlog-propuesta.md).
 
 Fuentes: [specs/backlog.md](../../specs/backlog.md), [specs/001-tickets/pr.md](../../specs/001-tickets/pr.md), mi [propuesta del spec de MDA-1](../clase-01-mda-1/spec.md) y el [borrador de MDA-2](spec.md).
 
@@ -22,16 +22,18 @@ Después sí sigue MDA-2. El borrador ya está escrito para que el equipo lo rev
 - **Partir MDA-2 en dos fases.** El borrador tiene 12 criterios, justo en el límite. Propuesta:
   - MDA-2a Asignar y reasignar (R1 a R5, R11 y R12).
   - MDA-2b Responder (R6 a R10).
-- **Sumar una historia nueva antes de MDA-2a:** la lista de personas de soporte (quién está, quién la mantiene). MDA-2 la necesita para validar a quién se asigna.
+- **Sumar una historia nueva antes de MDA-2a: Usuarios y roles.** Login y dos roles: admin, que mantiene a las personas de soporte, y soporte, a quien se le asignan tickets. MDA-2 la necesita para saber a quién se asigna y quién responde.
+- **Sumar una historia nueva después de MDA-2: Avisos por mail.** Mail a la persona de soporte cuando se le asigna un ticket.
 - **MDA-3 absorbe "finalizado".** El estado `finalizado` que pidió el equipo es lo mismo que cerrar un ticket. Conviene renombrar la fase como "Cerrar (finalizar) tickets" para que no queden dos palabras para lo mismo.
 
 ## 3. ¿Qué le faltó a la constitución?
 
 1. **El ciclo de vida del ticket.** Los estados (`abierto`, `asignado`, `respondido`, `finalizado`) los van a usar MDA-2, 3, 5, 6 y 7. Vale para todos los temas: conviene que la constitución los nombre una vez y cada spec los use.
-2. **Identificar a las personas.** "Solo la persona asignada responde" no se puede garantizar sin saber quién es quién, y la constitución dice que no hay autenticación. Hay que decidir si se mantiene así o si se suma.
-3. **Los nombres de las personas de soporte también son datos personales.** La constitución habla de datos sintéticos de los tickets; conviene decir que también aplica a la lista de personas.
+2. **Identificar a las personas.** "Solo la persona asignada responde" no se puede garantizar sin saber quién es quién, y la constitución dice que no hay autenticación. Propuesta: login con dos roles, admin y soporte.
+3. **Los datos de las personas usuarias también son datos personales.** La constitución pide datos sintéticos; conviene decir que también aplica a nombres y mails de usuarios.
 4. **El desvío de la persistencia.** La constitución dice PostgreSQL y el código guarda en memoria. O se corrige el código o se cambia la constitución, pero no pueden contradecirse.
-5. **La interfaz no está en ningún lado.** El proyecto es una API, pero el equipo ya decide cosas de pantalla (un select para la prioridad, que un ticket "no aparezca para otro usuario"). Falta acordar si hay una historia de interfaz o si esas decisiones quedan como notas de UX fuera del spec.
+5. **La interfaz no está en ningún lado.** El proyecto es una API, pero el equipo ya decide cosas de pantalla (un select para la prioridad, una bandeja "Mis tickets"). Falta acordar si hay una historia de interfaz o si esas decisiones quedan como notas de UX fuera del spec.
+6. **Una integración externa.** El aviso por mail sería la primera, y la constitución dice que no hay ninguna.
 
 ## 4. ¿Qué conviene empaquetar?
 
@@ -46,16 +48,7 @@ La rama `referencia/clase-03` ya trae dos skills que cubren esto (`siguiente-fas
 
 **Ojo con el formato del backlog.** Hoy cada fase tiene cuatro casillas con el mismo texto. Esas skills toman "la primera casilla sin marcar", así que conviene pasar a una casilla por fase antes de usarlas.
 
-## Propuesta de backlog (para discutir)
+## Propuestas que salen de este replanning
 
-```
-- [ ] MDA-1 Crear y consultar tickets → terminar contra el spec nuevo
-- [ ] (nueva) Lista de personas de soporte
-- [ ] MDA-2a Asignar y reasignar
-- [ ] MDA-2b Responder
-- [ ] MDA-3 Cerrar (finalizar) tickets
-- [ ] MDA-4 SLA por prioridad (usa la fecha de primera respuesta de MDA-2b)
-- [ ] MDA-5 Escalar de nivel (1, 2 y 3)
-- [ ] MDA-6 SLA vencido: marcar y escalar
-- [ ] MDA-7 Reportes para operaciones
-```
+- [Propuesta de constitución](constitucion-propuesta.md): usuarios y roles, datos sintéticos de usuarios, el mail como integración, los estados del ticket y una casilla por fase.
+- [Propuesta de backlog](backlog-propuesta.md): una casilla por fase, las dos historias nuevas y MDA-2 partida en dos.

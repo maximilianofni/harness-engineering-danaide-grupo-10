@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulación MDA-2 asignar y responder</title>
+<meta name="claude:search" content="Simulación de la propuesta de Cami para MDA-2 Asignar y responder de una mesa de ayuda. Se elige con qué usuario entrar (admin o soporte), se asignan y reasignan tickets, se responde al cliente, y cada acción ilumina el criterio EARS que cumple. Muestra estados del ticket, bandeja Mis tickets, historial y las decisiones de la propuesta. Parecido a un prototipo de especificación o a una bandeja de tickets de soporte.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a spec proposal shown to the team, calm and exact
+   IDEA the same printed ticket pad as MDA-1, now with a hand-off: who holds the ticket and where it is
+   PICTURE the working inbox: list with state chips on the left, open ticket with assign + reply on the right
+   COLOUR white paper, ink #10131a, carmine #c1121f for urgent/errors, prussian #0b4f8a for links and focus
+   TYPE Literata 600 display + Inter for controls and body
+   LAYOUT laptop: title row, then list left and ticket detail right; phone: title, detail, list stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaee);--mute:light-dark(#5a6070,#9aa1ae);--line:light-dark(#d9dce3,#2a2f39);--panel:light-dark(#f4f6f9,#171b22);--red:light-dark(#c1121f,#ff5a63);--blue:light-dark(#0b4f8a,#6fb0ee);--ok:light-dark(#0f7a43,#4fd18b);--hl:light-dark(#fff1c2,#3a3112)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Literata,Georgia,serif;font-weight:600;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,4.4vw,48px);text-wrap:balance}
+h2{font-size:clamp(24px,2.6vw,30px);margin-bottom:14px}
+h3{font-size:18px}
+a{color:var(--blue)}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{border-bottom:1px solid var(--line)}
+.lede{font-size:17px;max-width:70ch;margin:12px 0 0}
+.links{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;font-size:15px}
+.sim{background:var(--panel);border-bottom:1px solid var(--line)}
+.who{display:flex;flex-wrap:wrap;align-items:end;gap:10px 16px;margin-bottom:18px}
+.who>div{width:min(320px,100%)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:24px;align-items:start}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:18px}
+label{display:block;font-size:14px;font-weight:500;margin:10px 0 4px}
+input,select,button,textarea{font:inherit;font-size:16px}
+input,select,textarea{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+textarea{min-height:96px;resize:vertical}
+textarea:disabled{background:var(--panel);color:var(--mute)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button{min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:hover:not(:disabled){opacity:.88}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.status{border-radius:10px;padding:12px 14px;margin-bottom:14px;border:1px solid var(--line);background:var(--bg);min-height:52px}
+.status.ok{border-color:var(--ok)}.status.err{border-color:var(--red)}
+.chips{display:inline-flex;gap:6px;flex-wrap:wrap;margin-left:6px;vertical-align:middle}
+.chip{font-size:13px;font-weight:600;padding:1px 8px;border-radius:999px;border:1px solid var(--blue);color:var(--blue);white-space:nowrap;text-decoration:none}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{background:transparent;color:var(--ink);border-color:var(--line)}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.count{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--mute);margin:12px 0 4px}
+.count b{color:var(--ink);font-variant-numeric:tabular-nums}
+.list{display:grid;gap:10px;margin-top:10px}
+.tk{display:grid;grid-template-columns:96px minmax(0,1fr);border:1px solid var(--line);border-radius:10px;background:var(--bg);overflow:hidden;cursor:pointer;text-align:left;padding:0;color:var(--ink);font-weight:400;min-height:0;width:100%}
+.tk[aria-current=true]{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue) inset}
+.stub{padding:12px 10px;border-right:2px dashed var(--line);font-size:13px;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
+.stub .id{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pri{font-weight:700;font-size:12px;padding:2px 6px;border-radius:4px;border:1.5px solid currentColor;align-self:flex-start;white-space:nowrap}
+.p-urgente{color:var(--red)}.p-alta{color:light-dark(#b35400,#ffa24d)}.p-media{color:var(--blue)}.p-baja{color:var(--mute)}
+.body{padding:12px 14px}
+.tt{display:block;font-family:Literata,Georgia,serif;font-weight:600;font-size:17px;line-height:1.2;margin-bottom:4px}
+.tk .body,.tk .meta{display:block}
+.meta{font-size:14px;color:var(--mute)}
+.st{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;white-space:nowrap;border:1px solid var(--line);background:var(--panel)}
+.st i{font-style:normal}
+.s-abierto{color:var(--ink)}
+.s-asignado{color:var(--blue);border-color:var(--blue)}
+.s-respondido{color:var(--ok);border-color:var(--ok)}
+.s-finalizado{color:var(--mute)}
+.empty{border:1px dashed var(--line);border-radius:10px;padding:24px;text-align:center;color:var(--mute)}
+.note{font-size:14px;color:var(--mute);margin:8px 0 0}
+.warnbox{font-size:14px;border-left:4px solid var(--blue);padding:4px 0 4px 12px;margin-top:10px}
+.blocked{font-size:14px;border-left:4px solid var(--red);padding:4px 0 4px 12px;margin-top:10px}
+.det h3{font-size:22px;margin:6px 0 4px}
+.sec{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}
+.sec h4{font:600 14px Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:0 0 8px}
+.thread{display:grid;gap:8px}
+.msg{border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:15px}
+.msg .meta{font-size:13px}
+.hist{margin:0;padding-left:18px;font-size:14px}
+.crit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 28px}
+.grp h3{margin:6px 0 8px}
+.r{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;padding:8px 10px;border-radius:8px;transition:background .3s}
+.r b{font-family:Literata,Georgia,serif;color:var(--blue)}
+.r.lit{background:var(--hl)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+ul{padding-left:20px;margin:0}li{margin:4px 0}
+.warn{border-left:4px solid var(--red);padding:2px 0 2px 14px}
+.small{font-size:14px;color:var(--mute)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(max-width:900px){.grid,.crit,.two{grid-template-columns:minmax(0,1fr)}.detcol{order:-1}}
+@media(max-width:420px){.tk{grid-template-columns:78px minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.r{transition:none}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<h1>MDA-2: asignar y responder</h1>
+<p class="lede">Propuesta de Cami para el grupo 10. Elegí con qué usuario entrás, asigná un ticket a alguien de soporte y respondele al cliente. Cada acción marca en amarillo el criterio del spec que cumple.</p>
+<div class="links">
+<a href="https://github.com/maximilianofni/harness-engineering-danaide-grupo-10/blob/cami-ux-prueba-curso/camila/clase-02-mda-2/spec.md">Ver el borrador del spec</a>
+<a href="https://github.com/maximilianofni/harness-engineering-danaide-grupo-10/blob/cami-ux-prueba-curso/camila/clase-02-mda-2/constitucion-propuesta.md">Propuesta de constitución</a>
+<a href="https://github.com/maximilianofni/harness-engineering-danaide-grupo-10/blob/cami-ux-prueba-curso/camila/clase-02-mda-2/backlog-propuesta.md">Propuesta de backlog</a>
+<span class="small">Rama cami-ux-prueba-curso, carpeta camila</span>
+</div>
+</div></header>
+
+<section class="band sim" aria-label="Simulación"><div class="wrap">
+<div class="who">
+<div><label for="me">Entraste como</label><select id="me"></select></div>
+<p class="note" style="max-width:56ch">Simula el login de la historia nueva Usuarios y roles. Cambiá de usuario para ver qué puede hacer cada rol.</p>
+</div>
+<div class="grid">
+<div class="listcol">
+<div class="status" id="st" role="status" aria-live="polite"></div>
+<div class="tabs" role="group" aria-label="Bandeja">
+<button type="button" id="tAll" aria-pressed="true">Todos</button>
+<button type="button" id="tMine" aria-pressed="false">Mis tickets</button>
+</div>
+<div class="count" id="count"></div>
+<div class="list" id="list"></div>
+<div class="row">
+<button type="button" class="ghost" id="bNew">Crear ticket de prueba</button>
+<button type="button" class="ghost" id="bGhost">Abrir un ticket que no existe</button>
+</div>
+<p class="note">Personas y tickets inventados (datos sintéticos). La simulación vive en esta página; el sistema real todavía no hace esto.</p>
+</div>
+<div class="detcol"><div class="card det" id="det"></div></div>
+</div>
+</div></section>
+
+<section class="band" id="criterios"><div class="wrap">
+<h2>Los 12 criterios del borrador</h2>
+<div class="crit" id="crit"></div>
+</div></section>
+
+<section class="band" style="border-top:1px solid var(--line)"><div class="wrap two">
+<div>
+<h2>Lo que decidí</h2>
+<ul>
+<li>Dos roles: <b>admin</b>, que mantiene a las personas de soporte, y <b>soporte</b>, a quien se le asignan tickets.</li>
+<li>Admin y soporte pueden asignar y reasignar. Solo se asigna a personas de soporte.</li>
+<li>Cada cambio de persona queda en el historial: quién lo hizo, de quién a quién y cuándo.</li>
+<li>Si se reasigna un ticket ya respondido, vuelve a Asignado para que la persona nueva sepa que le toca.</li>
+<li>Solo la persona asignada responde. La respuesta es para el cliente: cuenta cómo avanza y qué se hizo.</li>
+<li>Nada se esconde: todos ven todos los tickets. Uno resuelto se ve como Finalizado.</li>
+<li>Se guarda la fecha de la primera respuesta, para el SLA de MDA-4.</li>
+</ul>
+</div>
+<div>
+<h2>Fuera de esta historia</h2>
+<ul>
+<li>Login y alta de usuarios: historia nueva <b>Usuarios y roles</b>, antes de MDA-2.</li>
+<li>Mail al asignar: historia nueva <b>Avisos por mail</b>, después de MDA-2.</li>
+<li>Finalizar el ticket y escribir la resolución final: MDA-3.</li>
+<li>Vencimientos, escalar y reportes: MDA-4 a MDA-7.</li>
+</ul>
+<h2 style="margin-top:28px">Lo que falta</h2>
+<p class="warn">Es una propuesta: el grupo tiene que aprobar los cambios de constitución y de backlog, y escribir los specs de Usuarios y roles y de Avisos por mail. Antes, MDA-1 tiene que estar terminada.</p>
+</div>
+</div></section>
+
+<script>
+{
+const CR=[
+{g:'Estado inicial',r:[
+['R1','Cuando el sistema registra un ticket nuevo, el sistema deberá dejarlo en estado abierto y sin persona asignada.']]},
+{g:'Asignar y reasignar',r:[
+['R2','Cuando un usuario admin o soporte asigna un ticket abierto a una persona con rol soporte, el sistema deberá registrar a esa persona como asignada y pasar el ticket a asignado.'],
+['R3','Cuando un usuario admin o soporte reasigna un ticket asignado o respondido a otra persona con rol soporte, el sistema deberá registrar a la persona nueva como asignada y dejar el ticket en asignado.'],
+['R4','Cuando se asigna o se reasigna un ticket, el sistema deberá agregar al historial del ticket quién hizo el cambio, la persona anterior, la persona nueva y la fecha y hora.'],
+['R5','Si la persona indicada no existe o no tiene rol soporte, entonces el sistema deberá rechazar la asignación sin cambiar el ticket.']]},
+{g:'Responder',r:[
+['R6','Cuando la persona asignada responde un ticket con un texto no vacío después de recortar espacios, el sistema deberá agregar la respuesta al ticket con su autor y su fecha y hora.'],
+['R7','Cuando la persona asignada responde un ticket asignado, el sistema deberá pasar el ticket a respondido.'],
+['R8','Cuando el sistema registra la primera respuesta de un ticket, el sistema deberá guardar la fecha y hora de esa primera respuesta.'],
+['R9','Si quien responde no es la persona asignada, o el ticket no tiene persona asignada, entonces el sistema deberá rechazar la respuesta sin registrarla.'],
+['R10','Si el texto de la respuesta queda vacío después de recortar espacios, entonces el sistema deberá rechazar la respuesta sin registrarla.']]},
+{g:'Consultar',r:[
+['R11','Cuando se obtiene un ticket, el sistema deberá devolver también su estado, la persona asignada, las respuestas en orden cronológico y el historial de asignaciones.'],
+['R12','Si se intenta asignar o responder un ticket que no existe, entonces el sistema deberá indicar que el ticket no existe.']]}];
+const U=[{n:'Laura Gómez',r:'admin'},{n:'Ana Pérez',r:'soporte'},{n:'Bruno Díaz',r:'soporte'},{n:'Carla Ruiz',r:'soporte'}];
+const SUP=U.filter(u=>u.r==='soporte').map(u=>u.n);
+const ST={abierto:['●','Abierto'],asignado:['◐','Asignado'],respondido:['✓','Respondido'],finalizado:['■','Finalizado']};
+const pad=n=>String(n).padStart(2,'0');
+const at=(d=new Date())=>pad(d.getDate())+'/'+pad(d.getMonth()+1)+' '+pad(d.getHours())+':'+pad(d.getMinutes());
+const ago=m=>at(new Date(Date.now()-m*60000));
+let seq=1000;
+const T=[
+{titulo:'Impresora sin tinta',cliente:'Ferretería Lunar',categoria:'Hardware',prioridad:'media',estado:'finalizado',asignada:'Carla Ruiz',primera:ago(300),
+ resp:[{a:'Carla Ruiz',t:'Hola, cambiamos el cartucho y la impresora ya imprime. Cualquier cosa nos avisan.',at:ago(300)}],hist:[{by:'Laura Gómez',de:null,a:'Carla Ruiz',at:ago(360)}]},
+{titulo:'Pedido de mouse nuevo',cliente:'Ferretería Lunar',categoria:'Hardware',prioridad:'baja',estado:'respondido',asignada:'Bruno Díaz',primera:ago(120),
+ resp:[{a:'Bruno Díaz',t:'Hola, ya pedimos el mouse nuevo. Llega el jueves y te avisamos.',at:ago(120)}],hist:[{by:'Laura Gómez',de:null,a:'Bruno Díaz',at:ago(180)}]},
+{titulo:'Factura duplicada en el portal',cliente:'Panadería Cometa',categoria:'Facturación',prioridad:'alta',estado:'asignado',asignada:'Ana Pérez',primera:null,
+ resp:[],hist:[{by:'Bruno Díaz',de:null,a:'Ana Pérez',at:ago(45)}]},
+{titulo:'No puedo entrar al sistema de turnos',cliente:'Clínica Arcoíris',categoria:'Accesos',prioridad:'urgente',estado:'abierto',asignada:null,primera:null,resp:[],hist:[]}
+].map(t=>Object.assign({id:'T-'+(++seq)},t));
+let me='Laura Gómez',sel='T-1004',mine=false;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const role=n=>(U.find(u=>u.n===n)||{}).r;
+$('me').innerHTML=U.map(u=>'<option value="'+esc(u.n)+'">'+esc(u.n)+' · '+u.r+'</option>').join('');
+$('crit').innerHTML=CR.map(g=>'<div class="grp"><h3>'+g.g+'</h3>'+g.r.map(r=>'<div class="r" id="c'+r[0]+'"><b>'+r[0]+'</b><span>'+r[1]+'</span></div>').join('')+'</div>').join('');
+let lit=[];
+const light=ids=>{lit.forEach(i=>$('c'+i).classList.remove('lit'));lit=ids;ids.forEach(i=>$('c'+i).classList.add('lit'))};
+const say=(kind,msg,ids)=>{const s=$('st');s.className='status '+kind;s.innerHTML=msg+(ids.length?'<span class="chips">'+ids.map(i=>'<a class="chip" href="#c'+i+'">'+i+'</a>').join('')+'</span>':'');light(ids)};
+const chip=e=>'<span class="st s-'+e+'"><i aria-hidden="true">'+ST[e][0]+'</i>'+ST[e][1]+'</span>';
+const card=t=>'<button type="button" class="tk" data-id="'+t.id+'" aria-current="'+(t.id===sel)+'"><span class="stub"><span class="id">'+esc(t.id)+'</span><span class="pri p-'+t.prioridad+'">'+t.prioridad+'</span></span><span class="body"><span class="tt">'+esc(t.titulo)+'</span><span class="meta">'+esc(t.cliente)+' · '+esc(t.categoria)+'</span><span class="row" style="margin-top:6px">'+chip(t.estado)+'<span class="meta">'+(t.asignada?esc(t.asignada):'Sin asignar')+'</span></span></span></button>';
+const renderList=()=>{
+ const out=T.filter(t=>!mine||t.asignada===me).slice().reverse();
+ const c={};Object.keys(ST).forEach(k=>c[k]=T.filter(t=>t.estado===k).length);
+ $('count').innerHTML=Object.keys(ST).map(k=>'<span><b>'+c[k]+'</b> '+ST[k][1].toLowerCase()+(c[k]===1?'':'s')+'</span>').join('');
+ $('list').innerHTML=out.length?out.map(card).join(''):'<div class="empty">'+(role(me)==='admin'?'Como admin no recibís tickets: se asignan a personas de soporte.':'No tenés tickets asignados. Los nuevos aparecen en Todos, como Abiertos.')+'</div>';
+ $('tAll').setAttribute('aria-pressed',!mine);$('tMine').setAttribute('aria-pressed',mine);
+};
+const renderDet=()=>{
+ const t=T.find(x=>x.id===sel);
+ if(!t){$('det').innerHTML='<div class="empty">Elegí un ticket de la lista.</div>';return}
+ const fin=t.estado==='finalizado',canReply=!fin&&t.asignada===me;
+ const opts=SUP.filter(n=>n!==t.asignada).map(n=>'<option>'+esc(n)+'</option>').join('');
+ let h='<div class="row" style="margin:0;justify-content:space-between"><span class="id meta">'+t.id+'</span>'+chip(t.estado)+'</div>';
+ h+='<h3>'+esc(t.titulo)+'</h3><div class="meta">'+esc(t.cliente)+' · '+esc(t.categoria)+' · prioridad <span class="p-'+t.prioridad+'" style="font-weight:700">'+t.prioridad+'</span></div>';
+ h+='<div class="sec"><h4>Persona asignada</h4><div>'+(t.asignada?'<b>'+esc(t.asignada)+'</b>':'Sin asignar')+'</div>';
+ if(fin){h+='<p class="note">El ticket está finalizado: sigue visible para todos. Cambiarlo es de MDA-3.</p>'}
+ else{
+  h+='<label for="aTo">'+(t.asignada?'Reasignar a':'Asignar a')+'</label><select id="aTo">'+opts+'</select>';
+  if(t.estado==='respondido')h+='<p class="warnbox">Ya fue respondido por '+esc(t.asignada)+'. Si lo reasignás, vuelve a Asignado hasta que la persona nueva responda.</p>';
+  h+='<div class="row"><button type="button" id="bAsg">'+(t.asignada?'Reasignar':'Asignar')+'</button><button type="button" class="ghost" id="bAdm">Probar con la admin</button></div>';
+ }
+ h+='</div><div class="sec"><h4>Respuestas al cliente</h4><div class="thread">'+(t.resp.length?t.resp.map(m=>'<div class="msg"><div class="meta">'+esc(m.a)+' · '+m.at+'</div>'+esc(m.t)+'</div>').join(''):'<p class="note" style="margin:0">Todavía no hay respuestas.</p>')+'</div>';
+ if(t.primera)h+='<p class="note">Primera respuesta: '+t.primera+' (la usa el SLA de MDA-4).</p>';
+ if(!fin){
+  h+='<label for="rTxt">Respuesta al cliente</label><textarea id="rTxt" placeholder="Contale al cliente qué hiciste y cómo sigue"'+(canReply?'':' disabled aria-describedby="rWhy"')+'></textarea>';
+  if(!canReply)h+='<p class="blocked" id="rWhy">'+(t.asignada?'Solo '+esc(t.asignada)+' puede responder porque el ticket está asignado a esa persona. Si no puede seguir, reasignalo.':'Asigná el ticket antes de responder.')+'</p>';
+  h+='<div class="row"><button type="button" id="bRep"'+(canReply?'':' disabled')+'>Enviar respuesta</button>'+(canReply?'':'<button type="button" class="ghost" id="bForce">Probar responder igual</button>')+'</div>';
+ }
+ h+='</div><div class="sec"><h4>Historial de asignaciones</h4>'+(t.hist.length?'<ol class="hist">'+t.hist.map(x=>'<li>'+x.at+' · '+esc(x.by)+': '+(x.de?esc(x.de)+' → ':'asignó a ')+esc(x.a)+'</li>').join('')+'</ol>':'<p class="note" style="margin:0">Sin cambios todavía.</p>')+'</div>';
+ $('det').innerHTML=h;
+ const g=id=>$(id);
+ if(g('bAsg'))g('bAsg').onclick=()=>assign(t.id,g('aTo').value);
+ if(g('bAdm'))g('bAdm').onclick=()=>assign(t.id,'Laura Gómez');
+ if(g('bRep'))g('bRep').onclick=()=>reply(t.id,g('rTxt').value);
+ if(g('bForce'))g('bForce').onclick=()=>reply(t.id,'Respuesta de prueba');
+};
+const draw=()=>{renderList();renderDet()};
+function assign(id,to){
+ const t=T.find(x=>x.id===id);
+ if(!t){say('err','<b>El ticket '+esc(id)+' no existe.</b>',['R12']);return}
+ if(role(to)!=='soporte'){say('err','<b>Asignación rechazada.</b> '+esc(to)+' no es de soporte. Elegí una persona de la lista. El ticket no cambió.',['R5']);return}
+ const prev=t.asignada,wasOpen=t.estado==='abierto';
+ t.asignada=to;t.estado='asignado';t.hist.push({by:me,de:prev,a:to,at:at()});
+ draw();
+ say('ok',wasOpen?'<b>'+t.id+' asignado a '+esc(to)+'.</b> Pasó a Asignado y quedó en el historial.':'<b>'+t.id+' reasignado de '+esc(prev)+' a '+esc(to)+'.</b> Quedó en Asignado y en el historial.',wasOpen?['R2','R4']:['R3','R4']);
+}
+function reply(id,txt){
+ const t=T.find(x=>x.id===id);
+ if(!t){say('err','<b>El ticket '+esc(id)+' no existe.</b>',['R12']);return}
+ if(!t.asignada||t.asignada!==me){say('err','<b>Respuesta rechazada.</b> '+(t.asignada?'Solo '+esc(t.asignada)+' puede responder este ticket.':'El ticket no tiene persona asignada.')+' No se registró nada.',['R9']);return}
+ if(!txt.trim()){say('err','<b>Respuesta rechazada.</b> Escribí una respuesta antes de enviar.',['R10']);return}
+ const ids=['R6'];t.resp.push({a:me,t:txt.trim(),at:at()});
+ if(t.estado==='asignado'){t.estado='respondido';ids.push('R7')}
+ if(!t.primera){t.primera=at();ids.push('R8')}
+ draw();
+ say('ok','<b>Respuesta enviada al cliente</b> en '+t.id+(ids.includes('R7')?'. Pasó a Respondido.':'.'),ids);
+}
+$('list').addEventListener('click',e=>{const b=e.target.closest('.tk');if(!b)return;sel=b.dataset.id;draw();say('ok','<b>'+sel+'</b> abierto con su estado, persona asignada, respuestas e historial.',['R11'])});
+$('me').addEventListener('change',e=>{me=e.target.value;draw();say('','Entraste como <b>'+esc(me)+'</b> ('+role(me)+').'+(role(me)==='admin'?' Podés asignar y reasignar, pero no responder: no recibís tickets.':' Mirá tus tickets en <b>Mis tickets</b>.'),[])});
+$('tAll').onclick=()=>{mine=false;renderList()};
+$('tMine').onclick=()=>{mine=true;renderList()};
+$('bNew').onclick=()=>{const t={id:'T-'+(++seq),titulo:'Ticket de prueba '+(seq-1000),cliente:'Librería Nébula',categoria:'Accesos',prioridad:'media',estado:'abierto',asignada:null,primera:null,resp:[],hist:[]};T.push(t);sel=t.id;mine=false;draw();say('ok','<b>'+t.id+' creado</b> en Abierto y sin persona asignada.',['R1'])};
+$('bGhost').onclick=()=>assign('T-9999','Ana Pérez');
+draw();
+say('','Entraste como <b>Laura Gómez</b> (admin). Asigná el ticket urgente a alguien de soporte, y después entrá como esa persona para responder.',[]);
+}
+</script>
+</body>
+</html>

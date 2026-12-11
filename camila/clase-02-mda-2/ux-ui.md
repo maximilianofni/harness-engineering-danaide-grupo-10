@@ -6,8 +6,9 @@ Notas de Cami sobre cómo se usa y cómo se ve asignar y responder. El spec desc
 
 | Persona | Qué necesita hacer | Qué le duele hoy |
 |---|---|---|
-| Soporte que reparte trabajo | Asignar rápido el ticket correcto a la persona correcta | No sabe quién está libre ni quién tiene qué |
-| Persona asignada | Ver sus tickets y responder | No tiene una "bandeja" propia; el listado es de todos |
+| Admin | Mantener la lista de personas de soporte y repartir trabajo | No sabe quién está libre ni quién tiene qué |
+| Soporte que pasa un ticket | Pasarle un ticket a la persona correcta | No sabe quién está libre ni quién tiene qué |
+| Persona asignada | Ver sus tickets y contarle al cliente cómo avanza | No tiene una "bandeja" propia; el listado es de todos |
 | Operaciones (Sofía) | Ver quién tiene cada ticket y si ya se respondió | El ticket no tiene estado ni historial |
 
 ## El modelo mental: una bandeja con estados
@@ -15,7 +16,8 @@ Notas de Cami sobre cómo se usa y cómo se ve asignar y responder. El spec desc
 El equipo piensa el ticket como algo que "pasa de mano en mano" y "avanza": abierto → asignado → respondido → finalizado. La interfaz tiene que mostrar ese avance a simple vista.
 
 - **Estado como chip con texto, color e ícono.** El color solo no alcanza (WCAG 1.4.1, uso del color). Ejemplo: "● Abierto", "◐ Asignado", "✓ Respondido".
-- **Vista "Mis tickets".** El pedido de que un ticket "no aparezca para otro usuario" en realidad habla de foco: cada persona quiere ver lo suyo. Una vista filtrada por persona asignada lo resuelve sin esconder información a operaciones. Para eso, el listado necesita filtrar por estado y por persona asignada (hoy el spec de MDA-1 no lo tiene: pregunta para el equipo).
+- **Nada se esconde.** Todas las personas ven todos los tickets, con su estado y su persona asignada. Un ticket resuelto se ve como "Finalizado" (MDA-3).
+- **Vista "Mis tickets".** Con login, el sistema sabe quién es "yo". Una vista filtrada por la persona que entró le da foco a soporte sin esconderle información a operaciones. Para eso, el listado necesita filtrar por estado y por persona asignada (hoy el spec de MDA-1 no lo tiene: pregunta para el equipo).
 - **Contadores por estado** arriba del listado ("12 abiertos · 5 asignados · 3 respondidos"), así se ve dónde se acumula el trabajo.
 
 ## Flujos
@@ -23,17 +25,18 @@ El equipo piensa el ticket como algo que "pasa de mano en mano" y "avanza": abie
 ### Asignar
 
 1. Desde la fila del ticket o desde su detalle, botón "Asignar".
-2. Un select con buscador con la lista fija de personas (hay que escribir para filtrar si la lista crece).
+2. Un select con buscador con las personas de soporte que cargó el admin (hay que escribir para filtrar si la lista crece).
 3. Al confirmar: el chip pasa a "Asignado", aparece el nombre y una línea nueva en el historial. Un mensaje que lea el lector de pantalla (aria-live) confirma: "Asignado a Ana Pérez".
 
 ### Reasignar
 
 - Mismo control, con el texto "Reasignar" y la persona actual visible.
-- Si el ticket ya tiene respuestas, avisar antes: "Este ticket ya fue respondido por Ana Pérez. ¿Reasignarlo a Bruno Díaz?".
+- Si el ticket ya tiene respuestas, avisar antes: "Este ticket ya fue respondido por Ana Pérez. Si lo reasignás a Bruno Díaz, vuelve a Asignado hasta que él responda".
 - El historial lo cuenta en lenguaje natural: "11/12 10:42 · Ana Pérez → Bruno Díaz".
 
 ### Responder
 
+- La respuesta es para el cliente: cuenta cómo avanza el ticket y qué se hizo. El cuadro se llama "Respuesta al cliente" y tiene un texto de ayuda: "Contale al cliente qué hiciste y cómo sigue".
 - El cuadro de respuesta va al pie del detalle, debajo de las respuestas anteriores (como un hilo).
 - **Si quien mira no es la persona asignada**, el cuadro no se esconde: se muestra deshabilitado con el motivo y una salida. "Solo Ana Pérez puede responder porque el ticket está asignado a ella. ¿Reasignarlo?". Esconder el control confunde; explicarlo enseña la regla.
 - Si el ticket no está asignado: "Asigná el ticket antes de responder", con el botón de asignar al lado.
@@ -43,7 +46,7 @@ El equipo piensa el ticket como algo que "pasa de mano en mano" y "avanza": abie
 
 | Situación | Texto |
 |---|---|
-| Persona fuera de la lista (R5) | "Esa persona no está en la lista de soporte. Elegí una de la lista." |
+| Persona fuera de la lista (R5) | "Esa persona no es de soporte. Elegí una de la lista." |
 | Responde quien no está asignado (R9) | "Solo {persona asignada} puede responder este ticket." |
 | Respuesta vacía (R10) | "Escribí una respuesta antes de enviar." |
 | Ticket inexistente (R12) | "No encontramos el ticket {id}. Puede que el id esté mal escrito." |
@@ -66,7 +69,8 @@ El equipo piensa el ticket como algo que "pasa de mano en mano" y "avanza": abie
 ## Riesgos de experiencia
 
 - **"Solo la persona asignada responde" puede frenar la atención** si esa persona no está (vacaciones, fin de turno). La salida es reasignar rápido, por eso reasignar tiene que estar a un clic desde el cuadro de respuesta.
-- **Sin login, la regla es de palabra.** Hasta que se resuelva la pregunta abierta 1 del spec, la interfaz no puede saber quién es "yo". La vista "Mis tickets" depende de esa decisión.
+- **Todo depende de Usuarios y roles.** Sin login, la interfaz no sabe quién es "yo": la vista "Mis tickets" y la regla de quién responde necesitan esa historia antes.
+- **Sin aviso, la persona no se entera.** Hasta que exista Avisos por mail, quien recibe un ticket tiene que entrar a "Mis tickets" para verlo. Un contador de tickets nuevos ayuda.
 - **Dos personas asignando a la vez.** Si alguien asignó el ticket mientras otra persona miraba la pantalla, mostrar "Este ticket se acaba de asignar a Bruno Díaz" en lugar de pisarlo en silencio.
 
 ## Métricas para saber si funciona

@@ -13,13 +13,17 @@ Trabajo de Cami (UX) en la rama `cami-ux-prueba-curso`, ordenado por tarea del c
 |---|---|
 | [README.md](clase-01-mda-1/README.md) | Resumen de la actividad: qué pedía, qué hice y decisiones de UX |
 | [spec.md](clase-01-mda-1/spec.md) | Copia de mi propuesta del spec de MDA-1: 12 criterios EARS |
+| [simulacion.html](clase-01-mda-1/simulacion.html) | Simulación visual de MDA-1. [Verla online](https://claude.ai/artifact/VGMnVHnCk2cXWu1Jfyu52n) |
 
 ## Clase 2 · MDA-2 Asignar y responder
 
 | Archivo | Qué es |
 |---|---|
-| [replanning.md](clase-02-mda-2/replanning.md) | Las cuatro preguntas del replanning, con una propuesta de backlog |
-| [spec.md](clase-02-mda-2/spec.md) | Borrador del spec de MDA-2: 12 criterios EARS y 5 preguntas abiertas |
+| [replanning.md](clase-02-mda-2/replanning.md) | Las cuatro preguntas del replanning y las propuestas que salen de ahí |
+| [spec.md](clase-02-mda-2/spec.md) | Borrador del spec de MDA-2: 12 criterios EARS, sin preguntas abiertas |
+| [constitucion-propuesta.md](clase-02-mda-2/constitucion-propuesta.md) | Constitución del grupo con mis cambios: usuarios y roles, mail, estados del ticket |
+| [backlog-propuesta.md](clase-02-mda-2/backlog-propuesta.md) | Backlog con una casilla por fase y dos historias nuevas |
 | [ux-ui.md](clase-02-mda-2/ux-ui.md) | MDA-2 desde UX y UI: personas, flujos, textos, accesibilidad y riesgos |
+| [simulacion.html](clase-02-mda-2/simulacion.html) | Simulación de MDA-2: asignar, reasignar y responder. [Verla online](https://claude.ai/artifact/P3F1iVRdML7Z2NYkr8EGKB) |
 
-El borrador de MDA-2 no está en `specs/`: pasa ahí cuando el grupo lo apruebe y MDA-1 esté cerrada.
+Nada de esto cambia los archivos del grupo (`specs/` y `constitution.md`): son propuestas para que el grupo las apruebe.

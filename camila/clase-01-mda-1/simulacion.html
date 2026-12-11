@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spec MDA-1 tickets</title>
+<meta name="claude:search" content="Página visual del spec MDA-1 Crear y consultar tickets de una mesa de ayuda. Tiene una simulación donde se crean, obtienen, filtran y buscan tickets, y cada acción ilumina el criterio EARS que cumple. Debajo lista los doce criterios, las decisiones del equipo y lo que queda pendiente. Parecido a un prototipo de especificación o a un tablero de tickets de soporte.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a spec explained to the team, calm and exact
+   IDEA a printed support-ticket pad: stubs with a perforated edge, priority stamped in colour
+   PICTURE the working help desk itself: create form + live ticket list, criteria lighting up
+   COLOUR white paper, ink #10131a, carmine #c1121f for urgent/accent, prussian #0b4f8a for links and focus
+   TYPE Literata 600 display + Inter for controls and body
+   LAYOUT laptop: title row, then form column left and list right; phone: title, list, form stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaee);--mute:light-dark(#5a6070,#9aa1ae);--line:light-dark(#d9dce3,#2a2f39);--panel:light-dark(#f4f6f9,#171b22);--red:light-dark(#c1121f,#ff5a63);--blue:light-dark(#0b4f8a,#6fb0ee);--ok:light-dark(#0f7a43,#4fd18b);--hl:light-dark(#fff1c2,#3a3112)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Literata,Georgia,serif;font-weight:600;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,4.4vw,48px);text-wrap:balance}
+h2{font-size:clamp(24px,2.6vw,30px);margin-bottom:14px}
+h3{font-size:18px}
+a{color:var(--blue)}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{border-bottom:1px solid var(--line)}
+.lede{font-size:17px;max-width:68ch;margin:12px 0 0}
+.links{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;font-size:15px}
+.sim{background:var(--panel);border-bottom:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:24px;align-items:start}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:18px}
+.card+.card{margin-top:16px}
+label{display:block;font-size:14px;font-weight:500;margin:10px 0 4px}
+input,select,button{font:inherit;font-size:16px}
+input,select{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button{min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}
+button:hover{opacity:.88}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.status{border-radius:10px;padding:12px 14px;margin-bottom:14px;border:1px solid var(--line);background:var(--bg);min-height:52px}
+.status.ok{border-color:var(--ok)}.status.err{border-color:var(--red)}
+.status b{font-weight:600}
+.chips{display:inline-flex;gap:6px;flex-wrap:wrap;margin-left:6px;vertical-align:middle}
+.chip{font-size:13px;font-weight:600;padding:1px 8px;border-radius:999px;border:1px solid var(--blue);color:var(--blue);white-space:nowrap}
+.filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 10px}
+.list{display:grid;gap:10px;margin-top:14px}
+.tk{display:grid;grid-template-columns:96px minmax(0,1fr);border:1px solid var(--line);border-radius:10px;background:var(--bg);overflow:hidden}
+.stub{padding:12px 10px;border-right:2px dashed var(--line);font-size:13px;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
+.stub .id{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pri{font-weight:700;font-size:12px;padding:2px 6px;border-radius:4px;border:1.5px solid currentColor;align-self:flex-start;white-space:nowrap}
+.p-urgente{color:var(--red)}.p-alta{color:light-dark(#b35400,#ffa24d)}.p-media{color:var(--blue)}.p-baja{color:var(--mute)}
+.body{padding:12px 14px}
+.body h3{margin-bottom:2px}
+.meta{font-size:14px;color:var(--mute)}
+.desc{font-size:15px;margin:6px 0 0}
+.tk.new{animation:pop .6s ease-out}
+@keyframes pop{from{background:var(--hl)}to{background:var(--bg)}}
+.empty{border:1px dashed var(--line);border-radius:10px;padding:24px;text-align:center;color:var(--mute)}
+.note{font-size:14px;color:var(--mute);margin-top:10px}
+.crit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 28px}
+.grp h3{margin:6px 0 8px}
+.r{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;padding:8px 10px;border-radius:8px;transition:background .3s}
+.r b{font-family:Literata,Georgia,serif;color:var(--blue)}
+.r.lit{background:var(--hl)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+ul{padding-left:20px;margin:0}li{margin:4px 0}
+.warn{border-left:4px solid var(--red);padding:2px 0 2px 14px}
+.small{font-size:14px;color:var(--mute)}
+@media(max-width:860px){.grid,.crit,.two{grid-template-columns:minmax(0,1fr)}.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.listcol{order:-1}}
+@media(max-width:420px){.tk{grid-template-columns:78px minmax(0,1fr)}.filters{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.tk.new{animation:none}.r{transition:none}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<h1>MDA-1: crear y consultar tickets</h1>
+<p class="lede">Propuesta de Cami para el spec del grupo 10: 12 criterios en formato EARS y ninguna pregunta abierta. Probá la mesa de ayuda acá abajo: cada acción marca en amarillo el criterio que cumple.</p>
+<div class="links">
+<a href="https://github.com/maximilianofni/harness-engineering-danaide-grupo-10/blob/cami-ux-prueba-curso/camila/clase-01-mda-1/spec.md">Ver mi propuesta del spec en GitHub</a>
+<a href="https://github.com/maximilianofni/harness-engineering-danaide-grupo-10/commit/fdd8d69">Ver los cambios línea por línea</a>
+<span class="small">Rama cami-ux-prueba-curso, carpeta camila</span>
+</div>
+</div></header>
+
+<section class="band sim" aria-label="Simulación"><div class="wrap grid">
+<div>
+<form class="card" id="fNew" novalidate>
+<h3>Crear ticket</h3>
+<label for="nTit">Título</label><input id="nTit" autocomplete="off">
+<label for="nCli">Cliente</label><input id="nCli" autocomplete="off">
+<label for="nCat">Categoría</label><input id="nCat" autocomplete="off">
+<label for="nPri">Prioridad</label>
+<select id="nPri"><option value="">Elegí una prioridad</option><option>baja</option><option>media</option><option>alta</option><option>urgente</option></select>
+<label for="nDes">Descripción</label><input id="nDes" autocomplete="off">
+<div class="row"><button type="submit">Crear</button><button type="button" class="ghost" id="bBad">Probar con datos vacíos</button></div>
+</form>
+<form class="card" id="fGet" novalidate>
+<h3>Obtener por id</h3>
+<label for="gId">Identificador</label><input id="gId" placeholder="Por ejemplo T-1003" autocomplete="off">
+<div class="row"><button type="submit">Obtener</button></div>
+</form>
+<div class="card">
+<h3>Reinicio</h3>
+<p class="note" style="margin-top:4px">Simula reiniciar el sistema. Los tickets tienen que seguir ahí.</p>
+<div class="row"><button type="button" class="ghost" id="bBoot">Reiniciar</button></div>
+</div>
+</div>
+<div class="listcol">
+<div class="status" id="st" role="status" aria-live="polite"></div>
+<div class="filters">
+<div><label for="fPri">Prioridad</label><select id="fPri"><option value="">Todas</option><option>baja</option><option>media</option><option>alta</option><option>urgente</option></select></div>
+<div><label for="fCli">Cliente</label><input id="fCli" autocomplete="off"></div>
+<div><label for="fCat">Categoría</label><input id="fCat" autocomplete="off"></div>
+<div><label for="fQ">Buscar en el título</label><input id="fQ" autocomplete="off"></div>
+</div>
+<div class="list" id="list"></div>
+<p class="note">Tickets de ejemplo con datos sintéticos. La simulación vive en esta página; el sistema real todavía no existe con este comportamiento.</p>
+</div>
+</div></section>
+
+<section class="band" id="criterios"><div class="wrap">
+<h2>Los 12 criterios del spec</h2>
+<div class="crit" id="crit"></div>
+</div></section>
+
+<section class="band" style="border-top:1px solid var(--line)"><div class="wrap two">
+<div>
+<h2>Lo que decidió el equipo</h2>
+<ul>
+<li>Datos obligatorios: título, cliente, categoría, prioridad y descripción.</li>
+<li>Prioridades fijas: baja, media, alta y urgente. Solo existen esas cuatro.</li>
+<li>Al crear, el sistema devuelve el ticket completo con su identificador (pregunta de Martín).</li>
+<li>Si faltan datos se rechaza sin guardar; si el id no existe se avisa; sin resultados, lista vacía.</li>
+<li>Listado del más reciente al más antiguo, sin paginar, con filtros de prioridad, cliente y categoría.</li>
+<li>Cliente y categoría se comparan sin distinguir mayúsculas.</li>
+<li>Búsqueda por parte del título, combinable con los filtros.</li>
+<li>Los tickets sobreviven a un reinicio (pregunta de Lucía).</li>
+<li>Operaciones también usa este listado, además de los reportes de MDA-7 (pregunta de Sofía).</li>
+</ul>
+</div>
+<div>
+<h2>Fuera de esta historia</h2>
+<ul>
+<li>Asignar y responder (MDA-2), cerrar (MDA-3), vencimientos (MDA-4), escalar (MDA-5), SLA vencido (MDA-6) y reportes (MDA-7).</li>
+<li>Editar o borrar un ticket, paginar el listado y buscar fuera del título.</li>
+<li>Autenticación, roles y permisos.</li>
+</ul>
+<h2 style="margin-top:28px">Lo que falta</h2>
+<p class="warn">El código actual del grupo no cumple este spec: el ticket solo tiene título y descripción, se guarda en memoria y los tests usan los ids viejos. Actualizar plan, tareas, tests y código es el trabajo de la clase 2.</p>
+</div>
+</div></section>
+
+<script>
+{
+const CR=[
+{g:'Crear',r:[
+['R1','Cuando se solicita crear un ticket con título, cliente, categoría y descripción no vacíos después de recortar espacios, y con prioridad baja, media, alta o urgente, el sistema deberá registrar el ticket.'],
+['R2','Cuando el sistema registra un ticket, el sistema deberá devolverlo completo, con un identificador único asignado por el sistema.'],
+['R3','Si falta título, cliente, categoría, prioridad o descripción, o alguno de esos textos queda vacío después de recortar espacios, entonces el sistema deberá rechazar la creación sin registrar el ticket.'],
+['R4','Si la prioridad no es baja, media, alta ni urgente, entonces el sistema deberá rechazar la creación sin registrar el ticket.']]},
+{g:'Obtener',r:[
+['R5','Cuando se solicita obtener un ticket con un identificador que corresponde a un ticket registrado, el sistema deberá devolver ese ticket completo.'],
+['R6','Si el identificador no corresponde a ningún ticket registrado, entonces el sistema deberá indicar que el ticket no existe.']]},
+{g:'Listar y buscar',r:[
+['R7','Cuando se solicita el listado sin filtros, el sistema deberá devolver todos los tickets, del más reciente al más antiguo, sin paginar.'],
+['R8','Cuando se solicita el listado con filtro de prioridad, cliente, categoría o cualquier combinación de ellos, el sistema deberá devolver solo los tickets que cumplen a la vez cada filtro presente, comparando cliente y categoría sin distinguir mayúsculas de minúsculas, del más reciente al más antiguo.'],
+['R9','Cuando se busca por un texto de título, con o sin filtros, el sistema deberá devolver los tickets cuyo título contiene ese texto, sin distinguir mayúsculas de minúsculas, y que cumplen cada filtro presente, del más reciente al más antiguo.'],
+['R10','Si el filtro de prioridad no es baja, media, alta ni urgente, entonces el sistema deberá rechazar el listado.'],
+['R11','Si ningún ticket cumple el listado o la búsqueda, entonces el sistema deberá devolver un listado vacío.']]},
+{g:'Conservar',r:[
+['R12','El sistema deberá conservar los tickets registrados después de un reinicio del sistema.']]}];
+const PR=['baja','media','alta','urgente'];
+let seq=1000,last=null;
+const T=[
+['Impresora sin tinta','Ferretería Lunar','Hardware','media','La impresora del piso 2 no imprime.'],
+['No puedo entrar al sistema de turnos','Clínica Arcoíris','Accesos','urgente','El usuario de recepción quedó bloqueado.'],
+['Pedido de mouse nuevo','ferretería lunar','Hardware','baja','El mouse actual hace doble clic solo.'],
+['Factura duplicada en el portal','Panadería Cometa','Facturación','alta','Aparece dos veces la factura de noviembre.']
+].map(a=>({id:'T-'+(++seq),titulo:a[0],cliente:a[1],categoria:a[2],prioridad:a[3],descripcion:a[4]}));
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+$('crit').innerHTML=CR.map(g=>'<div class="grp"><h3>'+g.g+'</h3>'+g.r.map(r=>'<div class="r" id="c'+r[0]+'"><b>'+r[0]+'</b><span>'+r[1]+'</span></div>').join('')+'</div>').join('');
+let lit=[];
+const light=ids=>{lit.forEach(i=>$('c'+i).classList.remove('lit'));lit=ids;ids.forEach(i=>$('c'+i).classList.add('lit'))};
+const say=(kind,msg,ids)=>{const s=$('st');s.className='status '+kind;s.innerHTML=msg+(ids.length?'<span class="chips">'+ids.map(i=>'<a class="chip" href="#c'+i+'">'+i+'</a>').join('')+'</span>':'');light(ids)};
+const card=t=>'<article class="tk'+(t.id===last?' new':'')+'"><div class="stub"><span class="id">'+esc(t.id)+'</span><span class="pri p-'+esc(t.prioridad)+'">'+esc(t.prioridad)+'</span></div><div class="body"><h3>'+esc(t.titulo)+'</h3><div class="meta">'+esc(t.cliente)+' · '+esc(t.categoria)+'</div><p class="desc">'+esc(t.descripcion)+'</p></div></article>';
+const low=s=>s.trim().toLowerCase();
+const render=(announce)=>{
+const p=$('fPri').value,c=low($('fCli').value),k=low($('fCat').value),q=low($('fQ').value);
+const out=T.filter(t=>(!p||t.prioridad===p)&&(!c||low(t.cliente)===c)&&(!k||low(t.categoria)===k)&&(!q||low(t.titulo).includes(q))).slice().reverse();
+$('list').innerHTML=out.length?out.map(card).join(''):'<div class="empty">No hay tickets que cumplan el listado o la búsqueda.</div>';
+if(!announce)return;
+const any=p||c||k,ids=[];
+if(q)ids.push('R9');else if(any)ids.push('R8');else ids.push('R7');
+if(!out.length)ids.push('R11');
+const n=out.length;
+say(n?'ok':'',(q?'Búsqueda':'Listado')+': <b>'+n+' ticket'+(n===1?'':'s')+'</b>, del más reciente al más antiguo.',ids);
+};
+['fPri','fCli','fCat','fQ'].forEach(id=>$(id).addEventListener('input',()=>{last=null;render(true)}));
+$('fNew').addEventListener('submit',e=>{
+e.preventDefault();
+const v={titulo:$('nTit').value.trim(),cliente:$('nCli').value.trim(),categoria:$('nCat').value.trim(),prioridad:$('nPri').value,descripcion:$('nDes').value.trim()};
+const miss=Object.keys(v).filter(f=>!v[f]);
+if(miss.length){say('err','<b>Creación rechazada.</b> Falta: '+miss.join(', ')+'. No se guardó nada.',['R3']);render(false);return}
+if(!PR.includes(v.prioridad)){say('err','<b>Creación rechazada.</b> Prioridad inválida.',['R4']);return}
+const t=Object.assign({id:'T-'+(++seq)},v);T.push(t);last=t.id;
+['fPri','fCli','fCat','fQ'].forEach(id=>$(id).value='');
+render(false);
+say('ok','<b>Ticket '+esc(t.id)+' creado</b> y devuelto completo con su identificador.',['R1','R2']);
+$('fNew').reset();
+});
+$('bBad').addEventListener('click',()=>{$('fNew').reset();$('nTit').value='   ';$('fNew').requestSubmit()});
+$('fGet').addEventListener('submit',e=>{
+e.preventDefault();
+const id=$('gId').value.trim().toUpperCase(),t=T.find(x=>x.id===id);
+if(t){last=t.id;$('list').innerHTML=card(t);say('ok','<b>Ticket '+esc(t.id)+'</b> encontrado y devuelto completo.',['R5'])}
+else say('err','<b>El ticket '+esc(id||'(vacío)')+' no existe.</b>',['R6']);
+});
+$('bBoot').addEventListener('click',()=>{last=null;['fPri','fCli','fCat','fQ'].forEach(id=>$(id).value='');render(false);say('ok','<b>Sistema reiniciado.</b> Siguen los '+T.length+' tickets registrados.',['R12'])});
+render(false);
+say('','Lista completa, del más reciente al más antiguo. Probá filtrar por cliente <b>Ferretería Lunar</b>: también aparece el escrito en minúsculas.',['R7']);
+}
+</script>
+</body>
+</html>

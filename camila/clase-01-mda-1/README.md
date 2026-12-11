@@ -34,7 +34,7 @@ Mi propuesta del spec está en esta carpeta: [spec.md](spec.md), tal como quedó
 ## Para ver
 
 - [Los cambios, línea por línea](https://github.com/maximilianofni/harness-engineering-danaide-grupo-10/commit/fdd8d69)
-- [Simulación visual del spec](https://claude.ai/artifact/VGMnVHnCk2cXWu1Jfyu52n). Es privada: hay que compartirla para que otros la vean.
+- [Simulación visual del spec](https://claude.ai/artifact/VGMnVHnCk2cXWu1Jfyu52n). Es privada: hay que compartirla para que otros la vean. El archivo también está en esta carpeta: [simulacion.html](simulacion.html) (se descarga y se abre en el navegador).
 
 ## Lo que falta
 
