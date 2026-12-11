@@ -2,7 +2,7 @@
 
 Propuesta de Cami para la tarea 2 de la clase 2: las cuatro preguntas del replanning con el setlist en pantalla. Nada de esto cambia `specs/backlog.md` ni `constitution.md` hasta que el equipo lo acuerde.
 
-Fuentes: [specs/backlog.md](../specs/backlog.md), [specs/001-tickets/pr.md](../specs/001-tickets/pr.md), el spec de MDA-1 actualizado en esta rama y el [borrador de MDA-2](002-asignar-responder/spec.md).
+Fuentes: [specs/backlog.md](../../specs/backlog.md), [specs/001-tickets/pr.md](../../specs/001-tickets/pr.md), el spec de MDA-1 actualizado en esta rama y el [borrador de MDA-2](spec.md).
 
 ## Qué pasó en MDA-1
 

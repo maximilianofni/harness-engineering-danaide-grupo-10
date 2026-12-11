@@ -1,6 +1,6 @@
 # MDA-2 desde UX y UI
 
-Notas de Cami sobre cómo se usa y cómo se ve asignar y responder. El spec describe la API; estas notas describen la experiencia que esa API tiene que hacer posible. Lo que cambie el comportamiento vuelve al [spec](002-asignar-responder/spec.md) como pregunta, no se decide acá.
+Notas de Cami sobre cómo se usa y cómo se ve asignar y responder. El spec describe la API; estas notas describen la experiencia que esa API tiene que hacer posible. Lo que cambie el comportamiento vuelve al [spec](spec.md) como pregunta, no se decide acá.
 
 ## Para quién y para qué
 
