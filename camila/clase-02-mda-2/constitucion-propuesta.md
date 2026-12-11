@@ -31,8 +31,8 @@ Audiencia:
 
 **[Cambio]** Personas que usan el sistema, según su rol:
 
-- **admin:** da de alta y mantiene a las personas usuarias. Puede asignar y reasignar tickets.
-- **soporte:** recibe tickets asignados y les responde a los clientes. Puede asignar y reasignar tickets.
+- **admin:** da de alta y mantiene a las personas usuarias. Asigna los tickets que llegan y puede reasignar cualquiera.
+- **soporte:** recibe tickets asignados y les responde a los clientes. Puede reasignar solo los tickets que tiene asignados.
 
 Objetivos del producto, en el alcance de las historias MDA-1 a MDA-7:
 

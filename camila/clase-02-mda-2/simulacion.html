@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Simulación MDA-2 asignar y responder</title>
-<meta name="claude:search" content="Simulación de la propuesta de Cami para MDA-2 Asignar y responder de una mesa de ayuda. Se elige con qué usuario entrar (admin o soporte), se asignan y reasignan tickets, se responde al cliente, y cada acción ilumina el criterio EARS que cumple. Muestra estados del ticket, bandeja Mis tickets, historial y las decisiones de la propuesta. Parecido a un prototipo de especificación o a una bandeja de tickets de soporte.">
+<meta name="claude:search" content="Simulación de la propuesta de Cami para MDA-2 Asignar y responder de una mesa de ayuda. Se elige con qué usuario entrar (admin o soporte), el admin asigna, soporte reasigna lo suyo, se responde al cliente, y cada acción ilumina el criterio EARS que cumple. Muestra estados del ticket, bandeja Mis tickets, historial y las decisiones de la propuesta. Parecido a un prototipo de especificación o a una bandeja de tickets de soporte.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -143,7 +143,8 @@ ul{padding-left:20px;margin:0}li{margin:4px 0}
 <h2>Lo que decidí</h2>
 <ul>
 <li>Dos roles: <b>admin</b>, que mantiene a las personas de soporte, y <b>soporte</b>, a quien se le asignan tickets.</li>
-<li>Admin y soporte pueden asignar y reasignar. Solo se asigna a personas de soporte.</li>
+<li>Los tickets que llegan los asigna el admin. Soporte no se asigna tickets.</li>
+<li>El admin puede reasignar cualquier ticket; una persona de soporte, solo los que tiene asignados. Siempre a alguien de soporte.</li>
 <li>Cada cambio de persona queda en el historial: quién lo hizo, de quién a quién y cuándo.</li>
 <li>Si se reasigna un ticket ya respondido, vuelve a Asignado para que la persona nueva sepa que le toca.</li>
 <li>Solo la persona asignada responde. La respuesta es para el cliente: cuenta cómo avanza y qué se hizo.</li>
@@ -170,10 +171,10 @@ const CR=[
 {g:'Estado inicial',r:[
 ['R1','Cuando el sistema registra un ticket nuevo, el sistema deberá dejarlo en estado abierto y sin persona asignada.']]},
 {g:'Asignar y reasignar',r:[
-['R2','Cuando un usuario admin o soporte asigna un ticket abierto a una persona con rol soporte, el sistema deberá registrar a esa persona como asignada y pasar el ticket a asignado.'],
-['R3','Cuando un usuario admin o soporte reasigna un ticket asignado o respondido a otra persona con rol soporte, el sistema deberá registrar a la persona nueva como asignada y dejar el ticket en asignado.'],
+['R2','Cuando un usuario admin asigna un ticket abierto a una persona con rol soporte, el sistema deberá registrar a esa persona como asignada y pasar el ticket a asignado.'],
+['R3','Cuando un usuario admin, o la persona asignada al ticket, reasigna un ticket asignado o respondido a otra persona con rol soporte, el sistema deberá registrar a la persona nueva como asignada y dejar el ticket en asignado.'],
 ['R4','Cuando se asigna o se reasigna un ticket, el sistema deberá agregar al historial del ticket quién hizo el cambio, la persona anterior, la persona nueva y la fecha y hora.'],
-['R5','Si la persona indicada no existe o no tiene rol soporte, entonces el sistema deberá rechazar la asignación sin cambiar el ticket.']]},
+['R5','Si la persona indicada no existe o no tiene rol soporte, o si quien asigna no es admin ni la persona asignada al ticket, entonces el sistema deberá rechazar la asignación sin cambiar el ticket.']]},
 {g:'Responder',r:[
 ['R6','Cuando la persona asignada responde un ticket con un texto no vacío después de recortar espacios, el sistema deberá agregar la respuesta al ticket con su autor y su fecha y hora.'],
 ['R7','Cuando la persona asignada responde un ticket asignado, el sistema deberá pasar el ticket a respondido.'],
@@ -196,7 +197,7 @@ const T=[
 {titulo:'Pedido de mouse nuevo',cliente:'Ferretería Lunar',categoria:'Hardware',prioridad:'baja',estado:'respondido',asignada:'Bruno Díaz',primera:ago(120),
  resp:[{a:'Bruno Díaz',t:'Hola, ya pedimos el mouse nuevo. Llega el jueves y te avisamos.',at:ago(120)}],hist:[{by:'Laura Gómez',de:null,a:'Bruno Díaz',at:ago(180)}]},
 {titulo:'Factura duplicada en el portal',cliente:'Panadería Cometa',categoria:'Facturación',prioridad:'alta',estado:'asignado',asignada:'Ana Pérez',primera:null,
- resp:[],hist:[{by:'Bruno Díaz',de:null,a:'Ana Pérez',at:ago(45)}]},
+ resp:[],hist:[{by:'Laura Gómez',de:null,a:'Ana Pérez',at:ago(45)}]},
 {titulo:'No puedo entrar al sistema de turnos',cliente:'Clínica Arcoíris',categoria:'Accesos',prioridad:'urgente',estado:'abierto',asignada:null,primera:null,resp:[],hist:[]}
 ].map(t=>Object.assign({id:'T-'+(++seq)},t));
 let me='Laura Gómez',sel='T-1004',mine=false;
@@ -220,12 +221,13 @@ const renderList=()=>{
 const renderDet=()=>{
  const t=T.find(x=>x.id===sel);
  if(!t){$('det').innerHTML='<div class="empty">Elegí un ticket de la lista.</div>';return}
- const fin=t.estado==='finalizado',canReply=!fin&&t.asignada===me;
+ const fin=t.estado==='finalizado',canReply=!fin&&t.asignada===me,canAsg=role(me)==='admin'||t.asignada===me;
  const opts=SUP.filter(n=>n!==t.asignada).map(n=>'<option>'+esc(n)+'</option>').join('');
  let h='<div class="row" style="margin:0;justify-content:space-between"><span class="id meta">'+t.id+'</span>'+chip(t.estado)+'</div>';
  h+='<h3>'+esc(t.titulo)+'</h3><div class="meta">'+esc(t.cliente)+' · '+esc(t.categoria)+' · prioridad <span class="p-'+t.prioridad+'" style="font-weight:700">'+t.prioridad+'</span></div>';
  h+='<div class="sec"><h4>Persona asignada</h4><div>'+(t.asignada?'<b>'+esc(t.asignada)+'</b>':'Sin asignar')+'</div>';
  if(fin){h+='<p class="note">El ticket está finalizado: sigue visible para todos. Cambiarlo es de MDA-3.</p>'}
+ else if(!canAsg){h+='<p class="blocked">'+(t.asignada?'Solo el admin o '+esc(t.asignada)+' pueden reasignar este ticket.':'Lo asigna el admin. Las personas de soporte no se asignan tickets.')+'</p><div class="row"><button type="button" class="ghost" id="bForceA">Probar '+(t.asignada?'reasignar':'asignar')+' igual</button></div>'}
  else{
   h+='<label for="aTo">'+(t.asignada?'Reasignar a':'Asignar a')+'</label><select id="aTo">'+opts+'</select>';
   if(t.estado==='respondido')h+='<p class="warnbox">Ya fue respondido por '+esc(t.asignada)+'. Si lo reasignás, vuelve a Asignado hasta que la persona nueva responda.</p>';
@@ -235,7 +237,7 @@ const renderDet=()=>{
  if(t.primera)h+='<p class="note">Primera respuesta: '+t.primera+' (la usa el SLA de MDA-4).</p>';
  if(!fin){
   h+='<label for="rTxt">Respuesta al cliente</label><textarea id="rTxt" placeholder="Contale al cliente qué hiciste y cómo sigue"'+(canReply?'':' disabled aria-describedby="rWhy"')+'></textarea>';
-  if(!canReply)h+='<p class="blocked" id="rWhy">'+(t.asignada?'Solo '+esc(t.asignada)+' puede responder porque el ticket está asignado a esa persona. Si no puede seguir, reasignalo.':'Asigná el ticket antes de responder.')+'</p>';
+  if(!canReply)h+='<p class="blocked" id="rWhy">'+(t.asignada?'Solo '+esc(t.asignada)+' puede responder porque el ticket está asignado a esa persona. Si no puede seguir, lo reasigna esa persona o el admin.':'Asigná el ticket antes de responder.')+'</p>';
   h+='<div class="row"><button type="button" id="bRep"'+(canReply?'':' disabled')+'>Enviar respuesta</button>'+(canReply?'':'<button type="button" class="ghost" id="bForce">Probar responder igual</button>')+'</div>';
  }
  h+='</div><div class="sec"><h4>Historial de asignaciones</h4>'+(t.hist.length?'<ol class="hist">'+t.hist.map(x=>'<li>'+x.at+' · '+esc(x.by)+': '+(x.de?esc(x.de)+' → ':'asignó a ')+esc(x.a)+'</li>').join('')+'</ol>':'<p class="note" style="margin:0">Sin cambios todavía.</p>')+'</div>';
@@ -243,6 +245,7 @@ const renderDet=()=>{
  const g=id=>$(id);
  if(g('bAsg'))g('bAsg').onclick=()=>assign(t.id,g('aTo').value);
  if(g('bAdm'))g('bAdm').onclick=()=>assign(t.id,'Laura Gómez');
+ if(g('bForceA'))g('bForceA').onclick=()=>assign(t.id,SUP.find(n=>n!==t.asignada&&n!==me));
  if(g('bRep'))g('bRep').onclick=()=>reply(t.id,g('rTxt').value);
  if(g('bForce'))g('bForce').onclick=()=>reply(t.id,'Respuesta de prueba');
 };
@@ -251,6 +254,7 @@ function assign(id,to){
  const t=T.find(x=>x.id===id);
  if(!t){say('err','<b>El ticket '+esc(id)+' no existe.</b>',['R12']);return}
  if(role(to)!=='soporte'){say('err','<b>Asignación rechazada.</b> '+esc(to)+' no es de soporte. Elegí una persona de la lista. El ticket no cambió.',['R5']);return}
+ if(!(role(me)==='admin'||t.asignada===me)){say('err','<b>Asignación rechazada.</b> '+(t.asignada?'Solo el admin o '+esc(t.asignada)+' pueden reasignar este ticket.':'Los tickets que llegan los asigna el admin.')+' El ticket no cambió.',['R5']);return}
  const prev=t.asignada,wasOpen=t.estado==='abierto';
  t.asignada=to;t.estado='asignado';t.hist.push({by:me,de:prev,a:to,at:at()});
  draw();
@@ -268,7 +272,7 @@ function reply(id,txt){
  say('ok','<b>Respuesta enviada al cliente</b> en '+t.id+(ids.includes('R7')?'. Pasó a Respondido.':'.'),ids);
 }
 $('list').addEventListener('click',e=>{const b=e.target.closest('.tk');if(!b)return;sel=b.dataset.id;draw();say('ok','<b>'+sel+'</b> abierto con su estado, persona asignada, respuestas e historial.',['R11'])});
-$('me').addEventListener('change',e=>{me=e.target.value;draw();say('','Entraste como <b>'+esc(me)+'</b> ('+role(me)+').'+(role(me)==='admin'?' Podés asignar y reasignar, pero no responder: no recibís tickets.':' Mirá tus tickets en <b>Mis tickets</b>.'),[])});
+$('me').addEventListener('change',e=>{me=e.target.value;draw();say('','Entraste como <b>'+esc(me)+'</b> ('+role(me)+').'+(role(me)==='admin'?' Asignás los tickets que llegan y podés reasignar cualquiera. No respondés: no recibís tickets.':' Mirá tus tickets en <b>Mis tickets</b>: podés responderlos y reasignarlos.'),[])});
 $('tAll').onclick=()=>{mine=false;renderList()};
 $('tMine').onclick=()=>{mine=true;renderList()};
 $('bNew').onclick=()=>{const t={id:'T-'+(++seq),titulo:'Ticket de prueba '+(seq-1000),cliente:'Librería Nébula',categoria:'Accesos',prioridad:'media',estado:'abierto',asignada:null,primera:null,resp:[],hist:[]};T.push(t);sel=t.id;mine=false;draw();say('ok','<b>'+t.id+' creado</b> en Abierto y sin persona asignada.',['R1'])};

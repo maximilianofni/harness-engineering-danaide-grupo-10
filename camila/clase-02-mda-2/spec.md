@@ -17,7 +17,7 @@ Esta historia usa lo que trae **Usuarios y roles**: cada persona entra con su us
 
 Esta historia agrega tres cosas al ticket:
 
-- **Persona asignada**, siempre una persona con rol soporte. Puede asignar o reasignar cualquier usuario admin o soporte. Cada cambio queda en un historial.
+- **Persona asignada**, siempre una persona con rol soporte. Los tickets nuevos los asigna el admin. Después, el admin puede reasignar cualquier ticket, y una persona de soporte puede reasignar solo los tickets que tiene asignados. Cada cambio queda en un historial.
 - **Respuestas al cliente**, que solo escribe la persona asignada. Cuentan cómo avanza el ticket y qué se hizo para resolverlo. Cada una guarda su autor y su fecha y hora.
 - **Estado**, que muestra en qué punto está el ticket: `abierto`, `asignado`, `respondido` y `finalizado`. Esta historia usa los tres primeros. `finalizado` corresponde a MDA-3.
 
@@ -25,16 +25,16 @@ Un ticket nunca se esconde: todas las personas ven todos los tickets con su esta
 
 La fecha y hora de la primera respuesta se guarda porque MDA-4 la necesita para medir el SLA de primera respuesta.
 
-Audiencia: admin y soporte asignan; soporte responde; operaciones consulta quién tiene cada ticket.
+Audiencia: el admin asigna y reasigna; soporte reasigna lo suyo y responde; operaciones consulta quién tiene cada ticket.
 
 ## 2. Historias de usuario
 
-Como admin o soporte,
-quiero asignar un ticket a una persona de soporte,
+Como admin,
+quiero asignar cada ticket que llega a una persona de soporte,
 para que quede claro quién lo atiende.
 
-Como admin o soporte,
-quiero reasignar un ticket a otra persona de soporte,
+Como admin, o como la persona de soporte que tiene el ticket,
+quiero reasignarlo a otra persona de soporte,
 para que el pedido no quede frenado si quien lo tenía no puede seguir.
 
 Como persona asignada,
@@ -53,10 +53,10 @@ para saber en qué punto está.
 
 ### Asignar y reasignar
 
-- R2. Cuando un usuario admin o soporte asigna un ticket `abierto` a una persona con rol soporte, el sistema deberá registrar a esa persona como asignada y pasar el ticket a `asignado`.
-- R3. Cuando un usuario admin o soporte reasigna un ticket `asignado` o `respondido` a otra persona con rol soporte, el sistema deberá registrar a la persona nueva como asignada y dejar el ticket en `asignado`.
+- R2. Cuando un usuario admin asigna un ticket `abierto` a una persona con rol soporte, el sistema deberá registrar a esa persona como asignada y pasar el ticket a `asignado`.
+- R3. Cuando un usuario admin, o la persona asignada al ticket, reasigna un ticket `asignado` o `respondido` a otra persona con rol soporte, el sistema deberá registrar a la persona nueva como asignada y dejar el ticket en `asignado`.
 - R4. Cuando se asigna o se reasigna un ticket, el sistema deberá agregar al historial del ticket quién hizo el cambio, la persona anterior, la persona nueva y la fecha y hora.
-- R5. Si la persona indicada no existe o no tiene rol soporte, entonces el sistema deberá rechazar la asignación sin cambiar el ticket.
+- R5. Si la persona indicada no existe o no tiene rol soporte, o si quien asigna no es admin ni la persona asignada al ticket, entonces el sistema deberá rechazar la asignación sin cambiar el ticket.
 
 ### Responder
 
@@ -86,7 +86,8 @@ para saber en qué punto está.
 Respondidas por Cami (2026-12-11):
 
 - A quién se asigna: a una persona con rol soporte (R2, R5).
-- Quién asigna y reasigna: cualquier usuario admin o soporte (R2, R3).
+- Quién asigna: solo el admin asigna los tickets que llegan (R2). Una persona de soporte no se asigna tickets (R5).
+- Quién reasigna: el admin, cualquier ticket; una persona de soporte, solo los que tiene asignados (R3, R5).
 - Reasignar: sí, con registro de quién hizo el cambio, quién lo tenía, quién lo tiene y cuándo (R3, R4).
 - Reasignar un ticket ya respondido: vuelve a `asignado`, para que la persona nueva sepa que le toca contestar (R3). Cuando la persona nueva responde, pasa otra vez a `respondido` (R7).
 - Quién responde: solo la persona asignada. El sistema lo sabe porque cada persona entra con su usuario (R6, R9).

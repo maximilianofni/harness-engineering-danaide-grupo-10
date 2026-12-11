@@ -6,8 +6,8 @@ Notas de Cami sobre cómo se usa y cómo se ve asignar y responder. El spec desc
 
 | Persona | Qué necesita hacer | Qué le duele hoy |
 |---|---|---|
-| Admin | Mantener la lista de personas de soporte y repartir trabajo | No sabe quién está libre ni quién tiene qué |
-| Soporte que pasa un ticket | Pasarle un ticket a la persona correcta | No sabe quién está libre ni quién tiene qué |
+| Admin | Mantener la lista de personas de soporte y asignar los tickets que llegan | No sabe quién está libre ni quién tiene qué |
+| Soporte que pasa un ticket suyo | Pasarle un ticket que tiene asignado a la persona correcta | No sabe quién está libre ni quién tiene qué |
 | Persona asignada | Ver sus tickets y contarle al cliente cómo avanza | No tiene una "bandeja" propia; el listado es de todos |
 | Operaciones (Sofía) | Ver quién tiene cada ticket y si ya se respondió | El ticket no tiene estado ni historial |
 
@@ -24,7 +24,7 @@ El equipo piensa el ticket como algo que "pasa de mano en mano" y "avanza": abie
 
 ### Asignar
 
-1. Desde la fila del ticket o desde su detalle, botón "Asignar".
+1. Solo el admin ve el botón "Asignar", desde la fila del ticket o desde su detalle. Soporte ve en su lugar "Lo asigna el admin".
 2. Un select con buscador con las personas de soporte que cargó el admin (hay que escribir para filtrar si la lista crece).
 3. Al confirmar: el chip pasa a "Asignado", aparece el nombre y una línea nueva en el historial. Un mensaje que lea el lector de pantalla (aria-live) confirma: "Asignado a Ana Pérez".
 
