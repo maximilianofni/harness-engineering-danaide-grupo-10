@@ -1,4 +1,4 @@
-"""Schemas de entrada y salida de tickets. Contrato provisorio D8 (ver plan.md)."""
+"""Schemas de entrada y salida de tickets. Contrato D8 (ver plan.md)."""
 
 from uuid import UUID
 

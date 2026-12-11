@@ -5,7 +5,7 @@
 
 ## Resumen
 
-Implementa la API de tickets de soporte de MDA-1: crear (R1), obtener por ID (R2), listar (R3), conservar durante la ejecución (R4) y separar obtener de listar (R5). Persistencia en memoria (D1). Contrato provisorio del ticket (D8), pendiente de confirmación de Martín.
+Implementa la API de tickets de soporte de MDA-1: crear (R1), obtener por ID (R2), listar (R3), conservar durante la ejecución (R4) y separar obtener de listar (R5). Persistencia en memoria (D1). Contrato del ticket (D8) confirmado el 2026-12-11.
 
 ## Trazabilidad
 
@@ -13,7 +13,7 @@ Historia MDA-1 → Criterio R<n> → Test → Implementación → Commit → PR.
 
 | Criterio | Test | Implementación | Estado |
 |---|---|---|---|
-| R1 Crear ticket | `test_r1_crea_ticket_y_devuelve_201_con_id`, `test_r1_rechaza_creacion_sin_campos_obligatorios`, `test_r1_rechaza_titulo_vacio`, `test_r1_rechazo_no_persiste_ticket` | `routes.crear_ticket`, `service.TicketService.create`, `schemas.TicketCreate`, `repository.InMemoryTicketRepository.add` | Cumplido con D8 provisorio |
+| R1 Crear ticket | `test_r1_crea_ticket_y_devuelve_201_con_id`, `test_r1_rechaza_creacion_sin_campos_obligatorios`, `test_r1_rechaza_titulo_vacio`, `test_r1_rechazo_no_persiste_ticket` | `routes.crear_ticket`, `service.TicketService.create`, `schemas.TicketCreate`, `repository.InMemoryTicketRepository.add` | Cumplido |
 | R2 Obtener ticket | `test_r2_devuelve_ticket_existente`, `test_r2_id_inexistente_devuelve_404`, `test_r2_id_con_formato_invalido_devuelve_404` | `routes.obtener_ticket`, `service.TicketService.get`, `repository.InMemoryTicketRepository.get` | Cumplido |
 | R3 Listar tickets | `test_r3_lista_vacia_devuelve_200_con_lista_vacia`, `test_r3_lista_todos_los_tickets_creados`, `test_r3_lista_tickets_en_orden_de_creacion` | `routes.listar_tickets`, `service.TicketService.list`, `repository.InMemoryTicketRepository.list` | Cumplido |
 | R4 Conservar ticket | `test_r4_ticket_creado_se_puede_consultar_despues`, `test_r4_ticket_creado_aparece_en_listado` | `repository.InMemoryTicketRepository` (dict en memoria) | Cumplido en alcance de proceso (D1). Tests de caracterización |
@@ -41,7 +41,7 @@ Historia MDA-1 → Criterio R<n> → Test → Implementación → Commit → PR.
 - **D5** Listado vacío → 200 con `[]`.
 - **D6** Datos inválidos al crear → 422, sin persistir.
 - **D7** Orden de creación. El orden de inserción del `dict` ya es estricto, así que no hace falta el desempate por ID.
-- **D8** (provisoria) `titulo` obligatorio y no vacío; `descripcion` opcional. Pendiente de Martín.
+- **D8** `titulo` obligatorio y no vacío; `descripcion` opcional. Confirmada el 2026-12-11.
 
 ## Desviaciones respecto del plan
 
@@ -70,7 +70,7 @@ Solo la sección 6 (trazabilidad) de `specs/001-tickets/spec.md`, que decía que
 
 ## Riesgos pendientes
 
-1. **D8 sin confirmar.** Si Martín define otros campos, cambian el modelo, los schemas y los tests de R1.
+1. **D8 confirmada** el 2026-12-11. Sin riesgo pendiente.
 2. **Título de solo espacios.** `min_length=1` acepta `"   "`. El spec no lo define. Requiere decisión humana y un test nuevo.
 3. **Persistencia.** Los tickets se pierden al reiniciar el proceso (D1). R4 cubre solo la ejecución.
 4. **Preguntas abiertas del spec (sección 5).** Uso del listado por operaciones (Sofía), campos devueltos por R2 y R3 (Martín), retención (Lucía).
@@ -79,6 +79,5 @@ Solo la sección 6 (trazabilidad) de `specs/001-tickets/spec.md`, que decía que
 ## Revisión solicitada
 
 - Revisar a posteriori los commits `ba74ada` a `d745df1`, que entraron a `main` sin Merge Request. La constitución (sección 5, punto 9) exige revisión humana antes de marcar la fase.
-- Confirmar o reemplazar D8 con Martín.
 - Aprobar el desvío D1 o pedir PostgreSQL antes del merge.
 - Decidir si el título de solo espacios se rechaza.
