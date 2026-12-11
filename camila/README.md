@@ -4,8 +4,15 @@ Trabajo de Cami (UX) en la rama `cami-ux-prueba-curso`, ordenado por tarea del c
 
 | Clase | Tarea | Qué hice | Carpeta |
 |---|---|---|---|
-| 1 | Actividad 1 · MDA-1 Crear y consultar tickets | Cerré las preguntas abiertas del spec de MDA-1 y reescribí sus 12 criterios | [clase-01-mda-1](clase-01-mda-1/README.md) |
+| 1 | Actividad 1 · MDA-1 Crear y consultar tickets | Cerré las preguntas abiertas del spec de MDA-1 y reescribí sus 12 criterios | [clase-01-mda-1](clase-01-mda-1/) |
 | 2 | Tarea 2 · Replanning y MDA-2 Asignar y responder | Replanning después de MDA-1, borrador del spec de MDA-2 y notas de UX/UI | [clase-02-mda-2](clase-02-mda-2/) |
+
+## Clase 1 · MDA-1 Crear y consultar tickets
+
+| Archivo | Qué es |
+|---|---|
+| [README.md](clase-01-mda-1/README.md) | Resumen de la actividad: qué pedía, qué hice y decisiones de UX |
+| [spec.md](clase-01-mda-1/spec.md) | Copia de mi propuesta del spec de MDA-1: 12 criterios EARS |
 
 ## Clase 2 · MDA-2 Asignar y responder
 

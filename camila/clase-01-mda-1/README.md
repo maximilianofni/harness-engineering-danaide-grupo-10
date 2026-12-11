@@ -8,7 +8,7 @@ Cerrar las preguntas abiertas del spec de MDA-1 y dejar listos la constitución 
 
 ## Qué hice
 
-El spec quedó en su lugar de siempre, porque es un archivo del grupo: [specs/001-tickets/spec.md](../../specs/001-tickets/spec.md). En esta carpeta solo está el resumen.
+El spec quedó actualizado en su lugar de siempre, porque es un archivo del grupo: [specs/001-tickets/spec.md](../../specs/001-tickets/spec.md). En esta carpeta hay una copia con mi propuesta, [spec.md](spec.md), tal como quedó el 2026-12-11.
 
 - **Respondí las 7 preguntas abiertas** con el equipo y las dejé anotadas en el spec.
 - **Reescribí los criterios.** Quedaron 12, en formato EARS, cada uno con un solo "deberá" y sin stack:
