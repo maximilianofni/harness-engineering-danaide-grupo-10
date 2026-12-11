@@ -8,7 +8,7 @@ Cerrar las preguntas abiertas del spec de MDA-1 y dejar listos la constitución 
 
 ## Qué hice
 
-Mi propuesta del spec está en esta carpeta: [spec.md](spec.md), tal como quedó el 2026-12-11. El spec del grupo, [specs/001-tickets/spec.md](../../specs/001-tickets/spec.md), queda sin cambios hasta que el grupo apruebe la propuesta.
+Mi propuesta del spec está en la carpeta de la historia: [historias/mda-1-crear-consultar/spec.md](../../historias/mda-1-crear-consultar/spec.md), tal como quedó el 2026-12-11. El spec del grupo, [specs/001-tickets/spec.md](../../../specs/001-tickets/spec.md), queda sin cambios hasta que el grupo apruebe la propuesta.
 
 - **Respondí las 7 preguntas abiertas** con el equipo y las dejé anotadas en el spec.
 - **Reescribí los criterios.** Quedaron 12, en formato EARS, cada uno con un solo "deberá" y sin stack:
@@ -22,7 +22,7 @@ Mi propuesta del spec está en esta carpeta: [spec.md](spec.md), tal como quedó
     - si no hay resultados, devuelve una lista vacía.
   - **Conservar (R12):** los tickets siguen existiendo después de un reinicio.
 - **Actualicé "Fuera de alcance" y "Trazabilidad".**
-- **Para el backlog propongo agregar el enlace al spec** en la fase MDA-1 de [specs/backlog.md](../../specs/backlog.md), cuando el grupo apruebe la propuesta.
+- **Para el backlog propongo agregar el enlace al spec** en la fase MDA-1 de [specs/backlog.md](../../../specs/backlog.md), cuando el grupo apruebe la propuesta.
 - **La constitución no necesitó cambios.**
 
 ## Decisiones de UX
@@ -34,7 +34,7 @@ Mi propuesta del spec está en esta carpeta: [spec.md](spec.md), tal como quedó
 ## Para ver
 
 - [Los cambios, línea por línea](https://github.com/maximilianofni/harness-engineering-danaide-grupo-10/commit/fdd8d69)
-- [Simulación visual del spec](https://claude.ai/artifact/VGMnVHnCk2cXWu1Jfyu52n). Es privada: hay que compartirla para que otros la vean. El archivo también está en esta carpeta: [simulacion.html](simulacion.html) (se descarga y se abre en el navegador).
+- [Simulación visual del spec](https://claude.ai/artifact/VGMnVHnCk2cXWu1Jfyu52n). Es privada: hay que compartirla para que otros la vean. El archivo está en la carpeta de la historia: [simulacion.html](../../historias/mda-1-crear-consultar/simulacion.html) (se descarga y se abre en el navegador).
 
 ## Lo que falta
 

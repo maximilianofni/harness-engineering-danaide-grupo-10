@@ -2,9 +2,9 @@
 
 Borrador de Cami para revisar con el grupo. Pasa a `specs/` cuando el equipo lo apruebe y las fases anteriores estén cerradas.
 
-Este spec sigue mi [propuesta de constitución](../clase-02-mda-2/constitucion-propuesta.md). Describe el comportamiento. No elige stack, códigos de respuesta ni formato de error.
+Este spec sigue mi [propuesta de constitución](../../proyecto/constitucion-propuesta.md). Describe el comportamiento. No elige stack, códigos de respuesta ni formato de error.
 
-Historia: [MDA-6 SLA vencido: marcar y escalar](../../README.md#mda-6-sla-vencido-marcar-y-escalar). Depende de [MDA-4](../mda-4-sla/spec.md) (vencimientos) y [MDA-5](../mda-5-escalar/spec.md) (niveles).
+Historia: [MDA-6 SLA vencido: marcar y escalar](../../../README.md#mda-6-sla-vencido-marcar-y-escalar). Depende de [MDA-4](../mda-4-sla/spec.md) (vencimientos) y [MDA-5](../mda-5-escalar/spec.md) (niveles).
 
 ## 1. Contexto
 
@@ -83,7 +83,7 @@ Siguen abiertas:
 
 ## 6. Trazabilidad
 
-- Historia: [MDA-6 SLA vencido: marcar y escalar](../../README.md#mda-6-sla-vencido-marcar-y-escalar). El README no contiene una URL de Jira.
-- Fase: MDA-6 de mi [propuesta de backlog](../clase-02-mda-2/backlog-propuesta.md). La casilla sigue en `[ ]`.
+- Historia: [MDA-6 SLA vencido: marcar y escalar](../../../README.md#mda-6-sla-vencido-marcar-y-escalar). El README no contiene una URL de Jira.
+- Fase: MDA-6 de mi [propuesta de backlog](../../proyecto/backlog-propuesta.md). La casilla sigue en `[ ]`.
 - Marcar: R1 a R6. Avisar: R7 a R9. Consultar: R10 y R11.
 - Tests: no hay. Para R1 a R3 los tests necesitan poder fijar la hora actual; eso se decide en el plan.

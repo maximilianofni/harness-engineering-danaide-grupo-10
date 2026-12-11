@@ -12,7 +12,7 @@ Propuesta de Cami para la parte 1 del laboratorio de la clase 3. Cada línea del
 |---|---|---|
 | El stack: Python 3.12, FastAPI, PostgreSQL, SQLite, pytest, Docker Compose | Es constitución | La saqué. Queda el link a `constitution.md` |
 | Misión y stakeholders (Martín, Sofía, Lucía) | Es constitución | La saqué. Está en el README y en la constitución |
-| Los estados del ticket y los roles | Es constitución | La saqué. Es mi [propuesta de constitución](../clase-02-mda-2/constitucion-propuesta.md), todavía sin aprobar |
+| Los estados del ticket y los roles | Es constitución | La saqué. Es mi [propuesta de constitución](../../proyecto/constitucion-propuesta.md), todavía sin aprobar |
 | "Las rutas son `POST /tickets` y `GET /tickets/{id}`" | Se deduce del código | La saqué. Está en `routes.py` |
 | "El repositorio guarda en memoria" | Se deduce del código | La saqué. Está en `repository.py` y en la decisión D1 de `pr.md` |
 | "Pydantic valida las entradas" | Se deduce del código | La saqué. Está en `schemas.py` |

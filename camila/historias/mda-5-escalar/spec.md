@@ -2,9 +2,9 @@
 
 Borrador de Cami para revisar con el grupo. Pasa a `specs/` cuando el equipo lo apruebe y las fases anteriores estén cerradas.
 
-Este spec sigue mi [propuesta de constitución](../clase-02-mda-2/constitucion-propuesta.md). Describe el comportamiento. No elige stack, códigos de respuesta ni formato de error.
+Este spec sigue mi [propuesta de constitución](../../proyecto/constitucion-propuesta.md). Describe el comportamiento. No elige stack, códigos de respuesta ni formato de error.
 
-Historia: [MDA-5 Escalar de nivel (1, 2 y 3)](../../README.md#mda-5-escalar-de-nivel-1-2-y-3). Depende de MDA-2 ([borrador](../clase-02-mda-2/spec.md)) y de la historia Usuarios y roles.
+Historia: [MDA-5 Escalar de nivel (1, 2 y 3)](../../../README.md#mda-5-escalar-de-nivel-1-2-y-3). Depende de MDA-2 ([borrador](../mda-2-asignar-responder/spec.md)) y de la historia Usuarios y roles.
 
 ## 1. Contexto
 
@@ -86,7 +86,7 @@ Siguen abiertas: ninguna.
 
 ## 6. Trazabilidad
 
-- Historia: [MDA-5 Escalar de nivel (1, 2 y 3)](../../README.md#mda-5-escalar-de-nivel-1-2-y-3). El README no contiene una URL de Jira.
-- Fase: MDA-5 de mi [propuesta de backlog](../clase-02-mda-2/backlog-propuesta.md). La casilla sigue en `[ ]`.
+- Historia: [MDA-5 Escalar de nivel (1, 2 y 3)](../../../README.md#mda-5-escalar-de-nivel-1-2-y-3). El README no contiene una URL de Jira.
+- Fase: MDA-5 de mi [propuesta de backlog](../../proyecto/backlog-propuesta.md). La casilla sigue en `[ ]`.
 - Nivel inicial: R1. Escalar y bajar: R2 a R7. Tomar y asignar: R8 a R10. Consultar: R11 y R12.
 - Tests: no hay. Este spec todavía no tiene plan ni tareas.

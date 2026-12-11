@@ -2,9 +2,9 @@
 
 Borrador de Cami para revisar con el grupo. Pasa a `specs/` cuando el equipo lo apruebe y las fases anteriores estén cerradas.
 
-Este spec sigue mi [propuesta de constitución](../clase-02-mda-2/constitucion-propuesta.md). Describe el comportamiento. No elige stack, códigos de respuesta ni formato de error.
+Este spec sigue mi [propuesta de constitución](../../proyecto/constitucion-propuesta.md). Describe el comportamiento. No elige stack, códigos de respuesta ni formato de error.
 
-Historia: [MDA-4 SLA por prioridad](../../README.md#mda-4-sla-por-prioridad). Depende de MDA-1 (prioridad), MDA-2 (primera respuesta) y [MDA-3](../mda-3-cerrar/spec.md) (finalización).
+Historia: [MDA-4 SLA por prioridad](../../../README.md#mda-4-sla-por-prioridad). Depende de MDA-1 (prioridad), MDA-2 (primera respuesta) y [MDA-3](../mda-3-cerrar/spec.md) (finalización).
 
 ## 1. Contexto
 
@@ -89,7 +89,7 @@ Siguen abiertas: ninguna.
 
 ## 6. Trazabilidad
 
-- Historia: [MDA-4 SLA por prioridad](../../README.md#mda-4-sla-por-prioridad). El README no contiene una URL de Jira.
-- Fase: MDA-4 de mi [propuesta de backlog](../clase-02-mda-2/backlog-propuesta.md). La casilla sigue en `[ ]`.
+- Historia: [MDA-4 SLA por prioridad](../../../README.md#mda-4-sla-por-prioridad). El README no contiene una URL de Jira.
+- Fase: MDA-4 de mi [propuesta de backlog](../../proyecto/backlog-propuesta.md). La casilla sigue en `[ ]`.
 - Calcular vencimientos: R1 a R4. Evaluar el cumplimiento: R5 a R9. Consultar y configurar: R10 y R11.
 - Tests: no hay. Para R3, R7 y R8 los tests necesitan poder fijar la hora actual; eso se decide en el plan.

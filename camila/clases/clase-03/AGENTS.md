@@ -1,6 +1,6 @@
 # AGENTS.md · Mesa de Ayuda (propuesta de Cami)
 
-API de tickets de soporte con SLA y escalamiento. Los acuerdos del proyecto están en [constitution.md](../../constitution.md): leela antes de proponer cambios.
+API de tickets de soporte con SLA y escalamiento. Los acuerdos del proyecto están en [constitution.md](../../../constitution.md): leela antes de proponer cambios.
 
 ## Dónde está cada cosa
 

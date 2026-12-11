@@ -2,9 +2,9 @@
 
 Borrador de Cami para revisar con el grupo. No reemplaza a `specs/`: pasa a `specs/002-asignar-responder/` cuando el equipo lo apruebe y MDA-1 esté cerrada.
 
-Este spec sigue mi [propuesta de constitución](constitucion-propuesta.md), que suma usuarios, roles y estados del ticket. Describe el comportamiento. No elige stack, códigos de respuesta ni formato de error.
+Este spec sigue mi [propuesta de constitución](../../proyecto/constitucion-propuesta.md), que suma usuarios, roles y estados del ticket. Describe el comportamiento. No elige stack, códigos de respuesta ni formato de error.
 
-Historia: [MDA-2 Asignar y responder](../../README.md#mda-2-asignar-y-responder). Depende de MDA-1, según [mi propuesta del spec](../clase-01-mda-1/spec.md), y de la historia nueva **Usuarios y roles** de mi [propuesta de backlog](backlog-propuesta.md).
+Historia: [MDA-2 Asignar y responder](../../../README.md#mda-2-asignar-y-responder). Depende de MDA-1, según [mi propuesta del spec](../mda-1-crear-consultar/spec.md), y de la historia nueva **Usuarios y roles** de mi [propuesta de backlog](../../proyecto/backlog-propuesta.md).
 
 ## 1. Contexto
 
@@ -98,14 +98,14 @@ Respondidas por Cami (2026-12-11):
 
 Siguen abiertas: ninguna de esta historia. Para el grupo quedan:
 
-1. Aprobar los cambios de mi [propuesta de constitución](constitucion-propuesta.md) (usuarios, roles, estados y mail).
+1. Aprobar los cambios de mi [propuesta de constitución](../../proyecto/constitucion-propuesta.md) (usuarios, roles, estados y mail).
 2. Escribir los specs de **Usuarios y roles** y de **Avisos por mail**.
 3. En MDA-3: que al finalizar, la persona asignada escriba la resolución final para el cliente.
 
 ## 6. Trazabilidad
 
-- Historia: [MDA-2 Asignar y responder](../../README.md#mda-2-asignar-y-responder). El README no contiene una URL de Jira.
-- Fase: MDA-2 de mi [propuesta de backlog](backlog-propuesta.md). La casilla sigue en `[ ]`.
+- Historia: [MDA-2 Asignar y responder](../../../README.md#mda-2-asignar-y-responder). El README no contiene una URL de Jira.
+- Fase: MDA-2 de mi [propuesta de backlog](../../proyecto/backlog-propuesta.md). La casilla sigue en `[ ]`.
 - Estado inicial: R1. Asignar y reasignar: R2 a R5. Responder: R6 a R10. Consultar: R11 y R12.
 - R1 cambia lo que hace MDA-1 al crear (hoy el ticket no tiene estado): hay que acordarlo con el equipo antes del plan.
 - Tests: no hay. Este spec todavía no tiene plan ni tareas.

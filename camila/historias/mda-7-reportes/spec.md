@@ -2,9 +2,9 @@
 
 Borrador de Cami para revisar con el grupo. Pasa a `specs/` cuando el equipo lo apruebe y las fases anteriores estén cerradas.
 
-Este spec sigue mi [propuesta de constitución](../clase-02-mda-2/constitucion-propuesta.md). Describe el comportamiento. No elige stack, códigos de respuesta ni formato de error.
+Este spec sigue mi [propuesta de constitución](../../proyecto/constitucion-propuesta.md). Describe el comportamiento. No elige stack, códigos de respuesta ni formato de error.
 
-Historia: [MDA-7 Reportes para operaciones](../../README.md#mda-7-reportes-para-operaciones). Depende de [MDA-4](../mda-4-sla/spec.md) (cumplimiento), [MDA-5](../mda-5-escalar/spec.md) (niveles) y [MDA-6](../mda-6-sla-vencido/spec.md) (marcas de vencido).
+Historia: [MDA-7 Reportes para operaciones](../../../README.md#mda-7-reportes-para-operaciones). Depende de [MDA-4](../mda-4-sla/spec.md) (cumplimiento), [MDA-5](../mda-5-escalar/spec.md) (niveles) y [MDA-6](../mda-6-sla-vencido/spec.md) (marcas de vencido).
 
 ## 1. Contexto
 
@@ -15,7 +15,7 @@ Operaciones necesita dos reportes:
 
 Un ticket "abierto" en este reporte es cualquiera que no está `finalizado`: `abierto`, `asignado` o `respondido`.
 
-Los reportes los ven las personas con el rol nuevo **operaciones**, que es de solo lectura, y el admin. Ese rol se suma a mi [propuesta de constitución](../clase-02-mda-2/constitucion-propuesta.md).
+Los reportes los ven las personas con el rol nuevo **operaciones**, que es de solo lectura, y el admin. Ese rol se suma a mi [propuesta de constitución](../../proyecto/constitucion-propuesta.md).
 
 Audiencia: operaciones (Sofía, en el encargo) y el admin.
 
@@ -80,7 +80,7 @@ Siguen abiertas: ninguna.
 
 ## 6. Trazabilidad
 
-- Historia: [MDA-7 Reportes para operaciones](../../README.md#mda-7-reportes-para-operaciones). El README no contiene una URL de Jira.
-- Fase: MDA-7 de mi [propuesta de backlog](../clase-02-mda-2/backlog-propuesta.md). La casilla sigue en `[ ]`.
+- Historia: [MDA-7 Reportes para operaciones](../../../README.md#mda-7-reportes-para-operaciones). El README no contiene una URL de Jira.
+- Fase: MDA-7 de mi [propuesta de backlog](../../proyecto/backlog-propuesta.md). La casilla sigue en `[ ]`.
 - Abiertos por nivel: R1 y R2. Cumplimiento de SLA: R3 a R7. Acceso y errores: R8 a R10.
 - Tests: no hay. Este spec todavía no tiene plan ni tareas.

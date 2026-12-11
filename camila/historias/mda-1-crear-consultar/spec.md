@@ -1,10 +1,10 @@
 # MDA-1 — Crear y consultar tickets
 
-> **Copia de la propuesta de Cami (2026-12-11).** Es una foto del spec de MDA-1 con sus decisiones; no se actualiza sola. La versión del grupo, sin estos cambios, es [specs/001-tickets/spec.md](../../specs/001-tickets/spec.md).
+> **Copia de la propuesta de Cami (2026-12-11).** Es una foto del spec de MDA-1 con sus decisiones; no se actualiza sola. La versión del grupo, sin estos cambios, es [specs/001-tickets/spec.md](../../../specs/001-tickets/spec.md).
 
-Este spec sigue [constitution.md](../../constitution.md). Describe el comportamiento. No elige stack, formato de identificador, códigos de respuesta ni formato de error.
+Este spec sigue [constitution.md](../../../constitution.md). Describe el comportamiento. No elige stack, formato de identificador, códigos de respuesta ni formato de error.
 
-Historia: [MDA-1 Crear y consultar tickets](../../README.md#mda-1-crear-y-consultar-tickets).
+Historia: [MDA-1 Crear y consultar tickets](../../../README.md#mda-1-crear-y-consultar-tickets).
 
 ## 1. Contexto
 
@@ -36,7 +36,7 @@ Como soporte u operaciones,
 quiero buscar tickets por parte de su título,
 para encontrar un pedido sin conocer su identificador.
 
-Origen: [MDA-1 Crear y consultar tickets](../../README.md#mda-1-crear-y-consultar-tickets).
+Origen: [MDA-1 Crear y consultar tickets](../../../README.md#mda-1-crear-y-consultar-tickets).
 
 ## 3. Criterios de aceptación
 
@@ -76,7 +76,7 @@ Origen: [MDA-1 Crear y consultar tickets](../../README.md#mda-1-crear-y-consulta
 - Paginación del listado.
 - Búsqueda por texto en campos que no sean el título.
 - Autenticación, autorización, roles y permisos.
-- Decisiones de stack. Están en [constitution.md](../../constitution.md).
+- Decisiones de stack. Están en [constitution.md](../../../constitution.md).
 
 ## 5. Preguntas abiertas
 
@@ -98,7 +98,7 @@ Siguen abiertas: ninguna.
 
 ## 6. Trazabilidad
 
-- Historia: [MDA-1 Crear y consultar tickets](../../README.md#mda-1-crear-y-consultar-tickets). El README no contiene una URL de Jira.
-- Fase: [MDA-1 — Crear y consultar tickets](../../specs/backlog.md). La casilla sigue en `[ ]`.
+- Historia: [MDA-1 Crear y consultar tickets](../../../README.md#mda-1-crear-y-consultar-tickets). El README no contiene una URL de Jira.
+- Fase: [MDA-1 — Crear y consultar tickets](../../../specs/backlog.md). La casilla sigue en `[ ]`.
 - Crear: R1 a R4. Obtener: R5 y R6. Listar y buscar: R7 a R11. Conservar: R12.
 - Tests: los tests de `tests/` cubren la versión anterior de este spec (R1 a R5 anteriores). Los ids cambiaron al cerrar las preguntas abiertas: hay que reescribir los tests y el plan contra estos criterios antes de cerrar la fase.

@@ -1,13 +1,13 @@
 # Replanning después de MDA-1 (propuesta)
 
-Propuesta de Cami para la tarea 2 de la clase 2: las cuatro preguntas del replanning con el setlist en pantalla. Nada de esto cambia `specs/backlog.md` ni `constitution.md` del grupo. Las versiones propuestas están en esta carpeta: [constitución](constitucion-propuesta.md) y [backlog](backlog-propuesta.md).
+Propuesta de Cami para la tarea 2 de la clase 2: las cuatro preguntas del replanning con el setlist en pantalla. Nada de esto cambia `specs/backlog.md` ni `constitution.md` del grupo. Las versiones propuestas están en [proyecto/](../../proyecto/): [constitución](../../proyecto/constitucion-propuesta.md) y [backlog](../../proyecto/backlog-propuesta.md).
 
-Fuentes: [specs/backlog.md](../../specs/backlog.md), [specs/001-tickets/pr.md](../../specs/001-tickets/pr.md), mi [propuesta del spec de MDA-1](../clase-01-mda-1/spec.md) y el [borrador de MDA-2](spec.md).
+Fuentes: [specs/backlog.md](../../../specs/backlog.md), [specs/001-tickets/pr.md](../../../specs/001-tickets/pr.md), mi [propuesta del spec de MDA-1](../../historias/mda-1-crear-consultar/spec.md) y el [borrador de MDA-2](../../historias/mda-2-asignar-responder/spec.md).
 
 ## Qué pasó en MDA-1
 
 - El grupo implementó MDA-1 en siete tareas con tests (16 en verde según `pr.md`), pero contra la versión vieja del spec.
-- Mi propuesta del spec lo cerró después (ver [clase-01-mda-1](../clase-01-mda-1/spec.md)): ahora pide título, cliente, categoría, prioridad, filtros, buscador y que los tickets sobrevivan a un reinicio.
+- Mi propuesta del spec lo cerró después (ver [mi propuesta de MDA-1](../../historias/mda-1-crear-consultar/spec.md)): ahora pide título, cliente, categoría, prioridad, filtros, buscador y que los tickets sobrevivan a un reinicio.
 - El PR de MDA-1 no está mergeado y la fase no está tachada en el backlog.
 - `pr.md` marca un desvío de la constitución: los tickets se guardan en memoria (D1), aunque la constitución eligió PostgreSQL.
 
@@ -50,5 +50,5 @@ La rama `referencia/clase-03` ya trae dos skills que cubren esto (`siguiente-fas
 
 ## Propuestas que salen de este replanning
 
-- [Propuesta de constitución](constitucion-propuesta.md): usuarios y roles, datos sintéticos de usuarios, el mail como integración, los estados del ticket y una casilla por fase.
-- [Propuesta de backlog](backlog-propuesta.md): una casilla por fase, las dos historias nuevas y MDA-2 partida en dos.
+- [Propuesta de constitución](../../proyecto/constitucion-propuesta.md): usuarios y roles, datos sintéticos de usuarios, el mail como integración, los estados del ticket y una casilla por fase.
+- [Propuesta de backlog](../../proyecto/backlog-propuesta.md): una casilla por fase, las dos historias nuevas y MDA-2 partida en dos.

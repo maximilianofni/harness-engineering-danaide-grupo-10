@@ -2,9 +2,9 @@
 
 Borrador de Cami para revisar con el grupo. Pasa a `specs/` cuando el equipo lo apruebe y las fases anteriores estén cerradas.
 
-Este spec sigue mi [propuesta de constitución](../clase-02-mda-2/constitucion-propuesta.md). Describe el comportamiento. No elige stack, códigos de respuesta ni formato de error.
+Este spec sigue mi [propuesta de constitución](../../proyecto/constitucion-propuesta.md). Describe el comportamiento. No elige stack, códigos de respuesta ni formato de error.
 
-Historia: [MDA-3 Cerrar tickets](../../README.md#mda-3-cerrar-tickets). Depende de MDA-2 ([borrador](../clase-02-mda-2/spec.md)) y de la historia Usuarios y roles.
+Historia: [MDA-3 Cerrar tickets](../../../README.md#mda-3-cerrar-tickets). Depende de MDA-2 ([borrador](../mda-2-asignar-responder/spec.md)) y de la historia Usuarios y roles.
 
 ## 1. Contexto
 
@@ -82,7 +82,7 @@ Siguen abiertas: ninguna.
 
 ## 6. Trazabilidad
 
-- Historia: [MDA-3 Cerrar tickets](../../README.md#mda-3-cerrar-tickets). El README no contiene una URL de Jira.
-- Fase: MDA-3 de mi [propuesta de backlog](../clase-02-mda-2/backlog-propuesta.md). La casilla sigue en `[ ]`.
+- Historia: [MDA-3 Cerrar tickets](../../../README.md#mda-3-cerrar-tickets). El README no contiene una URL de Jira.
+- Fase: MDA-3 de mi [propuesta de backlog](../../proyecto/backlog-propuesta.md). La casilla sigue en `[ ]`.
 - Finalizar: R1 a R5. Mientras está finalizado: R6. Reabrir: R7 a R9. Consultar: R10 y R11.
 - Tests: no hay. Este spec todavía no tiene plan ni tareas.

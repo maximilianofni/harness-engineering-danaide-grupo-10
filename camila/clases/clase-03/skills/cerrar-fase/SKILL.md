@@ -17,7 +17,7 @@ El verificador marca **una** casilla sin marcar que nombre la historia (`- [ ] �
 backlog del grupo tiene cuatro casillas por fase y ninguna nombra la historia, así que el verificador
 termina con «se esperaba una casilla abierta de MDA-1; encontradas: 0». Antes de usar esta skill, el
 grupo tiene que pasar a una casilla por fase: ver la
-[propuesta de backlog](../../../clase-02-mda-2/backlog-propuesta.md).
+[propuesta de backlog](../../../../proyecto/backlog-propuesta.md).
 
 ## Pasos
 

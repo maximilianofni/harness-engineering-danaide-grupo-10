@@ -18,7 +18,7 @@ spec está escrito y el equipo lo revisó.
    frenar.
    **[Grupo 10]** Si la casilla sin marcar no nombra una historia `MDA-n` (por ejemplo, «Objetivo.»),
    el backlog todavía tiene cuatro casillas por fase: frenar y avisar que primero hay que pasar a una
-   casilla por fase. Ver la [propuesta de backlog](../../../clase-02-mda-2/backlog-propuesta.md).
+   casilla por fase. Ver la [propuesta de backlog](../../../../proyecto/backlog-propuesta.md).
 2. **Historia.** Leer la historia `MDA-n`:
    - si está conectado el MCP de GitHub, leer el issue cuyo título empieza con `MDA-n`;
    - si no, leer la sección **«Historias de Jira»** del `README.md`. **[Grupo 10]** Así se llama en

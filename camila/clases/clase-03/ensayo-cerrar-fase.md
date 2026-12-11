@@ -19,11 +19,11 @@ La clase pide contar en el PR "qué hizo la skill cuando la corrieron". **No la 
 NO SE CIERRA: se esperaba una casilla abierta de MDA-1; encontradas: 0
 ```
 
-Con el spec que tiene hoy el grupo, MDA-1 tiene un test por criterio. **Lo que frena el cierre es el formato del backlog**, no el código. Es lo mismo que anoté en el replanning de la clase 2, y por eso propuse [una casilla por fase](../clase-02-mda-2/backlog-propuesta.md).
+Con el spec que tiene hoy el grupo, MDA-1 tiene un test por criterio. **Lo que frena el cierre es el formato del backlog**, no el código. Es lo mismo que anoté en el replanning de la clase 2, y por eso propuse [una casilla por fase](../../proyecto/backlog-propuesta.md).
 
 ## Si el grupo adopta mi propuesta del spec de MDA-1
 
-Mi [propuesta de spec](../clase-01-mda-1/spec.md) tiene 12 criterios en lugar de 5, y cambia lo que piden los primeros (por ejemplo, R1 ahora exige cliente, categoría y prioridad). El verificador diría:
+Mi [propuesta de spec](../../historias/mda-1-crear-consultar/spec.md) tiene 12 criterios en lugar de 5, y cambia lo que piden los primeros (por ejemplo, R1 ahora exige cliente, categoría y prioridad). El verificador diría:
 
 ```
 NO SE CIERRA: sin test aprobado: R6, R7, R8, R9, R10, R11, R12
