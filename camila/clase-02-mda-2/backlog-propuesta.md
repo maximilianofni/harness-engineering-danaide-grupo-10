@@ -20,8 +20,8 @@ No hay URL de Jira en el encargo. La trazabilidad apunta al ancla de la historia
 - [ ] **MDA-2a Asignar y reasignar.** R1 a R5, R11 y R12 de mi [borrador de MDA-2](spec.md). Historia: [MDA-2](../../README.md#mda-2-asignar-y-responder).
 - [ ] **MDA-2b Responder.** R6 a R10 de mi [borrador de MDA-2](spec.md). Historia: [MDA-2](../../README.md#mda-2-asignar-y-responder).
 - [ ] **Avisos por mail** (historia nueva). Mail a la persona de soporte cuando se le asigna un ticket. Spec: a escribir.
-- [ ] **MDA-3 Cerrar (finalizar) tickets.** Incluye la resolución final para el cliente. Historia: [MDA-3](../../README.md#mda-3-cerrar-tickets).
-- [ ] **MDA-4 SLA por prioridad.** Usa la fecha de primera respuesta de MDA-2b. Historia: [MDA-4](../../README.md#mda-4-sla-por-prioridad).
-- [ ] **MDA-5 Escalar de nivel (1, 2 y 3).** Historia: [MDA-5](../../README.md#mda-5-escalar-de-nivel-1-2-y-3).
-- [ ] **MDA-6 SLA vencido: marcar y escalar.** Depende de MDA-4 y MDA-5. Historia: [MDA-6](../../README.md#mda-6-sla-vencido-marcar-y-escalar).
-- [ ] **MDA-7 Reportes para operaciones.** Historia: [MDA-7](../../README.md#mda-7-reportes-para-operaciones).
+- [ ] **MDA-3 Cerrar (finalizar) tickets.** Incluye la resolución final para el cliente y reabrir. Spec: [borrador](../mda-3-cerrar/spec.md). Historia: [MDA-3](../../README.md#mda-3-cerrar-tickets).
+- [ ] **MDA-4 SLA por prioridad.** Usa la fecha de primera respuesta de MDA-2b. Spec: [borrador](../mda-4-sla/spec.md). Historia: [MDA-4](../../README.md#mda-4-sla-por-prioridad).
+- [ ] **MDA-5 Escalar de nivel (1, 2 y 3).** Spec: [borrador](../mda-5-escalar/spec.md). Historia: [MDA-5](../../README.md#mda-5-escalar-de-nivel-1-2-y-3).
+- [ ] **MDA-6 SLA vencido: marcar y avisar.** Depende de MDA-4 y MDA-5. Spec: [borrador](../mda-6-sla-vencido/spec.md). Historia: [MDA-6](../../README.md#mda-6-sla-vencido-marcar-y-escalar).
+- [ ] **MDA-7 Reportes para operaciones.** Spec: [borrador](../mda-7-reportes/spec.md). Historia: [MDA-7](../../README.md#mda-7-reportes-para-operaciones).

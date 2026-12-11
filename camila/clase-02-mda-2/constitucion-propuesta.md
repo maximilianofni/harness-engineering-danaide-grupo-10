@@ -10,6 +10,7 @@
 > 4. **Sección 4:** los datos de las personas usuarias también son sintéticos.
 > 5. **Sección nueva 6:** el ciclo de vida del ticket, con sus cuatro estados.
 > 6. **Sección 5:** una sola casilla por fase en el backlog.
+> 7. **Secciones 1 y 6 (agregado al escribir MDA-3 a MDA-7):** el rol operaciones, de solo lectura; el nivel de cada persona de soporte; el nivel del ticket y la marca de vencido.
 >
 > Lo nuevo o cambiado está marcado con **[Cambio]**.
 
@@ -32,7 +33,8 @@ Audiencia:
 **[Cambio]** Personas que usan el sistema, según su rol:
 
 - **admin:** da de alta y mantiene a las personas usuarias. Asigna los tickets que llegan y puede reasignar cualquiera.
-- **soporte:** recibe tickets asignados y les responde a los clientes. Puede reasignar solo los tickets que tiene asignados.
+- **soporte:** recibe tickets asignados y les responde a los clientes. Puede reasignar solo los tickets que tiene asignados. Cada persona de soporte tiene un nivel, 1, 2 o 3, que le da el admin.
+- **operaciones:** consulta tickets y reportes. Es de solo lectura: no crea, asigna, responde, finaliza ni escala.
 
 Objetivos del producto, en el alcance de las historias MDA-1 a MDA-7:
 
@@ -133,3 +135,8 @@ Todas las historias usan estos estados, con estos nombres:
 | `finalizado` | El pedido se resolvió | MDA-3 |
 
 Los tickets no se esconden: todas las personas usuarias ven todos los tickets, con su estado y su persona asignada.
+
+Además del estado, cada ticket tiene:
+
+- **Nivel** 1, 2 o 3. Arranca en 1 y cambia al escalar o bajar (MDA-5). Solo se asigna a personas de soporte de su mismo nivel.
+- **Marcas de vencido**, una por SLA que venció sin su evento (MDA-6). No son un estado: se conservan aunque después se responda o se finalice.
