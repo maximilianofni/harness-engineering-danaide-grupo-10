@@ -80,3 +80,17 @@ def test_r15_obtener_devuelve_la_hora_de_la_ultima_edicion(cliente):
 
     assert ticket == editado
     assert ticket["respuesta"]["editado_en"] == hora(3)
+
+
+# T8 — R13: no se puede borrar la respuesta
+
+
+def test_r13_borrar_respuesta_devuelve_405_y_no_la_borra(cliente):
+    ticket_id = _crear_respondido(cliente)
+    antes = cliente.get(f"/tickets/{ticket_id}").json()
+
+    response = cliente.delete(f"/tickets/{ticket_id}/respuesta")
+
+    assert response.status_code == 405
+    assert cliente.get(f"/tickets/{ticket_id}").json() == antes
+    assert antes["respuesta"]["contenido"] == "Actualizá los drivers"

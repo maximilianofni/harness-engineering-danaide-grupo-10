@@ -116,7 +116,7 @@ Estimaciones en horas, de referencia.
   - `test_r13_borrar_respuesta_devuelve_405_y_no_la_borra`.
 - **Nota.** Probablemente sea un test de caracterización: FastAPI ya responde 405 desde T5, porque la ruta existe sin `DELETE`. Si no hay RED, se registra igual que T5 y T6 de MDA-1.
 
-- [ ] T8 — R13: no se puede borrar la respuesta.
+- [x] T8 — R13: no se puede borrar la respuesta. **Nota:** test de caracterización, como estaba previsto. Pasa sin código nuevo, porque desde T5 la ruta `/tickets/{id}/respuesta` existe sin `DELETE` y FastAPI responde 405. Por eso no hubo RED demostrable. GREEN: 50 passed.
 
 ## T9 — Trazabilidad, cobertura y PR
 
