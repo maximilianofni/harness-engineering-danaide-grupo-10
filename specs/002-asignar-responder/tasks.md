@@ -44,7 +44,7 @@ Estimaciones en horas, de referencia.
   - `test_r3_reasignar_reemplaza_responsable_y_conserva_historial`: el responsable es el último y el historial tiene las dos asignaciones en orden.
   - `test_r3_reasignar_al_mismo_responsable_suma_al_historial`: D8.
 
-- [ ] T3 — R3: reasignar conservando el historial.
+- [x] T3 — R3: reasignar conservando el historial. **Nota:** tests de caracterización. Pasan sin código nuevo, porque desde T2 cada asignación se suma al historial y el responsable actual es el de la última (D4). Por eso no hubo RED demostrable. GREEN: 29 passed.
 
 ## T4 — R5 y R6: rechazos de la asignación
 
