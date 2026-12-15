@@ -24,8 +24,13 @@ from sqlalchemy import (
     select,
 )
 from sqlalchemy.engine import Engine
+from sqlalchemy.exc import IntegrityError
 
 metadata = MetaData()
+
+
+class RespuestaDuplicada(Exception):
+    """El ticket ya tiene respuesta."""
 
 tickets = Table(
     "tickets",
@@ -81,10 +86,14 @@ class SqlTicketRepository:
             )
 
     def add_respuesta(self, ticket_id: UUID, contenido: str, respondido_en: datetime) -> None:
-        with self._engine.begin() as conn:
-            conn.execute(
-                insert(respuestas).values(ticket_id=ticket_id, contenido=contenido, respondido_en=respondido_en)
-            )
+        try:
+            with self._engine.begin() as conn:
+                conn.execute(
+                    insert(respuestas).values(ticket_id=ticket_id, contenido=contenido, respondido_en=respondido_en)
+                )
+        except IntegrityError as error:
+            # La clave de `respuestas` es el ID del ticket (D10 de MDA-2).
+            raise RespuestaDuplicada() from error
 
     def get(self, ticket_id: UUID) -> dict | None:
         with self._engine.connect() as conn:

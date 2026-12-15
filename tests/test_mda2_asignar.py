@@ -125,3 +125,17 @@ def test_r6_asignar_sin_responsable_devuelve_422_sin_cambios(cliente):
     assert sin_campo.status_code == 422
     assert vacio.status_code == 422
     assert cliente.get(f"/tickets/{ticket_id}").json()["asignaciones"] == []
+
+
+# T6 — R4: no se reasigna un ticket con respuesta
+
+
+def test_r4_reasignar_ticket_con_respuesta_devuelve_409_sin_cambios(cliente):
+    ticket_id = _crear(cliente)
+    _asignar(cliente, ticket_id, "ana")
+    respondido = cliente.post(f"/tickets/{ticket_id}/respuesta", json={"contenido": "Listo"}).json()
+
+    response = _asignar(cliente, ticket_id, "bruno")
+
+    assert response.status_code == 409
+    assert cliente.get(f"/tickets/{ticket_id}").json() == respondido

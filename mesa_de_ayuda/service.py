@@ -4,7 +4,7 @@ from collections.abc import Callable
 from datetime import datetime
 from uuid import UUID, uuid4
 
-from mesa_de_ayuda.repository import SqlTicketRepository
+from mesa_de_ayuda.repository import RespuestaDuplicada, SqlTicketRepository
 from mesa_de_ayuda.schemas import Ticket, TicketCreate
 
 
@@ -59,6 +59,9 @@ class TicketService:
         # Solo responsables de la lista conocida, comparados exacto (D1 y D2 de MDA-2).
         if responsable not in self._responsables:
             raise DatosInvalidos("El responsable no está en la lista de responsables conocidos")
+        # Se reasigna solo mientras no haya respuesta (decisión del 2026-12-11).
+        if ticket.respuesta is not None:
+            raise OperacionNoPermitida("El ticket ya tiene respuesta: no se puede reasignar")
         self._repository.add_asignacion(ticket.id, responsable, self._reloj())
         return self._buscar(ticket.id)
 
@@ -67,7 +70,14 @@ class TicketService:
         # Primero se asigna y después se responde (decisión del 2026-12-11).
         if ticket.responsable is None:
             raise OperacionNoPermitida("El ticket no tiene responsable: primero hay que asignarlo")
-        self._repository.add_respuesta(ticket.id, contenido, self._reloj())
+        # Un ticket admite una sola respuesta (decisión del 2026-12-11).
+        if ticket.respuesta is not None:
+            raise OperacionNoPermitida("El ticket ya tiene respuesta")
+        try:
+            self._repository.add_respuesta(ticket.id, contenido, self._reloj())
+        except RespuestaDuplicada:
+            # Otro pedido respondió entre el control de arriba y el guardado (D10 de MDA-2).
+            raise OperacionNoPermitida("El ticket ya tiene respuesta") from None
         return self._buscar(ticket.id)
 
     def _existente(self, raw_id: str) -> Ticket:

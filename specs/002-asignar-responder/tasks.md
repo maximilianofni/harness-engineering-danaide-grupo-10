@@ -87,7 +87,7 @@ Estimaciones en horas, de referencia.
   - `test_r9_segunda_respuesta_devuelve_409_sin_cambios`.
   - `test_r4_reasignar_ticket_con_respuesta_devuelve_409_sin_cambios`.
 
-- [ ] T6 — R9 y R4: una sola respuesta y sin reasignar después.
+- [x] T6 — R9 y R4: una sola respuesta y sin reasignar después. RED: la segunda respuesta daba un error de la base (IntegrityError) y la reasignación se aceptaba. GREEN: 43 passed. Se sumaron `test_r9_la_base_rechaza_una_segunda_respuesta` y `test_r9_respuestas_simultaneas_devuelven_409` (D10).
 
 ## T7 — R12 y R15: editar la respuesta con constancia
 
