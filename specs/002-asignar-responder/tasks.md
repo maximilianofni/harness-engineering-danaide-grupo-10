@@ -17,7 +17,7 @@ Estimaciones en horas, de referencia.
   - `test_r14_ticket_nuevo_no_tiene_responsable_ni_historial`: `responsable` es `null` y `asignaciones` es `[]`.
   - `test_r15_ticket_nuevo_no_tiene_respuesta`: `respuesta` es `null`.
 
-- [ ] T1 — Base: lista de responsables, reloj y formato del ticket.
+- [x] T1 — Base: lista de responsables, reloj y formato del ticket. RED: faltaban `responsables` en la configuración y el parámetro `reloj` en `create_app`. GREEN: 24 passed.
 
 ## T2 — R1, R2 y R14: asignar un ticket
 

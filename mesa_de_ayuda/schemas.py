@@ -1,5 +1,6 @@
-"""Schemas de entrada y salida de tickets. Contrato D8 (ver plan.md)."""
+"""Schemas de entrada y salida de tickets. Contrato D8 (ver plan.md de MDA-1)."""
 
+from datetime import datetime
 from uuid import UUID
 
 from pydantic import BaseModel, Field, field_validator
@@ -18,7 +19,22 @@ class TicketCreate(BaseModel):
         return titulo
 
 
+class Asignacion(BaseModel):
+    responsable: str
+    asignado_en: datetime
+
+
+class Respuesta(BaseModel):
+    contenido: str
+    respondido_en: datetime
+    editado_en: datetime | None = None
+
+
 class Ticket(BaseModel):
     id: UUID
     titulo: str
     descripcion: str | None = None
+    # MDA-2. El responsable actual es el de la última asignación (D4 de MDA-2).
+    responsable: str | None = None
+    asignaciones: list[Asignacion] = []
+    respuesta: Respuesta | None = None

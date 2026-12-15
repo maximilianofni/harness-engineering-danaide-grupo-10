@@ -1,12 +1,28 @@
-"""Repositorio de tickets en base de datos (D1, desde T9).
+"""Repositorio de tickets en base de datos (D1 de MDA-1, desde T9).
 
 PostgreSQL en ejecución y SQLite en tests. La URL de la base entra por la
 variable de entorno DATABASE_URL.
 """
 
+# El método `list` taparía al tipo `list` en las anotaciones de la clase.
+from __future__ import annotations
+
+from datetime import datetime, timezone
 from uuid import UUID
 
-from sqlalchemy import Column, Integer, MetaData, Table, Text, Uuid, create_engine, insert, select
+from sqlalchemy import (
+    Column,
+    DateTime,
+    ForeignKey,
+    Integer,
+    MetaData,
+    Table,
+    Text,
+    Uuid,
+    create_engine,
+    insert,
+    select,
+)
 from sqlalchemy.engine import Engine
 
 metadata = MetaData()
@@ -14,17 +30,38 @@ metadata = MetaData()
 tickets = Table(
     "tickets",
     metadata,
-    # `orden` fija el orden de creación del listado (D7).
+    # `orden` fija el orden de creación del listado (D7 de MDA-1).
     Column("orden", Integer, primary_key=True, autoincrement=True),
     Column("id", Uuid, nullable=False, unique=True),
     Column("titulo", Text, nullable=False),
     Column("descripcion", Text, nullable=True),
 )
 
+# MDA-2. Tablas nuevas: la tabla `tickets` no cambia, así que no hacen falta migraciones.
+asignaciones = Table(
+    "asignaciones",
+    metadata,
+    # `orden` fija el orden del historial de asignaciones.
+    Column("orden", Integer, primary_key=True, autoincrement=True),
+    Column("ticket_id", Uuid, ForeignKey("tickets.id"), nullable=False, index=True),
+    Column("responsable", Text, nullable=False),
+    Column("asignado_en", DateTime(timezone=True), nullable=False),
+)
+
+respuestas = Table(
+    "respuestas",
+    metadata,
+    # El ID del ticket es la clave: una sola respuesta por ticket (D10 de MDA-2).
+    Column("ticket_id", Uuid, ForeignKey("tickets.id"), primary_key=True),
+    Column("contenido", Text, nullable=False),
+    Column("respondido_en", DateTime(timezone=True), nullable=False),
+    Column("editado_en", DateTime(timezone=True), nullable=True),
+)
+
 
 def crear_engine(database_url: str) -> Engine:
     engine = create_engine(database_url)
-    # Crea las tablas que falten (D10). No hay migraciones todavía.
+    # Crea las tablas que falten (D10 de MDA-1). No hay migraciones todavía.
     metadata.create_all(engine)
     return engine
 
@@ -33,21 +70,60 @@ class SqlTicketRepository:
     def __init__(self, engine: Engine) -> None:
         self._engine = engine
 
-    def add(self, ticket: dict) -> dict:
+    def add(self, ticket_id: UUID, titulo: str, descripcion: str | None) -> None:
         with self._engine.begin() as conn:
-            conn.execute(insert(tickets).values(**ticket))
-        return ticket
+            conn.execute(insert(tickets).values(id=ticket_id, titulo=titulo, descripcion=descripcion))
 
     def get(self, ticket_id: UUID) -> dict | None:
         with self._engine.connect() as conn:
-            fila = conn.execute(_seleccionar().where(tickets.c.id == ticket_id)).mappings().first()
-        return dict(fila) if fila else None
+            fila = conn.execute(_seleccionar_tickets().where(tickets.c.id == ticket_id)).mappings().first()
+            if fila is None:
+                return None
+            return self._completar(conn, [dict(fila)])[0]
 
     def list(self) -> list[dict]:
         with self._engine.connect() as conn:
-            filas = conn.execute(_seleccionar().order_by(tickets.c.orden)).mappings().all()
-        return [dict(fila) for fila in filas]
+            filas = conn.execute(_seleccionar_tickets().order_by(tickets.c.orden)).mappings().all()
+            return self._completar(conn, [dict(fila) for fila in filas])
+
+    def _completar(self, conn, filas: list[dict]) -> list[dict]:
+        """Agrega a cada ticket su historial de asignaciones y su respuesta."""
+        ids = [fila["id"] for fila in filas]
+        if not ids:
+            return filas
+
+        historial: dict[UUID, list[dict]] = {ticket_id: [] for ticket_id in ids}
+        consulta = (
+            select(asignaciones.c.ticket_id, asignaciones.c.responsable, asignaciones.c.asignado_en)
+            .where(asignaciones.c.ticket_id.in_(ids))
+            .order_by(asignaciones.c.orden)
+        )
+        for asignacion in conn.execute(consulta).mappings():
+            historial[asignacion["ticket_id"]].append(
+                {"responsable": asignacion["responsable"], "asignado_en": _utc(asignacion["asignado_en"])}
+            )
+
+        respuesta_de: dict[UUID, dict] = {}
+        consulta = select(respuestas).where(respuestas.c.ticket_id.in_(ids))
+        for respuesta in conn.execute(consulta).mappings():
+            respuesta_de[respuesta["ticket_id"]] = {
+                "contenido": respuesta["contenido"],
+                "respondido_en": _utc(respuesta["respondido_en"]),
+                "editado_en": _utc(respuesta["editado_en"]),
+            }
+
+        for fila in filas:
+            fila["asignaciones"] = historial[fila["id"]]
+            fila["respuesta"] = respuesta_de.get(fila["id"])
+        return filas
 
 
-def _seleccionar():
+def _seleccionar_tickets():
     return select(tickets.c.id, tickets.c.titulo, tickets.c.descripcion)
+
+
+def _utc(momento: datetime | None) -> datetime | None:
+    # SQLite no guarda la zona horaria: las horas se guardan en UTC (D3 de MDA-2).
+    if momento is None or momento.tzinfo is not None:
+        return momento
+    return momento.replace(tzinfo=timezone.utc)

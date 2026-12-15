@@ -2,9 +2,20 @@
 
 Cada test usa su propia base SQLite en un directorio temporal (constitución:
 SQLite para tests). Así cada `create_app()` arranca sin tickets.
+
+Para MDA-2: `reloj` da horas UTC fijas que avanzan un minuto por uso (D3 de
+MDA-2) y `cliente` es una app con los responsables sintéticos ana, bruno y carla.
 """
 
+from datetime import datetime, timedelta, timezone
+
 import pytest
+from fastapi.testclient import TestClient
+
+from mesa_de_ayuda.app import create_app
+
+RESPONSABLES = "ana,bruno,carla"
+INICIO = datetime(2026, 12, 15, 13, 0, tzinfo=timezone.utc)
 
 
 @pytest.fixture(autouse=True)
@@ -12,3 +23,29 @@ def base_sqlite_temporal(tmp_path, monkeypatch):
     url = f"sqlite:///{(tmp_path / 'mesa_de_ayuda.db').as_posix()}"
     monkeypatch.setenv("DATABASE_URL", url)
     return url
+
+
+class RelojDePrueba:
+    def __init__(self) -> None:
+        self.siguiente = INICIO
+
+    def __call__(self) -> datetime:
+        actual = self.siguiente
+        self.siguiente += timedelta(minutes=1)
+        return actual
+
+
+def hora(minuto: int) -> str:
+    """Hora que el reloj de prueba da en su uso número `minuto` (desde 0), en JSON."""
+    return (INICIO + timedelta(minutes=minuto)).isoformat().replace("+00:00", "Z")
+
+
+@pytest.fixture
+def reloj() -> RelojDePrueba:
+    return RelojDePrueba()
+
+
+@pytest.fixture
+def cliente(reloj, monkeypatch) -> TestClient:
+    monkeypatch.setenv("MESA_DE_AYUDA_RESPONSABLES", RESPONSABLES)
+    return TestClient(create_app(reloj=reloj))
