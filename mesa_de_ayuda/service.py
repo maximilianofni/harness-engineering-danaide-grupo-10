@@ -25,6 +25,12 @@ class DatosInvalidos(ErrorDeNegocio):
     status_code = 422
 
 
+class OperacionNoPermitida(ErrorDeNegocio):
+    """El estado del ticket no permite la operación."""
+
+    status_code = 409
+
+
 class TicketService:
     def __init__(
         self,
@@ -54,6 +60,14 @@ class TicketService:
         if responsable not in self._responsables:
             raise DatosInvalidos("El responsable no está en la lista de responsables conocidos")
         self._repository.add_asignacion(ticket.id, responsable, self._reloj())
+        return self._buscar(ticket.id)
+
+    def responder(self, raw_id: str, contenido: str) -> Ticket:
+        ticket = self._existente(raw_id)
+        # Primero se asigna y después se responde (decisión del 2026-12-11).
+        if ticket.responsable is None:
+            raise OperacionNoPermitida("El ticket no tiene responsable: primero hay que asignarlo")
+        self._repository.add_respuesta(ticket.id, contenido, self._reloj())
         return self._buscar(ticket.id)
 
     def _existente(self, raw_id: str) -> Ticket:

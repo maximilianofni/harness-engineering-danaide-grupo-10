@@ -42,3 +42,15 @@ class Ticket(BaseModel):
 
 class AsignacionCreate(BaseModel):
     responsable: str
+
+
+class RespuestaCreate(BaseModel):
+    contenido: str
+
+    @field_validator("contenido")
+    @classmethod
+    def contenido_no_en_blanco(cls, contenido: str) -> str:
+        # Igual que el título (D9 de MDA-1): vacío o de solo espacios es sin contenido.
+        if not contenido.strip():
+            raise ValueError("La respuesta no puede estar vacía")
+        return contenido

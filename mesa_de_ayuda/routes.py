@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter, HTTPException, Request, status
 
-from mesa_de_ayuda.schemas import AsignacionCreate, Ticket, TicketCreate
+from mesa_de_ayuda.schemas import AsignacionCreate, RespuestaCreate, Ticket, TicketCreate
 from mesa_de_ayuda.service import TicketService
 
 router = APIRouter()
@@ -33,3 +33,8 @@ def obtener_ticket(ticket_id: str, request: Request) -> Ticket:
 @router.post("/tickets/{ticket_id}/asignacion", response_model=Ticket)
 def asignar_ticket(ticket_id: str, data: AsignacionCreate, request: Request) -> Ticket:
     return get_service(request).asignar(ticket_id, data.responsable)
+
+
+@router.post("/tickets/{ticket_id}/respuesta", status_code=status.HTTP_201_CREATED, response_model=Ticket)
+def responder_ticket(ticket_id: str, data: RespuestaCreate, request: Request) -> Ticket:
+    return get_service(request).responder(ticket_id, data.contenido)

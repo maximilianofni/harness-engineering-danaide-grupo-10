@@ -74,7 +74,7 @@ Estimaciones en horas, de referencia.
   - `test_r11_responder_sin_contenido_devuelve_422_sin_cambios`.
   - `test_r15_obtener_devuelve_la_respuesta`.
 
-- [ ] T5 — R7, R8, R10 y R11: responder un ticket.
+- [x] T5 — R7, R8, R10 y R11: responder un ticket. RED: 4 de 5 tests fallaban. `test_r10_responder_ticket_inexistente_devuelve_404` pasaba antes de tiempo, porque la ruta no existía y daba 404 por eso; desde T5 da 404 porque el ticket no existe. GREEN: 39 passed.
 
 ## T6 — R9 y R4: una sola respuesta y sin reasignar después
 
