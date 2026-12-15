@@ -4,7 +4,7 @@ Estado: propuesta revisable. Sigue [spec.md](spec.md), [constitution.md](../../c
 
 ## A. Enfoque
 
-MDA-1 se implementa como una API FastAPI sobre Python 3.12, con módulos separados por responsabilidad: rutas HTTP, schemas de validación (Pydantic), servicio de tickets con las reglas de negocio y un repositorio en memoria detrás de una interfaz. La configuración entra por variables de entorno, sin valores de secretos en el repositorio. Las pruebas son con pytest y el cliente de prueba de FastAPI, llamando a la API desde afuera. Las rutas propuestas son `POST /tickets` (R1), `GET /tickets/{id}` (R2) y `GET /tickets` (R3). R5 se cumple con dos endpoints distintos, cada uno con sus propios tests. La persistencia es en memoria durante la ejecución del proceso. PostgreSQL queda para una fase posterior, y ese desvío de la constitución queda registrado en la decisión D1.
+MDA-1 se implementa como una API FastAPI sobre Python 3.12, con módulos separados por responsabilidad: rutas HTTP, schemas de validación (Pydantic), servicio de tickets con las reglas de negocio y un repositorio en memoria detrás de una interfaz. La configuración entra por variables de entorno, sin valores de secretos en el repositorio. Las pruebas son con pytest y el cliente de prueba de FastAPI, llamando a la API desde afuera. Las rutas propuestas son `POST /tickets` (R1), `GET /tickets/{id}` (R2) y `GET /tickets` (R3). R5 se cumple con dos endpoints distintos, cada uno con sus propios tests. La persistencia es en memoria durante la ejecución del proceso. PostgreSQL queda para una fase posterior, y ese desvío de la constitución queda registrado en la decisión D1. **Actualización (T9, 2026-12-15):** la persistencia pasó a base de datos, PostgreSQL en ejecución y SQLite en tests. Ver D1 y D10.
 
 ## B. Decisiones por defecto
 
@@ -12,7 +12,7 @@ Son propuestas revisables, no decisiones definitivas.
 
 | ID | Decisión | Justificación | Alternativa descartada | Criterios cubiertos |
 |---|---|---|---|---|
-| D1 | Repositorio en memoria detrás de una interfaz, válido durante la ejecución del proceso. | Lo confirmó el responsable técnico para esta fase. Mantiene el alcance mínimo y deja el cambio a PostgreSQL aislado en el repositorio. Desvío de la constitución, pendiente de revisión humana. | PostgreSQL desde MDA-1, que sobreviviría reinicios y obligaría a configurar Docker Compose en esta fase. | R4 |
+| D1 (cambiada en T9, el 2026-12-15) | Repositorio en base de datos con SQLAlchemy: PostgreSQL (psycopg) en ejecución y SQLite en tests. La URL entra por `DATABASE_URL`; sin ella, SQLite local. | Lo decidió el responsable el 2026-12-11 (antes era en memoria, un desvío de la constitución). Los tickets sobreviven a un reinicio. SQLAlchemy permite la misma lógica en PostgreSQL y en SQLite. | Mantener el repositorio en memoria. | R4 |
 | D2 | IDs UUID generados por el servidor. | Un identificador no secuencial no revela cuántos tickets existen. Es un valor técnico que no depende del negocio. | Entero incremental. | R1, R2 |
 | D3 | `POST /tickets` devuelve 201 con el ticket creado en el cuerpo. | Permite al cliente conocer el ID sin una segunda consulta. Confirmar con Martín, porque la pregunta abierta del spec sigue sin respuesta. | Devolver solo un acuse sin el ticket. | R1 |
 | D4 | Consultar un ticket inexistente devuelve 404. | Es el código HTTP estándar para un recurso que no existe. | Devolver 200 con cuerpo vacío. | R2 |
@@ -21,6 +21,7 @@ Son propuestas revisables, no decisiones definitivas.
 | D7 | Sin filtros, orden configurable ni paginación en MDA-1. El orden es por fecha de creación ascendente, con desempate por ID. | Es el mínimo que hace determinístico el listado. Los filtros no están en el spec. | Orden por última modificación. | R3 |
 | D8 (confirmada el 2026-12-11) | Contrato mínimo del ticket. Al crear, `titulo` (texto no vacío) es obligatorio y `descripcion` (texto) es opcional. La respuesta incluye `id` (UUID), `titulo` y `descripcion`. Confirmada el 2026-12-11. No se escribe en el spec. | Ningún campo está definido en el spec, así que es una decisión técnica provisoria y no un requisito. | Esperar la respuesta de Martín antes de escribir T2. | R1, R2, R3 |
 | D9 (propuesta, a revisar por el grupo) | Un título de solo espacios cuenta como vacío y se rechaza con 422, sin persistir. El título válido se guarda tal como llega, sin recortar espacios. | Un ticket sin texto en el título no identifica el pedido. Es la misma regla que el título vacío de D8. No recortar evita cambiar datos que el usuario mandó. | Aceptarlo (comportamiento anterior) o recortar los espacios al guardar. | R1 |
+| D10 (propuesta, a revisar por el grupo) | Las tablas se crean al arrancar la app si no existen. Sin migraciones por ahora. | Alcanza mientras ninguna historia cambie una tabla existente. | Sumar una herramienta de migraciones desde MDA-1. | R4 |
 
 ## C. Lo que el spec no contempla
 

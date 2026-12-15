@@ -1,5 +1,8 @@
 fastapi
+uvicorn
 pydantic
+sqlalchemy>=2.0
+psycopg[binary]
 httpx
 pytest
 pytest-cov

@@ -21,3 +21,15 @@ def test_config_lee_variables_de_entorno(monkeypatch):
     settings = load_settings()
 
     assert settings.env == "test"
+
+
+def test_config_lee_la_url_de_la_base_del_entorno(monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", "postgresql+psycopg://usuario@localhost/base")
+
+    assert load_settings().database_url == "postgresql+psycopg://usuario@localhost/base"
+
+
+def test_config_usa_sqlite_local_sin_url_de_la_base(monkeypatch):
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+
+    assert load_settings().database_url.startswith("sqlite:///")

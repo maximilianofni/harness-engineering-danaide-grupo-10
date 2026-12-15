@@ -108,3 +108,16 @@ Estimaciones en horas, de referencia.
   - `test_r1_rechaza_titulo_de_solo_espacios`: `"   "` devuelve 422 y el listado sigue vacío.
 
 - [x] T8 — R1: rechazar el título de solo espacios. RED: devolvía 201. GREEN con un validador en `schemas.TicketCreate`.
+
+## T9 — R4: persistencia en PostgreSQL
+
+- **Descripción.** Reemplazar el repositorio en memoria por uno en base de datos (D1). PostgreSQL en ejecución con Docker Compose y SQLite en tests. La URL de la base entra por `DATABASE_URL`. Las tablas se crean al arrancar (D10).
+- **Criterios R<n>.** R4.
+- **Dependencias.** T2 a T5.
+- **Estimación.** 3 h.
+- **Crítica.** Sí.
+- **Casos de prueba.**
+  - `test_r4_ticket_creado_sigue_disponible_despues_de_reiniciar`: un ticket creado con una app se obtiene y se lista desde otra app con la misma base.
+  - `test_config_lee_la_url_de_la_base_del_entorno` y `test_config_usa_sqlite_local_sin_url_de_la_base`: base técnica de configuración.
+
+- [x] T9 — R4: persistencia en PostgreSQL. RED: 404 al consultar después de reiniciar. GREEN con `repository.SqlTicketRepository`. **Pendiente:** probar con PostgreSQL real (`docker compose up`); la máquina de desarrollo no tiene Docker.
