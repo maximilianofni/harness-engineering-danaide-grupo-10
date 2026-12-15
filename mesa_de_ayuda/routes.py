@@ -38,3 +38,8 @@ def asignar_ticket(ticket_id: str, data: AsignacionCreate, request: Request) -> 
 @router.post("/tickets/{ticket_id}/respuesta", status_code=status.HTTP_201_CREATED, response_model=Ticket)
 def responder_ticket(ticket_id: str, data: RespuestaCreate, request: Request) -> Ticket:
     return get_service(request).responder(ticket_id, data.contenido)
+
+
+@router.put("/tickets/{ticket_id}/respuesta", response_model=Ticket)
+def editar_respuesta(ticket_id: str, data: RespuestaCreate, request: Request) -> Ticket:
+    return get_service(request).editar_respuesta(ticket_id, data.contenido)

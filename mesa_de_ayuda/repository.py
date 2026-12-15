@@ -22,6 +22,7 @@ from sqlalchemy import (
     create_engine,
     insert,
     select,
+    update,
 )
 from sqlalchemy.engine import Engine
 from sqlalchemy.exc import IntegrityError
@@ -94,6 +95,15 @@ class SqlTicketRepository:
         except IntegrityError as error:
             # La clave de `respuestas` es el ID del ticket (D10 de MDA-2).
             raise RespuestaDuplicada() from error
+
+    def update_respuesta(self, ticket_id: UUID, contenido: str, editado_en: datetime) -> None:
+        # Se guarda solo la hora de la última edición (decisión del 2026-12-11).
+        with self._engine.begin() as conn:
+            conn.execute(
+                update(respuestas)
+                .where(respuestas.c.ticket_id == ticket_id)
+                .values(contenido=contenido, editado_en=editado_en)
+            )
 
     def get(self, ticket_id: UUID) -> dict | None:
         with self._engine.connect() as conn:

@@ -21,6 +21,13 @@ class TicketNoEncontrado(ErrorDeNegocio):
         super().__init__("Ticket no encontrado")
 
 
+class RespuestaNoEncontrada(ErrorDeNegocio):
+    status_code = 404
+
+    def __init__(self) -> None:
+        super().__init__("El ticket no tiene respuesta")
+
+
 class DatosInvalidos(ErrorDeNegocio):
     status_code = 422
 
@@ -78,6 +85,15 @@ class TicketService:
         except RespuestaDuplicada:
             # Otro pedido respondió entre el control de arriba y el guardado (D10 de MDA-2).
             raise OperacionNoPermitida("El ticket ya tiene respuesta") from None
+        return self._buscar(ticket.id)
+
+    def editar_respuesta(self, raw_id: str, contenido: str) -> Ticket:
+        ticket = self._existente(raw_id)
+        # Sin respuesta no hay nada que editar (D7 de MDA-2).
+        if ticket.respuesta is None:
+            raise RespuestaNoEncontrada()
+        # En MDA-2 todo ticket está abierto. El rechazo tras el cierre se agrega en MDA-3.
+        self._repository.update_respuesta(ticket.id, contenido, self._reloj())
         return self._buscar(ticket.id)
 
     def _existente(self, raw_id: str) -> Ticket:

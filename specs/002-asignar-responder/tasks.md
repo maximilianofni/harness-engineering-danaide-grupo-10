@@ -103,7 +103,7 @@ Estimaciones en horas, de referencia.
   - `test_r12_editar_sin_contenido_devuelve_422_sin_cambios`.
   - `test_r15_obtener_devuelve_la_hora_de_la_ultima_edicion`.
 
-- [ ] T7 — R12 y R15: editar la respuesta con constancia.
+- [x] T7 — R12 y R15: editar la respuesta con constancia. RED: 405, la API no aceptaba `PUT`. GREEN: 49 passed. Se sumó `test_r12_editar_ticket_inexistente_devuelve_404`.
 
 ## T8 — R13: no se puede borrar la respuesta
 
