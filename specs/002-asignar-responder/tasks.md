@@ -58,7 +58,7 @@ Estimaciones en horas, de referencia.
   - `test_r6_responsable_fuera_de_la_lista_devuelve_422_sin_cambios`.
   - `test_r6_asignar_sin_responsable_devuelve_422_sin_cambios`.
 
-- [ ] T4 — R5 y R6: rechazos de la asignación.
+- [x] T4 — R5 y R6: rechazos de la asignación. RED: la asignación se aceptaba con cualquier responsable y fallaba con un ticket inexistente. GREEN: 34 passed. Se sumaron `test_r5_asignar_ticket_con_id_invalido_devuelve_404` y `test_r6_responsable_con_otras_mayusculas_devuelve_422` (D2).
 
 ## T5 — R7, R8, R10 y R11: responder un ticket
 

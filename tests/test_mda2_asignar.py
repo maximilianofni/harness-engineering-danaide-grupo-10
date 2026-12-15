@@ -77,3 +77,51 @@ def test_r3_reasignar_al_mismo_responsable_suma_al_historial(cliente):
     assert response.status_code == 200
     assert response.json()["responsable"] == "ana"
     assert len(response.json()["asignaciones"]) == 2
+
+
+# T4 — R5 y R6: rechazos de la asignación
+
+
+def test_r5_asignar_ticket_inexistente_devuelve_404(cliente):
+    response = _asignar(cliente, "00000000-0000-0000-0000-000000000000", "ana")
+
+    assert response.status_code == 404
+
+
+def test_r5_asignar_ticket_con_id_invalido_devuelve_404(cliente):
+    # Igual que D4 de MDA-1: un ID con formato inválido no existe.
+    response = _asignar(cliente, "abc", "ana")
+
+    assert response.status_code == 404
+
+
+def test_r6_responsable_fuera_de_la_lista_devuelve_422_sin_cambios(cliente):
+    ticket_id = _crear(cliente)
+    _asignar(cliente, ticket_id, "ana")
+    antes = cliente.get(f"/tickets/{ticket_id}").json()
+
+    response = _asignar(cliente, ticket_id, "zoe")
+
+    assert response.status_code == 422
+    assert cliente.get(f"/tickets/{ticket_id}").json() == antes
+
+
+def test_r6_responsable_con_otras_mayusculas_devuelve_422(cliente):
+    # D2 de MDA-2: el nombre se compara exacto.
+    ticket_id = _crear(cliente)
+
+    response = _asignar(cliente, ticket_id, "Ana")
+
+    assert response.status_code == 422
+    assert cliente.get(f"/tickets/{ticket_id}").json()["asignaciones"] == []
+
+
+def test_r6_asignar_sin_responsable_devuelve_422_sin_cambios(cliente):
+    ticket_id = _crear(cliente)
+
+    sin_campo = cliente.post(f"/tickets/{ticket_id}/asignacion", json={})
+    vacio = _asignar(cliente, ticket_id, "")
+
+    assert sin_campo.status_code == 422
+    assert vacio.status_code == 422
+    assert cliente.get(f"/tickets/{ticket_id}").json()["asignaciones"] == []
