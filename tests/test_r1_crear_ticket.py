@@ -1,7 +1,7 @@
 """R1 — Cuando se solicita crear un ticket de soporte, el sistema deberá crear ese ticket.
 
-Contrato provisorio D8 (pendiente de confirmación de Martín):
-- `titulo` es obligatorio y no vacío.
+Contrato D8 (confirmado el 2026-12-11):
+- `titulo` es obligatorio y no vacío. Un título de solo espacios cuenta como vacío (D9).
 - `descripcion` es opcional.
 """
 
@@ -52,4 +52,14 @@ def test_r1_rechazo_no_persiste_ticket():
     client = _client()
 
     assert client.post("/tickets", json={"descripcion": "sin título"}).status_code == 422
+    assert client.get("/tickets").json() == []
+
+
+def test_r1_rechaza_titulo_de_solo_espacios():
+    # D9: un título de solo espacios es un título vacío.
+    client = _client()
+
+    response = client.post("/tickets", json={"titulo": "   "})
+
+    assert response.status_code == 422
     assert client.get("/tickets").json() == []

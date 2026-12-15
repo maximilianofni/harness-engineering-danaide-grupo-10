@@ -96,3 +96,15 @@ Estimaciones en horas, de referencia.
 - **Casos de prueba.** No aplica. Verificación: la suite completa en verde y la tabla con todos los criterios cubiertos.
 
 - [x] T7 — Trazabilidad, cobertura y PR. Ver [pr.md](pr.md).
+
+## T8 — R1: rechazar el título de solo espacios
+
+- **Descripción.** Crear un ticket con un título de solo espacios devuelve 422 y no persiste nada (D9). El título válido se guarda sin recortar.
+- **Criterios R<n>.** R1.
+- **Dependencias.** T2.
+- **Estimación.** 0,5 h.
+- **Crítica.** No.
+- **Casos de prueba.**
+  - `test_r1_rechaza_titulo_de_solo_espacios`: `"   "` devuelve 422 y el listado sigue vacío.
+
+- [x] T8 — R1: rechazar el título de solo espacios. RED: devolvía 201. GREEN con un validador en `schemas.TicketCreate`.
