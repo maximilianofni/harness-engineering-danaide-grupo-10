@@ -101,4 +101,8 @@ No quedan preguntas abiertas.
 - Responder: criterios R7 a R11.
 - Editar la respuesta: criterios R12 y R13.
 - Consultar asignación y respuesta: criterios R14 y R15.
-- Tests: no hay. Cada `R<n>` todavía no tiene un test. La fase no está cubierta.
+- Tests: cada `R<n>` tiene al menos un test. Detalle en [pr.md](pr.md#trazabilidad).
+  - R1 a R6: [tests/test_mda2_asignar.py](../../tests/test_mda2_asignar.py).
+  - R7 a R11: [tests/test_mda2_responder.py](../../tests/test_mda2_responder.py).
+  - R12 y R13: [tests/test_mda2_editar.py](../../tests/test_mda2_editar.py).
+  - R14 y R15: en los tres archivos anteriores y en [tests/test_mda2_t1_base.py](../../tests/test_mda2_t1_base.py).

@@ -4,6 +4,9 @@ D1 (MDA-2): la lista de responsables entra por MESA_DE_AYUDA_RESPONSABLES.
 R14 y R15, parcial: un ticket nuevo no tiene responsable, historial ni respuesta.
 """
 
+from datetime import timedelta
+
+from mesa_de_ayuda.app import reloj_utc
 from mesa_de_ayuda.config import load_settings
 
 
@@ -34,3 +37,8 @@ def test_r15_ticket_nuevo_no_tiene_respuesta(cliente):
     ticket = cliente.get(f"/tickets/{creado['id']}").json()
 
     assert ticket["respuesta"] is None
+
+
+def test_reloj_por_defecto_da_la_hora_en_utc():
+    # D3 de MDA-2: las horas se registran en UTC.
+    assert reloj_utc().utcoffset() == timedelta(0)
