@@ -35,6 +35,11 @@ class TicketService:
             return None
         return self._buscar(ticket_id)
 
+    def asignar(self, raw_id: str, responsable: str) -> Ticket:
+        ticket_id = UUID(raw_id)
+        self._repository.add_asignacion(ticket_id, responsable, self._reloj())
+        return self._buscar(ticket_id)
+
     def _buscar(self, ticket_id: UUID) -> Ticket | None:
         fila = self._repository.get(ticket_id)
         return _a_ticket(fila) if fila else None

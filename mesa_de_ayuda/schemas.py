@@ -38,3 +38,7 @@ class Ticket(BaseModel):
     responsable: str | None = None
     asignaciones: list[Asignacion] = []
     respuesta: Respuesta | None = None
+
+
+class AsignacionCreate(BaseModel):
+    responsable: str

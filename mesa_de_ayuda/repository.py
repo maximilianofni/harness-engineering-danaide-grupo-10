@@ -74,6 +74,12 @@ class SqlTicketRepository:
         with self._engine.begin() as conn:
             conn.execute(insert(tickets).values(id=ticket_id, titulo=titulo, descripcion=descripcion))
 
+    def add_asignacion(self, ticket_id: UUID, responsable: str, asignado_en: datetime) -> None:
+        with self._engine.begin() as conn:
+            conn.execute(
+                insert(asignaciones).values(ticket_id=ticket_id, responsable=responsable, asignado_en=asignado_en)
+            )
+
     def get(self, ticket_id: UUID) -> dict | None:
         with self._engine.connect() as conn:
             fila = conn.execute(_seleccionar_tickets().where(tickets.c.id == ticket_id)).mappings().first()

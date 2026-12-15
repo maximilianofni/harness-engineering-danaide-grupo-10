@@ -31,7 +31,7 @@ Estimaciones en horas, de referencia.
   - `test_r2_asignacion_queda_en_historial_con_fecha_y_hora`: una entrada con el responsable y la hora del reloj de prueba.
   - `test_r14_obtener_devuelve_responsable_e_historial`: `GET /tickets/{id}` devuelve lo mismo después de asignar.
 
-- [ ] T2 — R1, R2 y R14: asignar un ticket.
+- [x] T2 — R1, R2 y R14: asignar un ticket. RED: 404, la ruta no existía. GREEN: 27 passed. Los rechazos quedan para T4.
 
 ## T3 — R3: reasignar conservando el historial
 

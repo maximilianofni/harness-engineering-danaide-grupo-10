@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter, HTTPException, Request, status
 
-from mesa_de_ayuda.schemas import Ticket, TicketCreate
+from mesa_de_ayuda.schemas import AsignacionCreate, Ticket, TicketCreate
 from mesa_de_ayuda.service import TicketService
 
 router = APIRouter()
@@ -28,3 +28,8 @@ def obtener_ticket(ticket_id: str, request: Request) -> Ticket:
     if ticket is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Ticket no encontrado")
     return ticket
+
+
+@router.post("/tickets/{ticket_id}/asignacion", response_model=Ticket)
+def asignar_ticket(ticket_id: str, data: AsignacionCreate, request: Request) -> Ticket:
+    return get_service(request).asignar(ticket_id, data.responsable)
