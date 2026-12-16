@@ -56,3 +56,37 @@ def test_r7_se_puede_editar_antes_de_cerrar(cliente):
     assert ticket["respuesta"]["contenido"] == "Reiniciá el router y el módem"
     assert ticket["respuesta"]["editado_en"] == hora(2)
     assert ticket["cierre"]["cerrado_en"] == hora(3)
+
+
+# T6 — R8 y reglas de MDA-2 sobre un ticket cerrado
+
+
+def test_r8_reabrir_devuelve_405_y_sigue_cerrado(cliente):
+    ticket_id = _crear_cerrado(cliente)
+    antes = cliente.get(f"/tickets/{ticket_id}").json()
+
+    response = cliente.delete(f"/tickets/{ticket_id}/cierre")
+
+    assert response.status_code == 405
+    assert cliente.get(f"/tickets/{ticket_id}").json() == antes
+    assert antes["estado"] == "cerrado"
+
+
+def test_ticket_cerrado_no_se_puede_reasignar(cliente):
+    ticket_id = _crear_cerrado(cliente)
+    antes = cliente.get(f"/tickets/{ticket_id}").json()
+
+    response = cliente.post(f"/tickets/{ticket_id}/asignacion", json={"responsable": "bruno"})
+
+    assert response.status_code == 409
+    assert cliente.get(f"/tickets/{ticket_id}").json() == antes
+
+
+def test_ticket_cerrado_no_se_puede_volver_a_responder(cliente):
+    ticket_id = _crear_cerrado(cliente)
+    antes = cliente.get(f"/tickets/{ticket_id}").json()
+
+    response = cliente.post(f"/tickets/{ticket_id}/respuesta", json={"contenido": "Otra"})
+
+    assert response.status_code == 409
+    assert cliente.get(f"/tickets/{ticket_id}").json() == antes

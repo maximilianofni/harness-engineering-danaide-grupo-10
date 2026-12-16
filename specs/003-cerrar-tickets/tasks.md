@@ -90,7 +90,7 @@ Estimaciones en horas, de referencia.
   - `test_ticket_cerrado_no_se_puede_volver_a_responder`: 409.
 - **Nota.** Probablemente sean tests de caracterización: la ruta de cierre existe desde T2 sin `DELETE`, y las reglas de MDA-2 ya rechazan reasignar y responder un ticket con respuesta. Si no hay RED, se registra como en T3 y T8 de MDA-2.
 
-- [ ] T6 — R8 y reglas de MDA-2 sobre un ticket cerrado.
+- [x] T6 — R8 y reglas de MDA-2 sobre un ticket cerrado. **Nota:** tests de caracterización, como estaba previsto. Pasan sin código nuevo: desde T2 la ruta `/tickets/{id}/cierre` existe sin `DELETE` y FastAPI responde 405, y un ticket cerrado siempre tiene respuesta, así que MDA-2 ya rechaza reasignarlo (R4) y volver a responderlo (R9). Por eso no hubo RED demostrable. GREEN: 74 passed.
 
 ## T7 — Trazabilidad, cobertura y PR
 
