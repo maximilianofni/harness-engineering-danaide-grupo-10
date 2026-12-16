@@ -16,7 +16,7 @@ Estimaciones en horas, de referencia.
   - `test_r9_ticket_nuevo_no_tiene_escalamientos`.
   - `test_r1_ticket_anterior_a_mda5_esta_en_nivel_1`: D1.
 
-- [ ] T1 — Base: nivel inicial y formato del ticket.
+- [x] T1 — Base: nivel inicial y formato del ticket.
 
 ## T2 — R2, R3 y R9: subir y bajar de nivel con historial
 

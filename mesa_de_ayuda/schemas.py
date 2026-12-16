@@ -81,6 +81,15 @@ class Cierre(BaseModel):
     cerrado_en: datetime
 
 
+class Escalamiento(BaseModel):
+    nivel_anterior: int
+    nivel_nuevo: int
+    motivo: str
+    escalado_en: datetime
+    # En null solo para el escalamiento automático de MDA-6 (D8 de MDA-5).
+    usuario: str | None = None
+
+
 class Ticket(BaseModel):
     id: UUID
     titulo: str
@@ -96,6 +105,9 @@ class Ticket(BaseModel):
     prioridad: Prioridad | None = None
     creado_en: datetime | None = None
     vence_en: datetime | None = None
+    # MDA-5. El nivel se deduce del último escalamiento; sin escalamientos es 1 (D1 de MDA-5).
+    nivel: int = 1
+    escalamientos: list[Escalamiento] = []
 
 
 class AsignacionCreate(BaseModel):

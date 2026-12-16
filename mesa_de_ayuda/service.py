@@ -8,6 +8,9 @@ from mesa_de_ayuda.config import PLAZOS_DEL_SPEC
 from mesa_de_ayuda.repository import CierreDuplicado, RespuestaDuplicada, SqlTicketRepository
 from mesa_de_ayuda.schemas import Ticket, TicketCreate
 
+# MDA-5. Todo ticket empieza en nivel 1 (R1 de MDA-5).
+NIVEL_INICIAL = 1
+
 
 class ErrorDeNegocio(Exception):
     """Rechazo de una operación. Ningún rechazo modifica el ticket (D5 de MDA-2)."""
@@ -202,4 +205,7 @@ def _a_ticket(fila: dict) -> Ticket:
     responsable = historial[-1]["responsable"] if historial else None
     # Un ticket está cerrado si tiene un cierre registrado (D4 de MDA-3).
     estado = "cerrado" if fila["cierre"] else "abierto"
-    return Ticket(**fila, responsable=responsable, estado=estado)
+    # El nivel actual es el nuevo del último escalamiento; sin escalamientos es 1 (D1 de MDA-5).
+    escalamientos = fila["escalamientos"]
+    nivel = escalamientos[-1]["nivel_nuevo"] if escalamientos else NIVEL_INICIAL
+    return Ticket(**fila, responsable=responsable, estado=estado, nivel=nivel)

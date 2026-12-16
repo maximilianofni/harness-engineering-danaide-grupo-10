@@ -135,6 +135,23 @@ sesiones = Table(
 )
 
 
+# MDA-5. Tabla nueva: las tablas anteriores no cambian, así que no hacen falta migraciones.
+escalamientos = Table(
+    "escalamientos",
+    metadata,
+    # `numero` es el orden del escalamiento dentro del ticket. La clave (ticket, número)
+    # impide dos escalamientos desde el mismo nivel por una carrera (D7 de MDA-5).
+    Column("ticket_id", Uuid, ForeignKey("tickets.id"), primary_key=True),
+    Column("numero", Integer, primary_key=True, autoincrement=False),
+    Column("nivel_anterior", Integer, nullable=False),
+    Column("nivel_nuevo", Integer, nullable=False),
+    Column("motivo", Text, nullable=False),
+    Column("escalado_en", DateTime(timezone=True), nullable=False),
+    # En null solo para el escalamiento automático de MDA-6 (D8 de MDA-5).
+    Column("usuario", Text, nullable=True),
+)
+
+
 class SqlUsuarioRepository:
     def __init__(self, engine: Engine) -> None:
         self._engine = engine
@@ -275,7 +292,7 @@ class SqlTicketRepository:
             return self._completar(conn, [dict(fila) for fila in filas])
 
     def _completar(self, conn, filas: list[dict]) -> list[dict]:
-        """Agrega a cada ticket su historial de asignaciones, su respuesta, su cierre y su SLA."""
+        """Agrega a cada ticket sus asignaciones, su respuesta, su cierre, su SLA y sus escalamientos."""
         ids = [fila["id"] for fila in filas]
         if not ids:
             return filas
@@ -318,9 +335,27 @@ class SqlTicketRepository:
                 "vence_en": _utc(sla["vence_en"]),
             }
 
+        escalamientos_de: dict[UUID, list[dict]] = {ticket_id: [] for ticket_id in ids}
+        consulta = (
+            select(escalamientos)
+            .where(escalamientos.c.ticket_id.in_(ids))
+            .order_by(escalamientos.c.ticket_id, escalamientos.c.numero)
+        )
+        for escalamiento in conn.execute(consulta).mappings():
+            escalamientos_de[escalamiento["ticket_id"]].append(
+                {
+                    "nivel_anterior": escalamiento["nivel_anterior"],
+                    "nivel_nuevo": escalamiento["nivel_nuevo"],
+                    "motivo": escalamiento["motivo"],
+                    "escalado_en": _utc(escalamiento["escalado_en"]),
+                    "usuario": escalamiento["usuario"],
+                }
+            )
+
         for fila in filas:
             # Un ticket anterior a MDA-4 no tiene SLA: sus datos quedan en null (D8 de MDA-4).
             fila.update(sla_de.get(fila["id"], {}))
+            fila["escalamientos"] = escalamientos_de[fila["id"]]
             fila["asignaciones"] = historial[fila["id"]]
             fila["respuesta"] = respuesta_de.get(fila["id"])
             fila["cierre"] = cierre_de.get(fila["id"])
