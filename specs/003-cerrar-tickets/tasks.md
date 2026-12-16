@@ -62,7 +62,7 @@ Estimaciones en horas, de referencia.
   - `test_r4_cerrar_ticket_cerrado_devuelve_409_sin_cambios`: el motivo y la hora siguen siendo los del primer cierre.
   - `test_r4_cierres_simultaneos_devuelven_409`: D8, con un repositorio que simula la carrera, igual que en MDA-2.
 
-- [ ] T4 — R4: no se cierra dos veces.
+- [x] T4 — R4: no se cierra dos veces. RED: el segundo cierre daba un error de la base (IntegrityError). GREEN: 69 passed.
 
 ## T5 — R7: no se edita la respuesta de un ticket cerrado
 

@@ -2,12 +2,21 @@
 
 R1. Cerrar un ticket respondido con un motivo de la lista y un comentario opcional.
 R2. Registrar la fecha y hora del cierre.
+R3. Rechazar el cierre de un ticket sin respuesta.
+R4. Rechazar el cierre de un ticket ya cerrado.
+R5. Rechazar el cierre de un ticket inexistente.
+R6. Rechazar el cierre sin motivo o con un motivo fuera de la lista.
 R9. Obtener un ticket cerrado devuelve su estado y su cierre.
 
 El reloj de prueba da hora(0) a la asignación, hora(1) a la respuesta y hora(2) al cierre.
 """
 
+import pytest
 from conftest import hora
+
+from mesa_de_ayuda.repository import SqlTicketRepository, crear_engine
+from mesa_de_ayuda.schemas import TicketCreate
+from mesa_de_ayuda.service import OperacionNoPermitida, TicketService
 
 
 def _crear(cliente) -> str:
@@ -160,3 +169,45 @@ def test_r1_comentario_de_2000_caracteres_se_acepta(cliente):
     response = _cerrar(cliente, ticket_id, motivo="resuelto", comentario="x" * 2000)
 
     assert response.status_code == 200
+
+
+# T4 — R4: no se cierra dos veces
+
+
+def test_r4_cerrar_ticket_cerrado_devuelve_409_sin_cambios(cliente):
+    ticket_id = _crear_respondido(cliente)
+    _cerrar(cliente, ticket_id, motivo="resuelto", comentario="Primer cierre")
+    antes = cliente.get(f"/tickets/{ticket_id}").json()
+
+    response = _cerrar(cliente, ticket_id, motivo="duplicado")
+
+    assert response.status_code == 409
+    _sin_cambios(cliente, ticket_id, antes)
+    assert antes["cierre"]["motivo"] == "resuelto"
+    assert antes["cierre"]["cerrado_en"] == hora(2)
+
+
+class _RepositorioConCarrera(SqlTicketRepository):
+    """Simula otro pedido que cierra justo antes de guardar."""
+
+    def add_cierre(self, ticket_id, motivo, comentario, cerrado_en):
+        super().add_cierre(ticket_id, "duplicado", "Cierre del otro pedido", cerrado_en)
+        super().add_cierre(ticket_id, motivo, comentario, cerrado_en)
+
+
+def test_r4_cierres_simultaneos_devuelven_409(base_sqlite_temporal, reloj):
+    # D8 de MDA-3: la base asegura un solo cierre por ticket.
+    servicio = TicketService(
+        _RepositorioConCarrera(crear_engine(base_sqlite_temporal)),
+        responsables=("ana",),
+        reloj=reloj,
+        motivos_cierre=("resuelto", "duplicado"),
+    )
+    ticket = servicio.create(TicketCreate(titulo="Ticket"))
+    servicio.asignar(str(ticket.id), "ana")
+    servicio.responder(str(ticket.id), "Mi respuesta")
+
+    with pytest.raises(OperacionNoPermitida):
+        servicio.cerrar(str(ticket.id), "resuelto", None)
+
+    assert servicio.get(str(ticket.id)).cierre.comentario == "Cierre del otro pedido"

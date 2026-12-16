@@ -4,7 +4,7 @@ from collections.abc import Callable
 from datetime import datetime
 from uuid import UUID, uuid4
 
-from mesa_de_ayuda.repository import RespuestaDuplicada, SqlTicketRepository
+from mesa_de_ayuda.repository import CierreDuplicado, RespuestaDuplicada, SqlTicketRepository
 from mesa_de_ayuda.schemas import Ticket, TicketCreate
 
 
@@ -104,10 +104,17 @@ class TicketService:
         # Solo motivos de la lista, comparados exacto (D1 y D2 de MDA-3).
         if motivo not in self._motivos_cierre:
             raise DatosInvalidos("El motivo no está en la lista de motivos de cierre")
+        # Un ticket cerrado no se cierra de nuevo ni se reabre (decisión del 2026-12-15).
+        if ticket.estado == "cerrado":
+            raise OperacionNoPermitida("El ticket ya está cerrado")
         # Solo se cierra un ticket respondido (decisión del 2026-12-15).
         if ticket.respuesta is None:
             raise OperacionNoPermitida("El ticket no tiene respuesta: no se puede cerrar")
-        self._repository.add_cierre(ticket.id, motivo, comentario, self._reloj())
+        try:
+            self._repository.add_cierre(ticket.id, motivo, comentario, self._reloj())
+        except CierreDuplicado:
+            # Otro pedido cerró entre el control de arriba y el guardado (D8 de MDA-3).
+            raise OperacionNoPermitida("El ticket ya está cerrado") from None
         return self._buscar(ticket.id)
 
     def _existente(self, raw_id: str) -> Ticket:

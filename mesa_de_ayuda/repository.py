@@ -33,6 +33,10 @@ metadata = MetaData()
 class RespuestaDuplicada(Exception):
     """El ticket ya tiene respuesta."""
 
+
+class CierreDuplicado(Exception):
+    """El ticket ya está cerrado."""
+
 tickets = Table(
     "tickets",
     metadata,
@@ -117,10 +121,16 @@ class SqlTicketRepository:
             )
 
     def add_cierre(self, ticket_id: UUID, motivo: str, comentario: str | None, cerrado_en: datetime) -> None:
-        with self._engine.begin() as conn:
-            conn.execute(
-                insert(cierres).values(ticket_id=ticket_id, motivo=motivo, comentario=comentario, cerrado_en=cerrado_en)
-            )
+        try:
+            with self._engine.begin() as conn:
+                conn.execute(
+                    insert(cierres).values(
+                        ticket_id=ticket_id, motivo=motivo, comentario=comentario, cerrado_en=cerrado_en
+                    )
+                )
+        except IntegrityError as error:
+            # La clave de `cierres` es el ID del ticket (D8 de MDA-3).
+            raise CierreDuplicado() from error
 
     def get(self, ticket_id: UUID) -> dict | None:
         with self._engine.connect() as conn:
