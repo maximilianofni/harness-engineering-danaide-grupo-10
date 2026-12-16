@@ -39,6 +39,11 @@ class Sesion(BaseModel):
     rol: str
 
 
+class UsuarioActual(BaseModel):
+    usuario: str
+    rol: str
+
+
 class Asignacion(BaseModel):
     responsable: str
     asignado_en: datetime

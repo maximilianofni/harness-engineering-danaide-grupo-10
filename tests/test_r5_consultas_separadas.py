@@ -9,11 +9,13 @@ from uuid import uuid4
 
 from fastapi.testclient import TestClient
 
+from conftest import con_sesion
+
 from mesa_de_ayuda.app import create_app
 
 
 def _client() -> TestClient:
-    return TestClient(create_app())
+    return con_sesion(create_app())
 
 
 def test_r5_obtener_ticket_es_consulta_separada_de_listar():

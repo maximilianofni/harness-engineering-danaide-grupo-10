@@ -148,6 +148,17 @@ class SqlUsuarioRepository:
         with self._engine.begin() as conn:
             conn.execute(insert(sesiones).values(token_hash=token_hash, usuario=usuario, vence_en=vence_en))
 
+    def get_sesion(self, token_hash: str) -> dict | None:
+        """Sesión con los datos de su usuario: nombre, rol, si está activo y vencimiento."""
+        consulta = (
+            select(sesiones.c.vence_en, usuarios.c.usuario, usuarios.c.rol, usuarios.c.activo)
+            .join(usuarios, usuarios.c.usuario == sesiones.c.usuario)
+            .where(sesiones.c.token_hash == token_hash)
+        )
+        with self._engine.connect() as conn:
+            fila = conn.execute(consulta).mappings().first()
+            return {**fila, "vence_en": _utc(fila["vence_en"])} if fila else None
+
     def add(self, usuario: str, contrasena_cifrada: str, rol: str) -> None:
         with self._engine.begin() as conn:
             conn.execute(

@@ -5,9 +5,9 @@ from collections.abc import Callable
 from datetime import datetime, timedelta
 
 from mesa_de_ayuda.repository import SqlUsuarioRepository
-from mesa_de_ayuda.schemas import Sesion
+from mesa_de_ayuda.schemas import Sesion, UsuarioActual
 from mesa_de_ayuda.seguridad import cifrar_contrasena, hash_de_token, nuevo_token, verificar_contrasena
-from mesa_de_ayuda.service import CredencialesInvalidas
+from mesa_de_ayuda.service import CredencialesInvalidas, SesionInvalida
 
 # Lista fija de roles (spec de MDA-4b).
 ROLES = ("soporte", "operaciones")
@@ -41,6 +41,13 @@ class UsuarioService:
         vence_en = self._reloj() + timedelta(hours=self._horas_sesion)
         self._repository.add_sesion(hash_de_token(token), usuario, vence_en)
         return Sesion(token=token, vence_en=vence_en, usuario=usuario, rol=guardado["rol"])
+
+    def usuario_de_sesion(self, token: str | None) -> UsuarioActual:
+        sesion = self._repository.get_sesion(hash_de_token(token)) if token else None
+        # La sesión existe, no venció y su usuario sigue activo (D3 de MDA-4b).
+        if sesion is None or sesion["vence_en"] <= self._reloj() or not sesion["activo"]:
+            raise SesionInvalida()
+        return UsuarioActual(usuario=sesion["usuario"], rol=sesion["rol"])
 
     def asegurar_primer_usuario(self, usuario: str | None, contrasena: str | None) -> None:
         # Solo si no hay ningún usuario (R16 y D4 de MDA-4b).

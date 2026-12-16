@@ -49,7 +49,7 @@ Estimaciones en horas, de referencia.
   - `test_r3_sesion_justo_antes_de_vencer_es_valida`.
   - `test_r3_crear_sin_sesion_no_crea_el_ticket`.
 
-- [ ] T3 — R3: toda la API pide sesión.
+- [x] T3 — R3: toda la API pide sesión. RED: las rutas respondían sin sesión. GREEN: 138 passed. Se adaptaron 7 archivos de tests para iniciar sesión con `con_sesion` (D9); ninguna regla anterior cambió. El recorrido de rutas usa el esquema OpenAPI de la app, porque esta versión de FastAPI agrupa las rutas incluidas. Se comprobó que el test falla si se quita la protección.
 
 ## T4 — R5, R6 y R7: permisos por rol
 

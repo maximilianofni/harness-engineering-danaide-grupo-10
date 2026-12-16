@@ -44,4 +44,6 @@ def create_app(
 
 
 def _responder_error_de_negocio(request: Request, error: ErrorDeNegocio) -> JSONResponse:
-    return JSONResponse(status_code=error.status_code, content={"detail": str(error)})
+    # 401 indica cómo autenticarse, según el estándar HTTP.
+    headers = {"WWW-Authenticate": "Bearer"} if error.status_code == 401 else None
+    return JSONResponse(status_code=error.status_code, content={"detail": str(error)}, headers=headers)

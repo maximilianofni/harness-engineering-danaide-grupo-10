@@ -10,7 +10,7 @@ El reloj de prueba da hora(0) a la creación del primer ticket.
 from datetime import timedelta
 
 import pytest
-from conftest import INICIO
+from conftest import INICIO, con_sesion
 from fastapi.testclient import TestClient
 
 from mesa_de_ayuda.app import create_app
@@ -60,7 +60,7 @@ def test_r10_plazo_modificado_sobrevive_al_reinicio(cliente, reloj):
     # D3 de MDA-4: el plazo modificado se guarda en la base.
     _modificar(cliente, "media", 12)
 
-    reiniciado = TestClient(create_app(reloj=reloj))
+    reiniciado = con_sesion(create_app(reloj=reloj))
 
     assert reiniciado.get("/configuracion/plazos").json()["media"] == 12
 

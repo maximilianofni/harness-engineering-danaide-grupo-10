@@ -38,6 +38,15 @@ class CredencialesInvalidas(ErrorDeNegocio):
         super().__init__("Usuario o contraseña incorrectos")
 
 
+class SesionInvalida(ErrorDeNegocio):
+    """Sin sesión, sesión inválida, vencida o de un usuario desactivado (R3 y R4 de MDA-4b)."""
+
+    status_code = 401
+
+    def __init__(self) -> None:
+        super().__init__("Sesión inválida o vencida: iniciá sesión")
+
+
 class DatosInvalidos(ErrorDeNegocio):
     status_code = 422
 

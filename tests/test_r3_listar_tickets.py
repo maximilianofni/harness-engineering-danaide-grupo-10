@@ -6,11 +6,13 @@ D7: el orden es por fecha de creación ascendente.
 
 from fastapi.testclient import TestClient
 
+from conftest import con_sesion
+
 from mesa_de_ayuda.app import create_app
 
 
 def _client() -> TestClient:
-    return TestClient(create_app())
+    return con_sesion(create_app())
 
 
 def test_r3_lista_vacia_devuelve_200_con_lista_vacia():

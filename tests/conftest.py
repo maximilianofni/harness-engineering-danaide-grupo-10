@@ -6,6 +6,10 @@ SQLite para tests). Así cada `create_app()` arranca sin tickets.
 Para MDA-2: `reloj` da horas UTC fijas que avanzan un minuto por uso (D3 de
 MDA-2) y `cliente` es una app con los responsables sintéticos ana, bruno y carla
 y, desde MDA-3, con los motivos de cierre resuelto, duplicado y fuera de alcance.
+
+Desde MDA-4b toda la API pide sesión: `cliente` y `con_sesion` inician sesión
+como el primer usuario de operaciones (D9 de MDA-4b). `reloj_sesiones` es el
+reloj de las sesiones, que el test mueve a mano (D8 de MDA-4b).
 """
 
 from datetime import datetime, timedelta, timezone
@@ -70,8 +74,17 @@ def reloj_sesiones() -> RelojDeSesiones:
     return RelojDeSesiones()
 
 
+def con_sesion(app, usuario: str = ADMIN, contrasena: str = CONTRASENA_ADMIN) -> TestClient:
+    """Cliente que ya inició sesión (D9 de MDA-4b). Por defecto, como el primer usuario de operaciones."""
+    cliente = TestClient(app)
+    respuesta = cliente.post("/sesiones", json={"usuario": usuario, "contrasena": contrasena})
+    assert respuesta.status_code == 201, respuesta.text
+    cliente.headers["Authorization"] = f"Bearer {respuesta.json()['token']}"
+    return cliente
+
+
 @pytest.fixture
-def cliente(reloj, monkeypatch) -> TestClient:
+def cliente(reloj, reloj_sesiones, monkeypatch) -> TestClient:
     monkeypatch.setenv("MESA_DE_AYUDA_RESPONSABLES", RESPONSABLES)
     monkeypatch.setenv("MESA_DE_AYUDA_MOTIVOS_CIERRE", MOTIVOS_CIERRE)
-    return TestClient(create_app(reloj=reloj))
+    return con_sesion(create_app(reloj=reloj, reloj_sesiones=reloj_sesiones))

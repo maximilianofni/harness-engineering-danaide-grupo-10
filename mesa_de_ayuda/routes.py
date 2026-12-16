@@ -1,6 +1,8 @@
 """Rutas HTTP de tickets."""
 
-from fastapi import APIRouter, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
+
+from mesa_de_ayuda.permisos import usuario_actual
 
 from mesa_de_ayuda.schemas import (
     AsignacionCreate,
@@ -14,7 +16,8 @@ from mesa_de_ayuda.schemas import (
 )
 from mesa_de_ayuda.service import TicketService
 
-router = APIRouter()
+# Todas estas rutas exigen una sesión válida (R3 de MDA-4b).
+router = APIRouter(dependencies=[Depends(usuario_actual)])
 
 
 def get_service(request: Request) -> TicketService:

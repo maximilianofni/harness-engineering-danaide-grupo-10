@@ -6,11 +6,13 @@ Alcance de MDA-1 (D1, desde T9): conservar en la base de datos, también despué
 
 from fastapi.testclient import TestClient
 
+from conftest import con_sesion
+
 from mesa_de_ayuda.app import create_app
 
 
 def _client() -> TestClient:
-    return TestClient(create_app())
+    return con_sesion(create_app())
 
 
 def test_r4_ticket_creado_se_puede_consultar_despues():
@@ -37,10 +39,10 @@ def test_r4_ticket_creado_aparece_en_listado():
 def test_r4_ticket_creado_sigue_disponible_despues_de_reiniciar():
     # D1 (T9): la conservación sobrevive al reinicio del proceso. Dos apps con la
     # misma base simulan un reinicio.
-    antes = TestClient(create_app())
+    antes = con_sesion(create_app())
     creado = antes.post("/tickets", json={"prioridad": "media", "titulo": "Monitor sin señal"}).json()
 
-    despues = TestClient(create_app())
+    despues = con_sesion(create_app())
     response = despues.get(f"/tickets/{creado['id']}")
 
     assert response.status_code == 200
