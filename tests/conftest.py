@@ -52,6 +52,24 @@ def reloj() -> RelojDePrueba:
     return RelojDePrueba()
 
 
+class RelojDeSesiones:
+    """Reloj de las sesiones (D8 de MDA-4b): no avanza solo, el test lo mueve con `avanzar`."""
+
+    def __init__(self) -> None:
+        self.ahora = INICIO
+
+    def __call__(self) -> datetime:
+        return self.ahora
+
+    def avanzar(self, **tiempo) -> None:
+        self.ahora += timedelta(**tiempo)
+
+
+@pytest.fixture
+def reloj_sesiones() -> RelojDeSesiones:
+    return RelojDeSesiones()
+
+
 @pytest.fixture
 def cliente(reloj, monkeypatch) -> TestClient:
     monkeypatch.setenv("MESA_DE_AYUDA_RESPONSABLES", RESPONSABLES)

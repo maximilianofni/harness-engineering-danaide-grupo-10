@@ -9,6 +9,7 @@ from fastapi.responses import JSONResponse
 from mesa_de_ayuda.config import load_settings
 from mesa_de_ayuda.repository import SqlTicketRepository, SqlUsuarioRepository, crear_engine
 from mesa_de_ayuda.routes import router
+from mesa_de_ayuda.routes_usuarios import router as router_usuarios
 from mesa_de_ayuda.service import ErrorDeNegocio, TicketService
 from mesa_de_ayuda.usuarios import UsuarioService
 
@@ -37,6 +38,7 @@ def create_app(
         plazos_por_defecto=settings.plazos_por_defecto,
     )
     app.include_router(router)
+    app.include_router(router_usuarios)
     app.add_exception_handler(ErrorDeNegocio, _responder_error_de_negocio)
     return app
 

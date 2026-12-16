@@ -27,6 +27,18 @@ class TicketCreate(BaseModel):
         return titulo
 
 
+class SesionCreate(BaseModel):
+    usuario: str
+    contrasena: str
+
+
+class Sesion(BaseModel):
+    token: str
+    vence_en: datetime
+    usuario: str
+    rol: str
+
+
 class Asignacion(BaseModel):
     responsable: str
     asignado_en: datetime

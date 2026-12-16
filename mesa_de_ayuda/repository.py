@@ -139,6 +139,15 @@ class SqlUsuarioRepository:
         with self._engine.connect() as conn:
             return conn.execute(select(usuarios.c.usuario).limit(1)).first() is not None
 
+    def get(self, usuario: str) -> dict | None:
+        with self._engine.connect() as conn:
+            fila = conn.execute(select(usuarios).where(usuarios.c.usuario == usuario)).mappings().first()
+            return dict(fila) if fila else None
+
+    def add_sesion(self, token_hash: str, usuario: str, vence_en: datetime) -> None:
+        with self._engine.begin() as conn:
+            conn.execute(insert(sesiones).values(token_hash=token_hash, usuario=usuario, vence_en=vence_en))
+
     def add(self, usuario: str, contrasena_cifrada: str, rol: str) -> None:
         with self._engine.begin() as conn:
             conn.execute(

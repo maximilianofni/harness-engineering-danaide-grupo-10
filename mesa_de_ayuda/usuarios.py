@@ -2,14 +2,18 @@
 
 import re
 from collections.abc import Callable
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from mesa_de_ayuda.repository import SqlUsuarioRepository
-from mesa_de_ayuda.seguridad import cifrar_contrasena
+from mesa_de_ayuda.schemas import Sesion
+from mesa_de_ayuda.seguridad import cifrar_contrasena, hash_de_token, nuevo_token, verificar_contrasena
+from mesa_de_ayuda.service import CredencialesInvalidas
 
 # Lista fija de roles (spec de MDA-4b).
 ROLES = ("soporte", "operaciones")
 LARGO_MINIMO_CONTRASENA = 12
+# Cifrado de relleno: con un usuario inexistente se verifica igual, para tardar lo mismo.
+_CIFRADO_DE_RELLENO = cifrar_contrasena("relleno-que-nunca-coincide")
 # D5 de MDA-4b: de 3 a 50 caracteres, minúsculas, números, punto, guion y guion bajo.
 FORMATO_USUARIO = re.compile(r"[a-z0-9._-]{3,50}")
 
@@ -24,6 +28,19 @@ class UsuarioService:
         self._repository = repository
         self._horas_sesion = horas_sesion
         self._reloj = reloj
+
+    def iniciar_sesion(self, usuario: str, contrasena: str) -> Sesion:
+        guardado = self._repository.get(usuario)
+        cifrada = guardado["contrasena_cifrada"] if guardado else _CIFRADO_DE_RELLENO
+        valida = verificar_contrasena(contrasena, cifrada)
+        # El mismo rechazo para todos los casos (R2 de MDA-4b).
+        if guardado is None or not valida or not guardado["activo"]:
+            raise CredencialesInvalidas()
+        token = nuevo_token()
+        # La sesión vence a las horas configuradas y no se renueva (D7 y D10 de MDA-4b).
+        vence_en = self._reloj() + timedelta(hours=self._horas_sesion)
+        self._repository.add_sesion(hash_de_token(token), usuario, vence_en)
+        return Sesion(token=token, vence_en=vence_en, usuario=usuario, rol=guardado["rol"])
 
     def asegurar_primer_usuario(self, usuario: str | None, contrasena: str | None) -> None:
         # Solo si no hay ningún usuario (R16 y D4 de MDA-4b).

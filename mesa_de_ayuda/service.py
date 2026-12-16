@@ -29,6 +29,15 @@ class RespuestaNoEncontrada(ErrorDeNegocio):
         super().__init__("El ticket no tiene respuesta")
 
 
+class CredencialesInvalidas(ErrorDeNegocio):
+    """Inicio de sesión rechazado. El mensaje no dice qué dato falló (R2 de MDA-4b)."""
+
+    status_code = 401
+
+    def __init__(self) -> None:
+        super().__init__("Usuario o contraseña incorrectos")
+
+
 class DatosInvalidos(ErrorDeNegocio):
     status_code = 422
 

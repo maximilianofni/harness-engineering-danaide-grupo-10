@@ -33,7 +33,7 @@ Estimaciones en horas, de referencia.
   - `test_r2_usuario_inexistente_devuelve_401`.
   - `test_r2_contrasena_incorrecta_devuelve_401_con_el_mismo_mensaje`.
 
-- [ ] T2 — R1 y R2: iniciar sesión.
+- [x] T2 — R1 y R2: iniciar sesión. RED: 404, la ruta `/sesiones` no existía. GREEN: 133 passed. Se sumaron `test_r1_cada_inicio_de_sesion_da_un_token_distinto` y `test_r2_sin_datos_devuelve_422`. Con un usuario inexistente igual se verifica una contraseña de relleno, para que la respuesta tarde lo mismo y no revele qué usuarios existen.
 
 ## T3 — R3: toda la API pide sesión
 
