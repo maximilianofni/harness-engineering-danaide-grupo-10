@@ -8,7 +8,7 @@ R5. Rechazar el cierre de un ticket inexistente.
 R6. Rechazar el cierre sin motivo o con un motivo fuera de la lista.
 R9. Obtener un ticket cerrado devuelve su estado y su cierre.
 
-El reloj de prueba da hora(0) a la asignación, hora(1) a la respuesta y hora(2) al cierre.
+El reloj de prueba da hora(0) a la creación (MDA-4), hora(1) a la asignación, hora(2) a la respuesta y hora(3) al cierre.
 """
 
 import pytest
@@ -20,7 +20,7 @@ from mesa_de_ayuda.service import OperacionNoPermitida, TicketService
 
 
 def _crear(cliente) -> str:
-    return cliente.post("/tickets", json={"titulo": "No anda el correo"}).json()["id"]
+    return cliente.post("/tickets", json={"prioridad": "media", "titulo": "No anda el correo"}).json()["id"]
 
 
 def _crear_respondido(cliente) -> str:
@@ -72,7 +72,7 @@ def test_r2_cierre_registra_fecha_y_hora(cliente):
 
     response = _cerrar(cliente, ticket_id, motivo="duplicado")
 
-    assert response.json()["cierre"]["cerrado_en"] == hora(2)
+    assert response.json()["cierre"]["cerrado_en"] == hora(3)
 
 
 def test_r9_obtener_devuelve_estado_y_cierre(cliente):
@@ -85,7 +85,7 @@ def test_r9_obtener_devuelve_estado_y_cierre(cliente):
     assert ticket["cierre"] == {
         "motivo": "fuera de alcance",
         "comentario": "Pedido de hardware",
-        "cerrado_en": hora(2),
+        "cerrado_en": hora(3),
     }
     assert cliente.get("/tickets").json()[0]["cierre"] == ticket["cierre"]
 
@@ -184,7 +184,7 @@ def test_r4_cerrar_ticket_cerrado_devuelve_409_sin_cambios(cliente):
     assert response.status_code == 409
     _sin_cambios(cliente, ticket_id, antes)
     assert antes["cierre"]["motivo"] == "resuelto"
-    assert antes["cierre"]["cerrado_en"] == hora(2)
+    assert antes["cierre"]["cerrado_en"] == hora(3)
 
 
 class _RepositorioConCarrera(SqlTicketRepository):
@@ -203,7 +203,7 @@ def test_r4_cierres_simultaneos_devuelven_409(base_sqlite_temporal, reloj):
         reloj=reloj,
         motivos_cierre=("resuelto", "duplicado"),
     )
-    ticket = servicio.create(TicketCreate(titulo="Ticket"))
+    ticket = servicio.create(TicketCreate(titulo="Ticket", prioridad="media"))
     servicio.asignar(str(ticket.id), "ana")
     servicio.responder(str(ticket.id), "Mi respuesta")
 

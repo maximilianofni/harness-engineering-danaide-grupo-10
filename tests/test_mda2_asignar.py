@@ -11,7 +11,7 @@ from conftest import hora
 
 
 def _crear(cliente) -> str:
-    return cliente.post("/tickets", json={"titulo": "Sin acceso a la VPN"}).json()["id"]
+    return cliente.post("/tickets", json={"prioridad": "media", "titulo": "Sin acceso a la VPN"}).json()["id"]
 
 
 def _asignar(cliente, ticket_id: str, responsable: str):
@@ -36,7 +36,7 @@ def test_r2_asignacion_queda_en_historial_con_fecha_y_hora(cliente):
 
     response = _asignar(cliente, ticket_id, "ana")
 
-    assert response.json()["asignaciones"] == [{"responsable": "ana", "asignado_en": hora(0)}]
+    assert response.json()["asignaciones"] == [{"responsable": "ana", "asignado_en": hora(1)}]
 
 
 def test_r14_obtener_devuelve_responsable_e_historial(cliente):
@@ -47,7 +47,7 @@ def test_r14_obtener_devuelve_responsable_e_historial(cliente):
 
     assert ticket == asignado
     assert ticket["responsable"] == "ana"
-    assert ticket["asignaciones"] == [{"responsable": "ana", "asignado_en": hora(0)}]
+    assert ticket["asignaciones"] == [{"responsable": "ana", "asignado_en": hora(1)}]
 
 
 # T3 — R3: reasignar conservando el historial
@@ -62,8 +62,8 @@ def test_r3_reasignar_reemplaza_responsable_y_conserva_historial(cliente):
     assert response.status_code == 200
     assert response.json()["responsable"] == "bruno"
     assert response.json()["asignaciones"] == [
-        {"responsable": "ana", "asignado_en": hora(0)},
-        {"responsable": "bruno", "asignado_en": hora(1)},
+        {"responsable": "ana", "asignado_en": hora(1)},
+        {"responsable": "bruno", "asignado_en": hora(2)},
     ]
 
 

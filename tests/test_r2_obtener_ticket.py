@@ -18,7 +18,7 @@ def test_r2_devuelve_ticket_existente():
     client = _client()
     creado = client.post(
         "/tickets",
-        json={"titulo": "Teclado roto", "descripcion": "Tecla E"},
+        json={"prioridad": "media", "titulo": "Teclado roto", "descripcion": "Tecla E"},
     ).json()
 
     response = client.get(f"/tickets/{creado['id']}")
@@ -29,7 +29,7 @@ def test_r2_devuelve_ticket_existente():
 
 def test_r2_id_inexistente_devuelve_404():
     client = _client()
-    creado = client.post("/tickets", json={"titulo": "Mouse"}).json()
+    creado = client.post("/tickets", json={"prioridad": "media", "titulo": "Mouse"}).json()
 
     # Control positivo: el ID válido sí se resuelve, así el 404 no pasa por ausencia de ruta.
     assert client.get(f"/tickets/{creado['id']}").status_code == 200
@@ -38,7 +38,7 @@ def test_r2_id_inexistente_devuelve_404():
 
 def test_r2_id_con_formato_invalido_devuelve_404():
     client = _client()
-    creado = client.post("/tickets", json={"titulo": "Mouse"}).json()
+    creado = client.post("/tickets", json={"prioridad": "media", "titulo": "Mouse"}).json()
 
     assert client.get(f"/tickets/{creado['id']}").status_code == 200
     assert client.get("/tickets/abc").status_code == 404

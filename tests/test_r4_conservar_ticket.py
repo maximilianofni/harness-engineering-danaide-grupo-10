@@ -15,7 +15,7 @@ def _client() -> TestClient:
 
 def test_r4_ticket_creado_se_puede_consultar_despues():
     client = _client()
-    creado = client.post("/tickets", json={"titulo": "Correo caído"}).json()
+    creado = client.post("/tickets", json={"prioridad": "media", "titulo": "Correo caído"}).json()
 
     # Consulta posterior, en otra request.
     response = client.get(f"/tickets/{creado['id']}")
@@ -26,7 +26,7 @@ def test_r4_ticket_creado_se_puede_consultar_despues():
 
 def test_r4_ticket_creado_aparece_en_listado():
     client = _client()
-    creado = client.post("/tickets", json={"titulo": "VPN lenta"}).json()
+    creado = client.post("/tickets", json={"prioridad": "media", "titulo": "VPN lenta"}).json()
 
     response = client.get("/tickets")
 
@@ -38,7 +38,7 @@ def test_r4_ticket_creado_sigue_disponible_despues_de_reiniciar():
     # D1 (T9): la conservación sobrevive al reinicio del proceso. Dos apps con la
     # misma base simulan un reinicio.
     antes = TestClient(create_app())
-    creado = antes.post("/tickets", json={"titulo": "Monitor sin señal"}).json()
+    creado = antes.post("/tickets", json={"prioridad": "media", "titulo": "Monitor sin señal"}).json()
 
     despues = TestClient(create_app())
     response = despues.get(f"/tickets/{creado['id']}")

@@ -5,7 +5,7 @@ R8. Rechazar la reapertura de un ticket cerrado.
 Además: las reglas de MDA-2 (R4 y R9) siguen rechazando reasignar y volver a
 responder un ticket cerrado.
 
-El reloj de prueba da hora(0) a la asignación, hora(1) a la respuesta y hora(2)
+El reloj de prueba da hora(0) a la creación (MDA-4), hora(1) a la asignación, hora(2) a la respuesta y hora(3)
 a la primera operación siguiente.
 """
 
@@ -13,7 +13,7 @@ from conftest import hora
 
 
 def _crear_respondido(cliente) -> str:
-    ticket_id = cliente.post("/tickets", json={"titulo": "No anda el correo"}).json()["id"]
+    ticket_id = cliente.post("/tickets", json={"prioridad": "media", "titulo": "No anda el correo"}).json()["id"]
     cliente.post(f"/tickets/{ticket_id}/asignacion", json={"responsable": "ana"})
     cliente.post(f"/tickets/{ticket_id}/respuesta", json={"contenido": "Reiniciá el router"})
     return ticket_id
@@ -54,8 +54,8 @@ def test_r7_se_puede_editar_antes_de_cerrar(cliente):
     assert response.status_code == 200
     ticket = cliente.get(f"/tickets/{ticket_id}").json()
     assert ticket["respuesta"]["contenido"] == "Reiniciá el router y el módem"
-    assert ticket["respuesta"]["editado_en"] == hora(2)
-    assert ticket["cierre"]["cerrado_en"] == hora(3)
+    assert ticket["respuesta"]["editado_en"] == hora(3)
+    assert ticket["cierre"]["cerrado_en"] == hora(4)
 
 
 # T6 — R8 y reglas de MDA-2 sobre un ticket cerrado

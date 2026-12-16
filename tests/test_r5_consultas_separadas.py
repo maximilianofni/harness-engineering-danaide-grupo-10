@@ -18,7 +18,7 @@ def _client() -> TestClient:
 
 def test_r5_obtener_ticket_es_consulta_separada_de_listar():
     client = _client()
-    creado = client.post("/tickets", json={"titulo": "Monitor"}).json()
+    creado = client.post("/tickets", json={"prioridad": "media", "titulo": "Monitor"}).json()
 
     obtener = client.get(f"/tickets/{creado['id']}")
     listar = client.get("/tickets")
@@ -32,8 +32,8 @@ def test_r5_obtener_ticket_es_consulta_separada_de_listar():
 
 def test_r5_listar_no_reemplaza_obtener():
     client = _client()
-    a = client.post("/tickets", json={"titulo": "Mouse"}).json()
-    b = client.post("/tickets", json={"titulo": "Teclado"}).json()
+    a = client.post("/tickets", json={"prioridad": "media", "titulo": "Mouse"}).json()
+    b = client.post("/tickets", json={"prioridad": "media", "titulo": "Teclado"}).json()
 
     # Con varios tickets en el listado, obtener sigue resolviendo a uno solo.
     response = client.get(f"/tickets/{b['id']}")

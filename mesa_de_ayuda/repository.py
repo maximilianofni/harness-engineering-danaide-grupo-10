@@ -111,9 +111,21 @@ class SqlTicketRepository:
     def __init__(self, engine: Engine) -> None:
         self._engine = engine
 
-    def add(self, ticket_id: UUID, titulo: str, descripcion: str | None) -> None:
+    def add(
+        self,
+        ticket_id: UUID,
+        titulo: str,
+        descripcion: str | None,
+        prioridad: str,
+        creado_en: datetime,
+        vence_en: datetime,
+    ) -> None:
+        # El ticket y su prioridad se guardan en la misma transacción (D9 de MDA-4).
         with self._engine.begin() as conn:
             conn.execute(insert(tickets).values(id=ticket_id, titulo=titulo, descripcion=descripcion))
+            conn.execute(
+                insert(slas).values(ticket_id=ticket_id, prioridad=prioridad, creado_en=creado_en, vence_en=vence_en)
+            )
 
     def add_asignacion(self, ticket_id: UUID, responsable: str, asignado_en: datetime) -> None:
         with self._engine.begin() as conn:
@@ -169,7 +181,7 @@ class SqlTicketRepository:
             return self._completar(conn, [dict(fila) for fila in filas])
 
     def _completar(self, conn, filas: list[dict]) -> list[dict]:
-        """Agrega a cada ticket su historial de asignaciones, su respuesta y su cierre."""
+        """Agrega a cada ticket su historial de asignaciones, su respuesta, su cierre y su SLA."""
         ids = [fila["id"] for fila in filas]
         if not ids:
             return filas
@@ -203,7 +215,18 @@ class SqlTicketRepository:
                 "cerrado_en": _utc(cierre["cerrado_en"]),
             }
 
+        sla_de: dict[UUID, dict] = {}
+        consulta = select(slas).where(slas.c.ticket_id.in_(ids))
+        for sla in conn.execute(consulta).mappings():
+            sla_de[sla["ticket_id"]] = {
+                "prioridad": sla["prioridad"],
+                "creado_en": _utc(sla["creado_en"]),
+                "vence_en": _utc(sla["vence_en"]),
+            }
+
         for fila in filas:
+            # Un ticket anterior a MDA-4 no tiene SLA: sus datos quedan en null (D8 de MDA-4).
+            fila.update(sla_de.get(fila["id"], {}))
             fila["asignaciones"] = historial[fila["id"]]
             fila["respuesta"] = respuesta_de.get(fila["id"])
             fila["cierre"] = cierre_de.get(fila["id"])

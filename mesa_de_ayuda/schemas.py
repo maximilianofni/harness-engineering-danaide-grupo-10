@@ -8,9 +8,15 @@ from typing import Literal
 from pydantic import BaseModel, Field, field_validator
 
 
+# Lista fija de prioridades, sin tilde (D1 de MDA-4).
+Prioridad = Literal["critica", "alta", "media", "baja"]
+
+
 class TicketCreate(BaseModel):
     titulo: str = Field(min_length=1)
     descripcion: str | None = None
+    # MDA-4. La prioridad es obligatoria (decisión del 2026-12-16).
+    prioridad: Prioridad
 
     @field_validator("titulo")
     @classmethod
@@ -49,6 +55,10 @@ class Ticket(BaseModel):
     # MDA-3. El estado se deduce del cierre (D4 de MDA-3).
     estado: Literal["abierto", "cerrado"] = "abierto"
     cierre: Cierre | None = None
+    # MDA-4. En null solo para tickets anteriores a MDA-4 (D8 de MDA-4).
+    prioridad: Prioridad | None = None
+    creado_en: datetime | None = None
+    vence_en: datetime | None = None
 
 
 class AsignacionCreate(BaseModel):

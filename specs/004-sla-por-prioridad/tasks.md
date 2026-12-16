@@ -32,7 +32,7 @@ Estimaciones en horas, de referencia.
   - `test_r3_cada_prioridad_usa_su_plazo`: las cuatro prioridades.
   - `test_r13_obtener_devuelve_prioridad_creacion_y_vencimiento`: también en `GET /tickets`.
 
-- [ ] T2 — R1, R3 y R13: crear con prioridad y vencimiento.
+- [x] T2 — R1, R3 y R13: crear con prioridad y vencimiento. RED: 7 tests fallaban; el ticket no tenía prioridad, creación ni vencimiento. GREEN: 90 passed. Se adaptaron 12 archivos de tests de MDA-1 a MDA-3: crean tickets con `"prioridad": "media"` (D11) y las horas esperadas en MDA-2 y MDA-3 se corrieron un minuto, porque crear el ticket ahora usa el reloj (D10). Ninguna regla anterior cambió.
 
 ## T3 — R2: prioridad obligatoria al crear
 

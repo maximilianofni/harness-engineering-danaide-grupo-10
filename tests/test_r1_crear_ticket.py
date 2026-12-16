@@ -21,7 +21,7 @@ def test_r1_crea_ticket_y_devuelve_201_con_id():
 
     response = client.post(
         "/tickets",
-        json={"titulo": "Impresora sin tinta", "descripcion": "Piso 2"},
+        json={"prioridad": "media", "titulo": "Impresora sin tinta", "descripcion": "Piso 2"},
     )
 
     assert response.status_code == 201
@@ -34,7 +34,7 @@ def test_r1_crea_ticket_y_devuelve_201_con_id():
 def test_r1_rechaza_creacion_sin_campos_obligatorios():
     client = _client()
 
-    response = client.post("/tickets", json={"descripcion": "Sin título"})
+    response = client.post("/tickets", json={"prioridad": "media", "descripcion": "Sin título"})
 
     assert response.status_code == 422
 
@@ -42,7 +42,7 @@ def test_r1_rechaza_creacion_sin_campos_obligatorios():
 def test_r1_rechaza_titulo_vacio():
     client = _client()
 
-    response = client.post("/tickets", json={"titulo": ""})
+    response = client.post("/tickets", json={"prioridad": "media", "titulo": ""})
 
     assert response.status_code == 422
 
@@ -51,7 +51,7 @@ def test_r1_rechazo_no_persiste_ticket():
     # Diferido desde T2: solo se comprueba con el listado de R3.
     client = _client()
 
-    assert client.post("/tickets", json={"descripcion": "sin título"}).status_code == 422
+    assert client.post("/tickets", json={"prioridad": "media", "descripcion": "sin título"}).status_code == 422
     assert client.get("/tickets").json() == []
 
 
@@ -59,7 +59,7 @@ def test_r1_rechaza_titulo_de_solo_espacios():
     # D9: un título de solo espacios es un título vacío.
     client = _client()
 
-    response = client.post("/tickets", json={"titulo": "   "})
+    response = client.post("/tickets", json={"prioridad": "media", "titulo": "   "})
 
     assert response.status_code == 422
     assert client.get("/tickets").json() == []

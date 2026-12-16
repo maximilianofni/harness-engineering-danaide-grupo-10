@@ -1,7 +1,7 @@
 """Reglas de negocio de tickets."""
 
 from collections.abc import Callable
-from datetime import datetime
+from datetime import datetime, timedelta
 from uuid import UUID, uuid4
 
 from mesa_de_ayuda.config import PLAZOS_DEL_SPEC
@@ -56,7 +56,10 @@ class TicketService:
 
     def create(self, data: TicketCreate) -> Ticket:
         ticket_id = uuid4()
-        self._repository.add(ticket_id, data.titulo, data.descripcion)
+        creado_en = self._reloj()
+        self._repository.add(
+            ticket_id, data.titulo, data.descripcion, data.prioridad, creado_en, self._vencimiento(creado_en, data.prioridad)
+        )
         return self._buscar(ticket_id)
 
     def list(self) -> list[Ticket]:
@@ -125,6 +128,10 @@ class TicketService:
     def plazos(self) -> dict[str, int]:
         # Plazo vigente: el modificado en la configuración o, si no hay, el por defecto (D3 de MDA-4).
         return {**self._plazos_por_defecto, **self._repository.get_plazos()}
+
+    def _vencimiento(self, creado_en: datetime, prioridad: str) -> datetime:
+        # Creación más el plazo vigente de la prioridad, en horas corridas (R3 de MDA-4).
+        return creado_en + timedelta(hours=self.plazos()[prioridad])
 
     def _existente(self, raw_id: str) -> Ticket:
         ticket = self.get(raw_id)

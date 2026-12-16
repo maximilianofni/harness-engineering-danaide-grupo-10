@@ -23,7 +23,7 @@ def test_config_sin_responsables_devuelve_lista_vacia(monkeypatch):
 
 
 def test_r14_ticket_nuevo_no_tiene_responsable_ni_historial(cliente):
-    creado = cliente.post("/tickets", json={"titulo": "Teclado roto"}).json()
+    creado = cliente.post("/tickets", json={"prioridad": "media", "titulo": "Teclado roto"}).json()
 
     ticket = cliente.get(f"/tickets/{creado['id']}").json()
 
@@ -32,7 +32,7 @@ def test_r14_ticket_nuevo_no_tiene_responsable_ni_historial(cliente):
 
 
 def test_r15_ticket_nuevo_no_tiene_respuesta(cliente):
-    creado = cliente.post("/tickets", json={"titulo": "Teclado roto"}).json()
+    creado = cliente.post("/tickets", json={"prioridad": "media", "titulo": "Teclado roto"}).json()
 
     ticket = cliente.get(f"/tickets/{creado['id']}").json()
 

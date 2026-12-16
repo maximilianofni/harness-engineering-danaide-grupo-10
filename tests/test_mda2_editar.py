@@ -5,15 +5,15 @@ R12. Editar la respuesta de un ticket no cerrado reemplaza el contenido y
 R13. Borrar la respuesta se rechaza.
 R15. Obtener un ticket respondido devuelve la hora de la última edición.
 
-El reloj de prueba da hora(0) a la asignación, hora(1) a la respuesta y
-hora(2), hora(3)... a las ediciones.
+El reloj de prueba da hora(0) a la creación (MDA-4), hora(1) a la asignación, hora(2) a la respuesta y
+hora(3), hora(4)... a las ediciones.
 """
 
 from conftest import hora
 
 
 def _crear_respondido(cliente) -> str:
-    ticket_id = cliente.post("/tickets", json={"titulo": "Pantalla azul"}).json()["id"]
+    ticket_id = cliente.post("/tickets", json={"prioridad": "media", "titulo": "Pantalla azul"}).json()["id"]
     cliente.post(f"/tickets/{ticket_id}/asignacion", json={"responsable": "ana"})
     cliente.post(f"/tickets/{ticket_id}/respuesta", json={"contenido": "Actualizá los drivers"})
     return ticket_id
@@ -34,8 +34,8 @@ def test_r12_editar_reemplaza_contenido_y_registra_hora(cliente):
     assert response.status_code == 200
     assert response.json()["respuesta"] == {
         "contenido": "Actualizá los drivers de video",
-        "respondido_en": hora(1),
-        "editado_en": hora(2),
+        "respondido_en": hora(2),
+        "editado_en": hora(3),
     }
 
 
@@ -46,12 +46,12 @@ def test_r12_segunda_edicion_reemplaza_la_hora_anterior(cliente):
     response = _editar(cliente, ticket_id, "Segunda edición")
 
     assert response.json()["respuesta"]["contenido"] == "Segunda edición"
-    assert response.json()["respuesta"]["editado_en"] == hora(3)
+    assert response.json()["respuesta"]["editado_en"] == hora(4)
 
 
 def test_r12_editar_sin_respuesta_devuelve_404(cliente):
     # D7 de MDA-2: no hay respuesta que editar.
-    ticket_id = cliente.post("/tickets", json={"titulo": "Pantalla azul"}).json()["id"]
+    ticket_id = cliente.post("/tickets", json={"prioridad": "media", "titulo": "Pantalla azul"}).json()["id"]
     cliente.post(f"/tickets/{ticket_id}/asignacion", json={"responsable": "ana"})
 
     assert _editar(cliente, ticket_id, "Hola").status_code == 404
@@ -79,7 +79,7 @@ def test_r15_obtener_devuelve_la_hora_de_la_ultima_edicion(cliente):
     ticket = cliente.get(f"/tickets/{ticket_id}").json()
 
     assert ticket == editado
-    assert ticket["respuesta"]["editado_en"] == hora(3)
+    assert ticket["respuesta"]["editado_en"] == hora(4)
 
 
 # T8 — R13: no se puede borrar la respuesta

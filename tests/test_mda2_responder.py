@@ -7,7 +7,7 @@ R10. Rechazar la respuesta a un ticket inexistente.
 R11. Rechazar una respuesta sin contenido.
 R15. Obtener un ticket respondido devuelve su respuesta.
 
-El reloj de prueba da hora(0) a la asignación y hora(1) a la respuesta.
+El reloj de prueba da hora(0) a la creación (MDA-4), hora(1) a la asignación y hora(2) a la respuesta.
 """
 
 from datetime import datetime, timezone
@@ -22,7 +22,7 @@ from mesa_de_ayuda.service import OperacionNoPermitida, TicketService
 
 
 def _crear(cliente) -> str:
-    return cliente.post("/tickets", json={"titulo": "No anda el correo"}).json()["id"]
+    return cliente.post("/tickets", json={"prioridad": "media", "titulo": "No anda el correo"}).json()["id"]
 
 
 def _crear_asignado(cliente) -> str:
@@ -47,7 +47,7 @@ def test_r7_responde_ticket_asignado(cliente):
     assert response.json()["id"] == ticket_id
     assert response.json()["respuesta"] == {
         "contenido": "Reiniciá el router",
-        "respondido_en": hora(1),
+        "respondido_en": hora(2),
         "editado_en": None,
     }
 
@@ -106,7 +106,7 @@ def test_r9_la_base_rechaza_una_segunda_respuesta(base_sqlite_temporal):
     repositorio = SqlTicketRepository(crear_engine(base_sqlite_temporal))
     ticket_id = uuid4()
     ahora = datetime(2026, 12, 15, 13, 0, tzinfo=timezone.utc)
-    repositorio.add(ticket_id, "Ticket", None)
+    repositorio.add(ticket_id, "Ticket", None, "media", ahora, ahora)
     repositorio.add_respuesta(ticket_id, "Primera", ahora)
 
     with pytest.raises(RespuestaDuplicada):
@@ -127,7 +127,7 @@ def test_r9_respuestas_simultaneas_devuelven_409(base_sqlite_temporal, reloj):
     servicio = TicketService(
         _RepositorioConCarrera(crear_engine(base_sqlite_temporal)), responsables=("ana",), reloj=reloj
     )
-    ticket = servicio.create(TicketCreate(titulo="Ticket"))
+    ticket = servicio.create(TicketCreate(titulo="Ticket", prioridad="media"))
     servicio.asignar(str(ticket.id), "ana")
 
     with pytest.raises(OperacionNoPermitida):

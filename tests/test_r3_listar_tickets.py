@@ -24,8 +24,8 @@ def test_r3_lista_vacia_devuelve_200_con_lista_vacia():
 
 def test_r3_lista_todos_los_tickets_creados():
     client = _client()
-    a = client.post("/tickets", json={"titulo": "A"}).json()
-    b = client.post("/tickets", json={"titulo": "B"}).json()
+    a = client.post("/tickets", json={"prioridad": "media", "titulo": "A"}).json()
+    b = client.post("/tickets", json={"prioridad": "media", "titulo": "B"}).json()
 
     response = client.get("/tickets")
 
@@ -36,7 +36,7 @@ def test_r3_lista_todos_los_tickets_creados():
 
 def test_r3_lista_tickets_en_orden_de_creacion():
     client = _client()
-    creados = [client.post("/tickets", json={"titulo": t}).json() for t in ("A", "B", "C")]
+    creados = [client.post("/tickets", json={"prioridad": "media", "titulo": t}).json() for t in ("A", "B", "C")]
 
     response = client.get("/tickets")
 
