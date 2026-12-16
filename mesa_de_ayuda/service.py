@@ -104,9 +104,17 @@ class TicketService:
         )
         return self._buscar(ticket_id)
 
-    def list(self) -> list[Ticket]:
+    def list(self, vencido: bool | None = None) -> list[Ticket]:
         ahora = self._reloj_vencimientos()
-        return [_a_ticket(fila, ahora) for fila in self._repository.list()]
+        # El repositorio devuelve los tickets en orden de creación (D7 de MDA-1).
+        tickets = [_a_ticket(fila, ahora) for fila in self._repository.list()]
+        # Primero los vencidos sin respuesta, del más atrasado al menos atrasado. El orden
+        # es estable: con el mismo vencimiento, y entre los demás, sigue el de creación (D9 de MDA-6).
+        tickets.sort(key=_orden_del_listado)
+        # Filtro opcional por la marca de vencido (D10 de MDA-6).
+        if vencido is not None:
+            tickets = [ticket for ticket in tickets if ticket.vencido == vencido]
+        return tickets
 
     def get(self, raw_id: str) -> Ticket | None:
         ticket_id = _parsear_id(raw_id)
@@ -291,3 +299,10 @@ def _esta_vencido(fila: dict, ahora: datetime) -> bool:
     if fila["respuesta"] is not None:
         return fila["respuesta"]["respondido_en"] > vence_en
     return ahora > vence_en
+
+
+def _orden_del_listado(ticket: Ticket) -> tuple:
+    # Los vencidos sin respuesta van primero, ordenados por vencimiento (R11 de MDA-6).
+    if ticket.vencido and ticket.respuesta is None:
+        return (0, ticket.vence_en)
+    return (1,)

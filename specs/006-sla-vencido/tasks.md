@@ -99,7 +99,7 @@ Estimaciones en horas, de referencia.
   - `test_r12_filtrar_no_vencidos`.
   - `test_r12_filtro_invalido_devuelve_422`.
 
-- [ ] T6 — R11 y R12: orden y filtro del listado.
+- [x] T6 — R11 y R12: orden y filtro del listado.
 
 ## T7 — Trazabilidad, cobertura y PR
 

@@ -32,8 +32,9 @@ def crear_ticket(data: TicketCreate, request: Request) -> Ticket:
 
 
 @router.get("/tickets", response_model=list[Ticket])
-def listar_tickets(request: Request) -> list[Ticket]:
-    return get_service(request).list()
+def listar_tickets(request: Request, vencido: bool | None = None) -> list[Ticket]:
+    # `?vencido=true` o `?vencido=false` filtra por la marca de vencido (D10 de MDA-6).
+    return get_service(request).list(vencido)
 
 
 @router.get("/tickets/{ticket_id}", response_model=Ticket)
