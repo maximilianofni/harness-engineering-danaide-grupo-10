@@ -101,7 +101,8 @@ class TicketService:
         return self._buscar(ticket_id)
 
     def list(self) -> list[Ticket]:
-        return [_a_ticket(fila) for fila in self._repository.list()]
+        ahora = self._reloj_vencimientos()
+        return [_a_ticket(fila, ahora) for fila in self._repository.list()]
 
     def get(self, raw_id: str) -> Ticket | None:
         ticket_id = _parsear_id(raw_id)
@@ -218,7 +219,7 @@ class TicketService:
 
     def _buscar(self, ticket_id: UUID) -> Ticket | None:
         fila = self._repository.get(ticket_id)
-        return _a_ticket(fila) if fila else None
+        return _a_ticket(fila, self._reloj_vencimientos()) if fila else None
 
 
 def _ahora_utc() -> datetime:
@@ -233,7 +234,7 @@ def _parsear_id(raw_id: str) -> UUID | None:
         return None
 
 
-def _a_ticket(fila: dict) -> Ticket:
+def _a_ticket(fila: dict, ahora: datetime) -> Ticket:
     historial = fila["asignaciones"]
     # El responsable actual es el de la última asignación (D4 de MDA-2).
     responsable = historial[-1]["responsable"] if historial else None
@@ -242,4 +243,17 @@ def _a_ticket(fila: dict) -> Ticket:
     # El nivel actual es el nuevo del último escalamiento; sin escalamientos es 1 (D1 de MDA-5).
     escalamientos = fila["escalamientos"]
     nivel = escalamientos[-1]["nivel_nuevo"] if escalamientos else NIVEL_INICIAL
-    return Ticket(**fila, responsable=responsable, estado=estado, nivel=nivel)
+    return Ticket(**fila, responsable=responsable, estado=estado, nivel=nivel, vencido=_esta_vencido(fila, ahora))
+
+
+def _esta_vencido(fila: dict, ahora: datetime) -> bool:
+    """Marca de vencido, deducida al consultar (D1 de MDA-6)."""
+    vence_en = fila.get("vence_en")
+    # Un ticket anterior a MDA-4 no tiene vencimiento: nunca vence (D3 de MDA-6).
+    if vence_en is None:
+        return False
+    # Respondido tarde, la marca queda; a tiempo, no la tiene (R2 y R3 de MDA-6).
+    # Justo en la hora del vencimiento es a tiempo (D2 de MDA-6).
+    if fila["respuesta"] is not None:
+        return fila["respuesta"]["respondido_en"] > vence_en
+    return ahora > vence_en

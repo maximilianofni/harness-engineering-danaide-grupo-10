@@ -36,7 +36,7 @@ Estimaciones en horas, de referencia.
   - `test_r1_cambiar_a_prioridad_con_plazo_mas_largo_quita_la_marca`: D1.
   - `test_r10_listar_devuelve_la_marca`.
 
-- [ ] T2 — R1, R2, R3 y R10: marca de vencido.
+- [x] T2 — R1, R2, R3 y R10: marca de vencido.
 
 ## T3 — R4, R5, R7 y R9: escalar los vencidos
 
