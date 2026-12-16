@@ -43,6 +43,10 @@ class RespuestaDuplicada(Exception):
 class CierreDuplicado(Exception):
     """El ticket ya está cerrado."""
 
+
+class EscalamientoDuplicado(Exception):
+    """Otro pedido escaló el ticket desde el mismo nivel."""
+
 tickets = Table(
     "tickets",
     metadata,
@@ -275,18 +279,22 @@ class SqlTicketRepository:
         escalado_en: datetime,
         usuario: str | None,
     ) -> None:
-        with self._engine.begin() as conn:
-            conn.execute(
-                insert(escalamientos).values(
-                    ticket_id=ticket_id,
-                    numero=numero,
-                    nivel_anterior=nivel_anterior,
-                    nivel_nuevo=nivel_nuevo,
-                    motivo=motivo,
-                    escalado_en=escalado_en,
-                    usuario=usuario,
+        try:
+            with self._engine.begin() as conn:
+                conn.execute(
+                    insert(escalamientos).values(
+                        ticket_id=ticket_id,
+                        numero=numero,
+                        nivel_anterior=nivel_anterior,
+                        nivel_nuevo=nivel_nuevo,
+                        motivo=motivo,
+                        escalado_en=escalado_en,
+                        usuario=usuario,
+                    )
                 )
-            )
+        except IntegrityError as error:
+            # La clave de `escalamientos` es (ticket, número de orden) (D7 de MDA-5).
+            raise EscalamientoDuplicado() from error
 
     def update_prioridad(self, ticket_id: UUID, prioridad: str, vence_en: datetime) -> None:
         with self._engine.begin() as conn:

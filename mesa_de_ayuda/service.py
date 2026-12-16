@@ -5,7 +5,12 @@ from datetime import datetime, timedelta
 from uuid import UUID, uuid4
 
 from mesa_de_ayuda.config import PLAZOS_DEL_SPEC
-from mesa_de_ayuda.repository import CierreDuplicado, RespuestaDuplicada, SqlTicketRepository
+from mesa_de_ayuda.repository import (
+    CierreDuplicado,
+    EscalamientoDuplicado,
+    RespuestaDuplicada,
+    SqlTicketRepository,
+)
 from mesa_de_ayuda.schemas import Ticket, TicketCreate
 
 # MDA-5. Todo ticket empieza en nivel 1 (R1 de MDA-5).
@@ -169,15 +174,24 @@ class TicketService:
 
     def escalar(self, raw_id: str, nivel: int, motivo: str, usuario: str | None) -> Ticket:
         ticket = self._existente(raw_id)
+        # Orden de controles: existencia, datos, respuesta, nivel (D5 de MDA-5).
+        # Se escala solo mientras no haya respuesta; un ticket cerrado siempre la tiene
+        # (decisión del 2026-12-16, R5 de MDA-5).
+        if ticket.respuesta is not None:
+            raise OperacionNoPermitida("El ticket ya tiene respuesta: no se puede cambiar el nivel")
         # Se sube o se baja de a un nivel; tampoco se "escala" al mismo nivel (R4 y D3 de MDA-5).
         if abs(nivel - ticket.nivel) != 1:
             raise OperacionNoPermitida(
                 f"El ticket está en nivel {ticket.nivel}: solo puede pasar al nivel inmediato superior o inferior"
             )
         # El historial guarda el escalamiento con el usuario de la sesión (R3 y D8 de MDA-5).
-        self._repository.add_escalamiento(
-            ticket.id, len(ticket.escalamientos) + 1, ticket.nivel, nivel, motivo, self._reloj(), usuario
-        )
+        try:
+            self._repository.add_escalamiento(
+                ticket.id, len(ticket.escalamientos) + 1, ticket.nivel, nivel, motivo, self._reloj(), usuario
+            )
+        except EscalamientoDuplicado:
+            # Otro pedido escaló entre el control de arriba y el guardado (D7 de MDA-5).
+            raise OperacionNoPermitida("Otro pedido cambió el nivel del ticket: volvé a consultarlo") from None
         return self._buscar(ticket.id)
 
     def modificar_plazo(self, prioridad: str, horas: int) -> dict[str, int]:

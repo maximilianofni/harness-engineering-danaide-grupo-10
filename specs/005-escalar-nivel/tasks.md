@@ -65,7 +65,7 @@ Estimaciones en horas, de referencia.
   - `test_r5_escalar_ticket_cerrado_devuelve_409`.
   - `test_r2_escalamientos_simultaneos_devuelven_409`: con un repositorio que simula la carrera.
 
-- [ ] T4 — R5: no escalar después de responder.
+- [x] T4 — R5: no escalar después de responder.
 
 ## T5 — R8: efectos y permisos
 
