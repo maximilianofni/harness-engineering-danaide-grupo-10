@@ -94,7 +94,9 @@ class TicketService:
         # Sin respuesta no hay nada que editar (D7 de MDA-2).
         if ticket.respuesta is None:
             raise RespuestaNoEncontrada()
-        # En MDA-2 todo ticket está abierto. El rechazo tras el cierre se agrega en MDA-3.
+        # La respuesta se edita hasta que el ticket se cierra (R7 de MDA-3).
+        if ticket.estado == "cerrado":
+            raise OperacionNoPermitida("El ticket está cerrado: no se puede editar la respuesta")
         self._repository.update_respuesta(ticket.id, contenido, self._reloj())
         return self._buscar(ticket.id)
 

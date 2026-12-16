@@ -75,7 +75,7 @@ Estimaciones en horas, de referencia.
   - `test_r7_editar_respuesta_de_ticket_cerrado_devuelve_409_sin_cambios`.
   - `test_r7_se_puede_editar_antes_de_cerrar`: la edición previa al cierre sigue funcionando.
 
-- [ ] T5 — R7: no se edita la respuesta de un ticket cerrado.
+- [x] T5 — R7: no se edita la respuesta de un ticket cerrado. RED: la edición de un ticket cerrado se aceptaba con 200. `test_r7_se_puede_editar_antes_de_cerrar` pasaba desde MDA-2, como estaba previsto. GREEN: 71 passed.
 
 ## T6 — R8 y reglas de MDA-2 sobre un ticket cerrado
 
