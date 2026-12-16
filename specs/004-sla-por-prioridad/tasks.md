@@ -17,7 +17,7 @@ Estimaciones en horas, de referencia.
   - `test_r8_plazos_por_defecto`: `GET /configuracion/plazos` devuelve 4, 8, 24 y 72.
   - `test_r9_consultar_plazos_devuelve_cada_prioridad`.
 
-- [ ] T1 — Base: plazos por defecto y consulta de plazos.
+- [x] T1 — Base: plazos por defecto y consulta de plazos. RED: faltaban `plazos_por_defecto` en la configuración y la ruta `/configuracion/plazos`. GREEN: 83 passed. Se sumó `test_config_rechaza_plazos_invalidos`: la API no arranca con una variable mal escrita.
 
 ## T2 — R1, R3 y R13: crear con prioridad y vencimiento
 

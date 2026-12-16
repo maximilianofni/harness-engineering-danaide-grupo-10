@@ -87,6 +87,26 @@ def crear_engine(database_url: str) -> Engine:
     return engine
 
 
+# MDA-4. Tablas nuevas: las tablas anteriores no cambian, así que no hacen falta migraciones.
+slas = Table(
+    "slas",
+    metadata,
+    # Prioridad, creación y vencimiento de cada ticket. El vencimiento se guarda (D4 de MDA-4).
+    Column("ticket_id", Uuid, ForeignKey("tickets.id"), primary_key=True),
+    Column("prioridad", Text, nullable=False),
+    Column("creado_en", DateTime(timezone=True), nullable=False),
+    Column("vence_en", DateTime(timezone=True), nullable=False),
+)
+
+plazos = Table(
+    "plazos",
+    metadata,
+    # Plazos modificados en el apartado de configuración (D3 de MDA-4).
+    Column("prioridad", Text, primary_key=True),
+    Column("horas", Integer, nullable=False),
+)
+
+
 class SqlTicketRepository:
     def __init__(self, engine: Engine) -> None:
         self._engine = engine
@@ -131,6 +151,10 @@ class SqlTicketRepository:
         except IntegrityError as error:
             # La clave de `cierres` es el ID del ticket (D8 de MDA-3).
             raise CierreDuplicado() from error
+
+    def get_plazos(self) -> dict[str, int]:
+        with self._engine.connect() as conn:
+            return {fila["prioridad"]: fila["horas"] for fila in conn.execute(select(plazos)).mappings()}
 
     def get(self, ticket_id: UUID) -> dict | None:
         with self._engine.connect() as conn:

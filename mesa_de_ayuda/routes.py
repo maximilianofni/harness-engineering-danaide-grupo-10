@@ -48,3 +48,8 @@ def editar_respuesta(ticket_id: str, data: RespuestaCreate, request: Request) ->
 @router.post("/tickets/{ticket_id}/cierre", response_model=Ticket)
 def cerrar_ticket(ticket_id: str, data: CierreCreate, request: Request) -> Ticket:
     return get_service(request).cerrar(ticket_id, data.motivo, data.comentario)
+
+
+@router.get("/configuracion/plazos")
+def consultar_plazos(request: Request) -> dict[str, int]:
+    return get_service(request).plazos()

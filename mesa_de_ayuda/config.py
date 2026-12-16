@@ -6,6 +6,12 @@ from dataclasses import dataclass
 # Base local de desarrollo cuando no se define DATABASE_URL (D10 de MDA-1).
 DATABASE_URL_POR_DEFECTO = "sqlite:///./mesa_de_ayuda.db"
 
+# Lista fija de prioridades (spec de MDA-4), sin tilde (D1 de MDA-4).
+PRIORIDADES = ("critica", "alta", "media", "baja")
+
+# Plazos en horas que fija el spec de MDA-4 (R8). Se usan si la variable de entorno no los define (D2).
+PLAZOS_DEL_SPEC = {"critica": 4, "alta": 8, "media": 24, "baja": 72}
+
 
 @dataclass(frozen=True)
 class Settings:
@@ -13,6 +19,7 @@ class Settings:
     database_url: str
     responsables: tuple[str, ...]
     motivos_cierre: tuple[str, ...]
+    plazos_por_defecto: dict[str, int]
 
 
 def load_settings() -> Settings:
@@ -22,9 +29,22 @@ def load_settings() -> Settings:
         responsables=_leer_lista(os.environ.get("MESA_DE_AYUDA_RESPONSABLES", "")),
         # Lista de motivos de cierre (D1 de MDA-3).
         motivos_cierre=_leer_lista(os.environ.get("MESA_DE_AYUDA_MOTIVOS_CIERRE", "")),
+        # Plazos por defecto de cada prioridad (D2 de MDA-4).
+        plazos_por_defecto=_leer_plazos(os.environ.get("MESA_DE_AYUDA_PLAZOS_POR_DEFECTO", "")),
     )
 
 
 def _leer_lista(valor: str) -> tuple[str, ...]:
     # Lista separada por comas (D1 de MDA-2). Se ignoran espacios y elementos vacíos.
     return tuple(nombre.strip() for nombre in valor.split(",") if nombre.strip())
+
+
+def _leer_plazos(valor: str) -> dict[str, int]:
+    # Formato `critica=4,alta=8`. Las prioridades que no figuran toman el plazo del spec.
+    plazos = dict(PLAZOS_DEL_SPEC)
+    for entrada in _leer_lista(valor):
+        prioridad, separador, horas = (parte.strip() for parte in entrada.partition("="))
+        if not separador or prioridad not in PRIORIDADES or not horas.isdigit() or int(horas) <= 0:
+            raise ValueError(f"Plazo inválido en MESA_DE_AYUDA_PLAZOS_POR_DEFECTO: {entrada!r}")
+        plazos[prioridad] = int(horas)
+    return plazos

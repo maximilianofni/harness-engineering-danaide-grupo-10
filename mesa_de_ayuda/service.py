@@ -4,6 +4,7 @@ from collections.abc import Callable
 from datetime import datetime
 from uuid import UUID, uuid4
 
+from mesa_de_ayuda.config import PLAZOS_DEL_SPEC
 from mesa_de_ayuda.repository import CierreDuplicado, RespuestaDuplicada, SqlTicketRepository
 from mesa_de_ayuda.schemas import Ticket, TicketCreate
 
@@ -45,11 +46,13 @@ class TicketService:
         responsables: tuple[str, ...],
         reloj: Callable[[], datetime],
         motivos_cierre: tuple[str, ...] = (),
+        plazos_por_defecto: dict[str, int] | None = None,
     ) -> None:
         self._repository = repository
         self._responsables = responsables
         self._reloj = reloj
         self._motivos_cierre = motivos_cierre
+        self._plazos_por_defecto = dict(plazos_por_defecto or PLAZOS_DEL_SPEC)
 
     def create(self, data: TicketCreate) -> Ticket:
         ticket_id = uuid4()
@@ -118,6 +121,10 @@ class TicketService:
             # Otro pedido cerró entre el control de arriba y el guardado (D8 de MDA-3).
             raise OperacionNoPermitida("El ticket ya está cerrado") from None
         return self._buscar(ticket.id)
+
+    def plazos(self) -> dict[str, int]:
+        # Plazo vigente: el modificado en la configuración o, si no hay, el por defecto (D3 de MDA-4).
+        return {**self._plazos_por_defecto, **self._repository.get_plazos()}
 
     def _existente(self, raw_id: str) -> Ticket:
         ticket = self.get(raw_id)
