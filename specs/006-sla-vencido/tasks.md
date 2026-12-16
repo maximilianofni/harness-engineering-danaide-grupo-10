@@ -52,7 +52,7 @@ Estimaciones en horas, de referencia.
   - `test_r7_ticket_vencido_en_nivel_3_queda_en_3_y_vencido`.
   - `test_r9_escalar_por_vencimiento_mantiene_responsable_prioridad_y_vencimiento`.
 
-- [ ] T3 — R4, R5, R7 y R9: escalar los vencidos.
+- [x] T3 — R4, R5, R7 y R9: escalar los vencidos.
 
 ## T4 — R6: una sola vez
 

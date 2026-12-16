@@ -15,6 +15,10 @@ from mesa_de_ayuda.schemas import Ticket, TicketCreate
 
 # MDA-5. Todo ticket empieza en nivel 1 (R1 de MDA-5).
 NIVEL_INICIAL = 1
+# MDA-5. Niveles 1, 2 y 3 (spec de MDA-5).
+NIVEL_MAXIMO = 3
+# MDA-6. Motivo fijo del escalamiento automático (D11 de MDA-6).
+MOTIVO_SLA_VENCIDO = "SLA vencido"
 
 
 class ErrorDeNegocio(Exception):
@@ -197,6 +201,23 @@ class TicketService:
             # Otro pedido escaló entre el control de arriba y el guardado (D7 de MDA-5).
             raise OperacionNoPermitida("Otro pedido cambió el nivel del ticket: volvé a consultarlo") from None
         return self._buscar(ticket.id)
+
+    def revisar_vencidos(self) -> int:
+        """Sube un nivel a cada ticket vencido sin respuesta (R4 de MDA-6). Devuelve cuántos escaló."""
+        # Una sola hora para toda la revisión: decide la marca y es la hora del escalamiento (D8 de MDA-6).
+        ahora = self._reloj_vencimientos()
+        escalados = 0
+        for fila in self._repository.list():
+            ticket = _a_ticket(fila, ahora)
+            # En nivel 3 solo queda la marca: no hay nivel 4 (R7 de MDA-6).
+            if not ticket.vencido or ticket.respuesta is not None or ticket.nivel >= NIVEL_MAXIMO:
+                continue
+            # Sin usuario: lo escala el sistema (R5 de MDA-6, D8 de MDA-5).
+            self._repository.add_escalamiento(
+                ticket.id, len(ticket.escalamientos) + 1, ticket.nivel, ticket.nivel + 1, MOTIVO_SLA_VENCIDO, ahora, None
+            )
+            escalados += 1
+        return escalados
 
     def modificar_plazo(self, prioridad: str, horas: int) -> dict[str, int]:
         # Los vencimientos ya calculados no cambian: se guardan en cada ticket (R12 y D4 de MDA-4).
