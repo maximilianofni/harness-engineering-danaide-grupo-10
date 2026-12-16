@@ -47,7 +47,7 @@ Estimaciones en horas, de referencia.
   - `test_r2_prioridad_con_tilde_o_mayusculas_devuelve_422`: D1.
 - **Nota.** Puede ser un test de caracterización si el schema de T2 ya exige la prioridad. Si no hay RED, se registra.
 
-- [ ] T3 — R2: prioridad obligatoria al crear.
+- [x] T3 — R2: prioridad obligatoria al crear. **Nota:** tests de caracterización, como estaba previsto. Pasan sin código nuevo, porque desde T2 el schema exige la prioridad y solo acepta los cuatro valores de la lista. Por eso no hubo RED demostrable. GREEN: 96 passed.
 
 ## T4 — R4, R6 y R7: cambiar la prioridad
 

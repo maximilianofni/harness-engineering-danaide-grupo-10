@@ -1,6 +1,7 @@
 """MDA-4 — Prioridad y vencimiento de un ticket.
 
 R1. Crear un ticket con una prioridad de la lista.
+R2. Rechazar la creación sin prioridad o con una prioridad fuera de la lista.
 R3. Registrar la creación y calcular el vencimiento: creación más el plazo de la prioridad.
 R13. Obtener un ticket devuelve su prioridad, su creación y su vencimiento.
 
@@ -54,3 +55,26 @@ def test_r13_obtener_devuelve_prioridad_creacion_y_vencimiento(cliente):
     assert {clave: ticket[clave] for clave in esperado} == esperado
     listado = cliente.get("/tickets").json()[0]
     assert {clave: listado[clave] for clave in esperado} == esperado
+
+
+# T3 — R2: prioridad obligatoria al crear
+
+
+def test_r2_crear_sin_prioridad_devuelve_422_y_no_crea(cliente):
+    response = cliente.post("/tickets", json={"titulo": "Servidor caído"})
+
+    assert response.status_code == 422
+    assert cliente.get("/tickets").json() == []
+
+
+def test_r2_prioridad_fuera_de_la_lista_devuelve_422_y_no_crea(cliente):
+    response = _crear(cliente, "urgente")
+
+    assert response.status_code == 422
+    assert cliente.get("/tickets").json() == []
+
+
+@pytest.mark.parametrize("prioridad", ["crítica", "Alta", "MEDIA", ""])
+def test_r2_prioridad_con_tilde_o_mayusculas_devuelve_422(cliente, prioridad):
+    # D1 de MDA-4: sin tilde, en minúsculas y comparada exacto.
+    assert _crear(cliente, prioridad).status_code == 422
