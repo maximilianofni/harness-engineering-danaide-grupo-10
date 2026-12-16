@@ -79,7 +79,7 @@ Estimaciones en horas, de referencia.
   - `test_r2_soporte_puede_escalar`: el historial guarda al usuario de soporte.
 - **Nota.** Probablemente sean tests de caracterización: T2 no toca esos datos, y el recorrido de rutas de MDA-4b ya exige sesión en la ruta nueva. Si no hay RED, se registra.
 
-- [ ] T5 — R8: efectos y permisos.
+- [x] T5 — R8: efectos y permisos.
 
 ## T6 — Trazabilidad, cobertura y PR
 
