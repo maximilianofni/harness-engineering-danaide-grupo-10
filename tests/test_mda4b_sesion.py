@@ -14,8 +14,8 @@ from mesa_de_ayuda.app import create_app
 
 
 @pytest.fixture
-def app_sin_sesion(reloj, reloj_sesiones) -> TestClient:
-    return TestClient(create_app(reloj=reloj, reloj_sesiones=reloj_sesiones))
+def app_sin_sesion(reloj, reloj_sesiones, reloj_vencimientos) -> TestClient:
+    return TestClient(create_app(reloj=reloj, reloj_sesiones=reloj_sesiones, reloj_vencimientos=reloj_vencimientos))
 
 
 def _iniciar(cliente, usuario: str, contrasena: str):
@@ -74,8 +74,8 @@ def _rutas(app):
             yield metodo.upper(), ruta.format(**valores)
 
 
-def test_r3_todas_las_rutas_sin_sesion_devuelven_401(reloj, reloj_sesiones):
-    app = create_app(reloj=reloj, reloj_sesiones=reloj_sesiones)
+def test_r3_todas_las_rutas_sin_sesion_devuelven_401(reloj, reloj_sesiones, reloj_vencimientos):
+    app = create_app(reloj=reloj, reloj_sesiones=reloj_sesiones, reloj_vencimientos=reloj_vencimientos)
     cliente = TestClient(app)
     rutas = list(_rutas(app))
 

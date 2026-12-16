@@ -18,7 +18,7 @@ Estimaciones en horas, de referencia.
   - `test_r10_ticket_nuevo_no_esta_vencido`.
   - `test_r10_ticket_anterior_a_mda4_no_esta_vencido`: D3.
 
-- [ ] T1 — Base: configuración, reloj y formato del ticket.
+- [x] T1 — Base: configuración, reloj y formato del ticket.
 
 ## T2 — R1, R2, R3 y R10: marca de vencido
 

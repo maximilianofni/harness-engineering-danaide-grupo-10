@@ -56,11 +56,11 @@ def test_r10_plazo_modificado_se_usa_al_cambiar_prioridad(cliente):
     assert response.json()["vence_en"] == _iso(INICIO + timedelta(hours=2))
 
 
-def test_r10_plazo_modificado_sobrevive_al_reinicio(cliente, reloj):
+def test_r10_plazo_modificado_sobrevive_al_reinicio(cliente, reloj, reloj_vencimientos):
     # D3 de MDA-4: el plazo modificado se guarda en la base.
     _modificar(cliente, "media", 12)
 
-    reiniciado = con_sesion(create_app(reloj=reloj))
+    reiniciado = con_sesion(create_app(reloj=reloj, reloj_vencimientos=reloj_vencimientos))
 
     assert reiniciado.get("/configuracion/plazos").json()["media"] == 12
 

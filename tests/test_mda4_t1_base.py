@@ -40,12 +40,12 @@ def test_r8_plazos_por_defecto(cliente):
     assert response.json() == PLAZOS_DEL_SPEC
 
 
-def test_r9_consultar_plazos_devuelve_cada_prioridad(monkeypatch, reloj):
+def test_r9_consultar_plazos_devuelve_cada_prioridad(monkeypatch, reloj, reloj_vencimientos):
     from conftest import con_sesion
 
     from mesa_de_ayuda.app import create_app
 
     monkeypatch.setenv("MESA_DE_AYUDA_PLAZOS_POR_DEFECTO", "critica=1,alta=2,media=3,baja=5")
-    cliente = con_sesion(create_app(reloj=reloj))
+    cliente = con_sesion(create_app(reloj=reloj, reloj_vencimientos=reloj_vencimientos))
 
     assert cliente.get("/configuracion/plazos").json() == {"critica": 1, "alta": 2, "media": 3, "baja": 5}

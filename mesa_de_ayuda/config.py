@@ -23,6 +23,7 @@ class Settings:
     admin_usuario: str | None
     admin_contrasena: str | None
     horas_sesion: int
+    minutos_revision_sla: int
 
 
 def load_settings() -> Settings:
@@ -39,6 +40,8 @@ def load_settings() -> Settings:
         admin_contrasena=os.environ.get("MESA_DE_AYUDA_ADMIN_CONTRASENA"),
         # Duración de la sesión en horas (D7 de MDA-4b, decisión del 2026-12-16).
         horas_sesion=int(os.environ.get("MESA_DE_AYUDA_HORAS_SESION", "12")),
+        # Cada cuántos minutos se revisan los vencidos (D5 de MDA-6, decisión del 2026-12-16).
+        minutos_revision_sla=_leer_minutos(os.environ.get("MESA_DE_AYUDA_MINUTOS_REVISION_SLA", "5")),
     )
 
 
@@ -56,3 +59,10 @@ def _leer_plazos(valor: str) -> dict[str, int]:
             raise ValueError(f"Plazo inválido en MESA_DE_AYUDA_PLAZOS_POR_DEFECTO: {entrada!r}")
         plazos[prioridad] = int(horas)
     return plazos
+
+
+def _leer_minutos(valor: str) -> int:
+    # Entero mayor que cero (D5 de MDA-6). Otro valor impide arrancar.
+    if not valor.strip().isdigit() or int(valor) <= 0:
+        raise ValueError(f"Valor inválido en MESA_DE_AYUDA_MINUTOS_REVISION_SLA: {valor!r}")
+    return int(valor)

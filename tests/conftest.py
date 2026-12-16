@@ -10,6 +10,9 @@ y, desde MDA-3, con los motivos de cierre resuelto, duplicado y fuera de alcance
 Desde MDA-4b toda la API pide sesión: `cliente` y `con_sesion` inician sesión
 como el primer usuario de operaciones (D9 de MDA-4b). `reloj_sesiones` es el
 reloj de las sesiones, que el test mueve a mano (D8 de MDA-4b).
+
+Desde MDA-6, `reloj_vencimientos` da la hora para la marca de vencido y para el
+revisor de vencimientos. También es fijo y se mueve a mano (D8 de MDA-6).
 """
 
 from datetime import datetime, timedelta, timezone
@@ -76,6 +79,12 @@ def reloj_sesiones() -> RelojDeSesiones:
     return RelojDeSesiones()
 
 
+@pytest.fixture
+def reloj_vencimientos() -> RelojDeSesiones:
+    """Reloj de la marca de vencido y del revisor (D8 de MDA-6): fijo, el test lo mueve con `avanzar`."""
+    return RelojDeSesiones()
+
+
 def con_sesion(app, usuario: str = ADMIN, contrasena: str = CONTRASENA_ADMIN) -> TestClient:
     """Cliente que ya inició sesión (D9 de MDA-4b). Por defecto, como el primer usuario de operaciones."""
     cliente = TestClient(app)
@@ -86,14 +95,16 @@ def con_sesion(app, usuario: str = ADMIN, contrasena: str = CONTRASENA_ADMIN) ->
 
 
 @pytest.fixture
-def cliente(reloj, reloj_sesiones, monkeypatch) -> TestClient:
+def cliente(reloj, reloj_sesiones, reloj_vencimientos, monkeypatch) -> TestClient:
     monkeypatch.setenv("MESA_DE_AYUDA_RESPONSABLES", RESPONSABLES)
     monkeypatch.setenv("MESA_DE_AYUDA_MOTIVOS_CIERRE", MOTIVOS_CIERRE)
-    return con_sesion(create_app(reloj=reloj, reloj_sesiones=reloj_sesiones))
+    return con_sesion(
+        create_app(reloj=reloj, reloj_sesiones=reloj_sesiones, reloj_vencimientos=reloj_vencimientos)
+    )
 
 
 @pytest.fixture
-def cliente_soporte(cliente, base_sqlite_temporal, reloj, reloj_sesiones) -> TestClient:
+def cliente_soporte(cliente, base_sqlite_temporal, reloj, reloj_sesiones, reloj_vencimientos) -> TestClient:
     """Cliente con sesión de un usuario de soporte, sobre la misma base que `cliente`.
 
     El usuario se guarda directo en la base, sin pasar por la API de usuarios.
@@ -104,4 +115,5 @@ def cliente_soporte(cliente, base_sqlite_temporal, reloj, reloj_sesiones) -> Tes
     SqlUsuarioRepository(crear_engine(base_sqlite_temporal)).add(
         SOPORTE, cifrar_contrasena(CONTRASENA_SOPORTE), "soporte"
     )
-    return con_sesion(create_app(reloj=reloj, reloj_sesiones=reloj_sesiones), SOPORTE, CONTRASENA_SOPORTE)
+    app = create_app(reloj=reloj, reloj_sesiones=reloj_sesiones, reloj_vencimientos=reloj_vencimientos)
+    return con_sesion(app, SOPORTE, CONTRASENA_SOPORTE)

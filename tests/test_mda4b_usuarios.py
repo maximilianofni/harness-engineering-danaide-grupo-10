@@ -23,12 +23,12 @@ def _alta(cliente, usuario="lucia", contrasena=NUEVA, rol="soporte"):
 # T5 — R8 a R11, R15 y R6 (usuarios)
 
 
-def test_r8_alta_de_usuario_de_soporte(cliente, reloj, reloj_sesiones):
+def test_r8_alta_de_usuario_de_soporte(cliente, reloj, reloj_sesiones, reloj_vencimientos):
     response = _alta(cliente)
 
     assert response.status_code == 201
     assert response.json() == {"usuario": "lucia", "rol": "soporte", "activo": True}
-    nueva = con_sesion(create_app(reloj=reloj, reloj_sesiones=reloj_sesiones), "lucia", NUEVA)
+    nueva = con_sesion(create_app(reloj=reloj, reloj_sesiones=reloj_sesiones, reloj_vencimientos=reloj_vencimientos), "lucia", NUEVA)
     assert nueva.get("/tickets").status_code == 200
 
 
@@ -154,9 +154,9 @@ def test_r2_usuario_desactivado_no_inicia_sesion(cliente):
     assert response.json() == incorrecta.json()
 
 
-def test_r4_sesion_abierta_de_usuario_desactivado_devuelve_401(cliente, reloj, reloj_sesiones):
+def test_r4_sesion_abierta_de_usuario_desactivado_devuelve_401(cliente, reloj, reloj_sesiones, reloj_vencimientos):
     _alta(cliente)
-    de_lucia = con_sesion(create_app(reloj=reloj, reloj_sesiones=reloj_sesiones), "lucia", NUEVA)
+    de_lucia = con_sesion(create_app(reloj=reloj, reloj_sesiones=reloj_sesiones, reloj_vencimientos=reloj_vencimientos), "lucia", NUEVA)
     assert de_lucia.get("/tickets").status_code == 200
 
     _desactivar(cliente, "lucia")

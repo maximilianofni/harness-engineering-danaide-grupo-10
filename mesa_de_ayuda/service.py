@@ -1,7 +1,7 @@
 """Reglas de negocio de tickets."""
 
 from collections.abc import Callable
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from uuid import UUID, uuid4
 
 from mesa_de_ayuda.config import PLAZOS_DEL_SPEC
@@ -82,12 +82,15 @@ class TicketService:
         reloj: Callable[[], datetime],
         motivos_cierre: tuple[str, ...] = (),
         plazos_por_defecto: dict[str, int] | None = None,
+        reloj_vencimientos: Callable[[], datetime] | None = None,
     ) -> None:
         self._repository = repository
         self._responsables = responsables
         self._reloj = reloj
         self._motivos_cierre = motivos_cierre
         self._plazos_por_defecto = dict(plazos_por_defecto or PLAZOS_DEL_SPEC)
+        # Hora actual para la marca de vencido y el revisor (D8 de MDA-6).
+        self._reloj_vencimientos = reloj_vencimientos or _ahora_utc
 
     def create(self, data: TicketCreate) -> Ticket:
         ticket_id = uuid4()
@@ -216,6 +219,10 @@ class TicketService:
     def _buscar(self, ticket_id: UUID) -> Ticket | None:
         fila = self._repository.get(ticket_id)
         return _a_ticket(fila) if fila else None
+
+
+def _ahora_utc() -> datetime:
+    return datetime.now(timezone.utc)
 
 
 def _parsear_id(raw_id: str) -> UUID | None:

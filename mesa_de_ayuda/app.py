@@ -22,8 +22,9 @@ def reloj_utc() -> datetime:
 def create_app(
     reloj: Callable[[], datetime] = reloj_utc,
     reloj_sesiones: Callable[[], datetime] = reloj_utc,
+    reloj_vencimientos: Callable[[], datetime] = reloj_utc,
 ) -> FastAPI:
-    # Los relojes se pueden reemplazar en los tests (D3 de MDA-2 y D8 de MDA-4b).
+    # Los relojes se pueden reemplazar en los tests (D3 de MDA-2, D8 de MDA-4b y D8 de MDA-6).
     settings = load_settings()
     engine = crear_engine(settings.database_url)
     usuario_service = UsuarioService(SqlUsuarioRepository(engine), settings.horas_sesion, reloj_sesiones)
@@ -37,6 +38,7 @@ def create_app(
         reloj=reloj,
         motivos_cierre=settings.motivos_cierre,
         plazos_por_defecto=settings.plazos_por_defecto,
+        reloj_vencimientos=reloj_vencimientos,
     )
     app.include_router(router)
     app.include_router(router_usuarios)

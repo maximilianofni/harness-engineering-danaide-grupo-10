@@ -108,6 +108,8 @@ class Ticket(BaseModel):
     # MDA-5. El nivel se deduce del último escalamiento; sin escalamientos es 1 (D1 de MDA-5).
     nivel: int = 1
     escalamientos: list[Escalamiento] = []
+    # MDA-6. Se deduce del vencimiento y la respuesta (D1 de MDA-6).
+    vencido: bool = False
 
 
 class AsignacionCreate(BaseModel):
