@@ -82,7 +82,7 @@ Estimaciones en horas, de referencia.
   - `test_r8_revisor_se_detiene_al_cerrar`.
   - `test_r8_la_aplicacion_escala_un_vencido_al_arrancar`: de punta a punta.
 
-- [ ] T5 — R8: revisor periódico.
+- [x] T5 — R8: revisor periódico.
 
 ## T6 — R11 y R12: orden y filtro del listado
 
