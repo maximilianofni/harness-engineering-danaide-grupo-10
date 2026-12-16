@@ -88,4 +88,9 @@ No quedan preguntas abiertas de negocio. Los tickets creados antes de MDA-5 qued
 - Cambiar de nivel: criterios R2 a R7.
 - Efectos: criterio R8.
 - Consultar: criterio R9.
-- Tests: cada `R<n>` tendrá al menos un test. Se enlazan al implementar.
+- Tests: cada `R<n>` tiene al menos un test. Detalle en [pr.md](pr.md#trazabilidad).
+  - R1 y R9: [tests/test_mda5_t1_base.py](../../tests/test_mda5_t1_base.py).
+  - R2, R3 y R9: [tests/test_mda5_escalar.py](../../tests/test_mda5_escalar.py).
+  - R4, R6 y R7: [tests/test_mda5_rechazos.py](../../tests/test_mda5_rechazos.py).
+  - R5 y R2 (carrera): [tests/test_mda5_despues_de_responder.py](../../tests/test_mda5_despues_de_responder.py).
+  - R8 y R2 (permisos): [tests/test_mda5_efectos.py](../../tests/test_mda5_efectos.py).
