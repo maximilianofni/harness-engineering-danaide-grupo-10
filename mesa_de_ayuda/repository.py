@@ -32,6 +32,10 @@ from sqlalchemy.exc import IntegrityError
 metadata = MetaData()
 
 
+class UsuarioDuplicado(Exception):
+    """El nombre de usuario ya existe."""
+
+
 class RespuestaDuplicada(Exception):
     """El ticket ya tiene respuesta."""
 
@@ -160,10 +164,21 @@ class SqlUsuarioRepository:
             return {**fila, "vence_en": _utc(fila["vence_en"])} if fila else None
 
     def add(self, usuario: str, contrasena_cifrada: str, rol: str) -> None:
-        with self._engine.begin() as conn:
-            conn.execute(
-                insert(usuarios).values(usuario=usuario, contrasena_cifrada=contrasena_cifrada, rol=rol, activo=True)
-            )
+        try:
+            with self._engine.begin() as conn:
+                conn.execute(
+                    insert(usuarios).values(
+                        usuario=usuario, contrasena_cifrada=contrasena_cifrada, rol=rol, activo=True
+                    )
+                )
+        except IntegrityError as error:
+            # El nombre de usuario es la clave de la tabla.
+            raise UsuarioDuplicado() from error
+
+    def list(self) -> list[dict]:
+        consulta = select(usuarios.c.usuario, usuarios.c.rol, usuarios.c.activo).order_by(usuarios.c.usuario)
+        with self._engine.connect() as conn:
+            return [dict(fila) for fila in conn.execute(consulta).mappings()]
 
 
 class SqlTicketRepository:

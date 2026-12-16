@@ -84,7 +84,7 @@ Estimaciones en horas, de referencia.
   - `test_r15_listar_usuarios`.
   - `test_r15_obtener_usuario_inexistente_devuelve_404`.
 
-- [ ] T5 — R8 a R11 y R15: alta y consulta de usuarios.
+- [x] T5 — R8 a R11 y R15: alta y consulta de usuarios. RED: 16 de 18 tests fallaban, las rutas `/usuarios` no existían. Pasaban antes de tiempo `test_r15_obtener_usuario_inexistente_devuelve_404` (404 por ruta inexistente) y `test_r11_ninguna_respuesta_contiene_la_contrasena_ni_su_hash` (no había respuestas de usuarios); desde T5 pasan por el comportamiento real. GREEN: 161 passed. Se sumaron `test_r6_soporte_no_gestiona_usuarios_403` (pasado desde T4), `test_r8_alta_de_usuario_de_operaciones` y `test_r15_obtener_un_usuario`. El recorrido de rutas de T3 ahora incluye las de usuarios.
 
 ## T6 — R4, R12, R13 y R14: desactivar, no borrar
 

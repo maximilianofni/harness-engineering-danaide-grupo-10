@@ -39,6 +39,26 @@ class Sesion(BaseModel):
     rol: str
 
 
+# Lista fija de roles (spec de MDA-4b).
+Rol = Literal["soporte", "operaciones"]
+
+
+class UsuarioCreate(BaseModel):
+    # D5 de MDA-4b: de 3 a 50 minúsculas, números, punto, guion o guion bajo.
+    usuario: str = Field(pattern=r"^[a-z0-9._-]{3,50}$")
+    # Al menos 12 caracteres (decisión del 2026-12-16).
+    contrasena: str = Field(min_length=12)
+    rol: Rol
+
+
+class Usuario(BaseModel):
+    """Usuario en las respuestas de la API. Nunca incluye la contraseña (R11 de MDA-4b)."""
+
+    usuario: str
+    rol: Rol
+    activo: bool
+
+
 class UsuarioActual(BaseModel):
     usuario: str
     rol: str
