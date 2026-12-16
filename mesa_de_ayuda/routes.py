@@ -2,7 +2,14 @@
 
 from fastapi import APIRouter, HTTPException, Request, status
 
-from mesa_de_ayuda.schemas import AsignacionCreate, CierreCreate, RespuestaCreate, Ticket, TicketCreate
+from mesa_de_ayuda.schemas import (
+    AsignacionCreate,
+    CierreCreate,
+    PrioridadUpdate,
+    RespuestaCreate,
+    Ticket,
+    TicketCreate,
+)
 from mesa_de_ayuda.service import TicketService
 
 router = APIRouter()
@@ -48,6 +55,11 @@ def editar_respuesta(ticket_id: str, data: RespuestaCreate, request: Request) ->
 @router.post("/tickets/{ticket_id}/cierre", response_model=Ticket)
 def cerrar_ticket(ticket_id: str, data: CierreCreate, request: Request) -> Ticket:
     return get_service(request).cerrar(ticket_id, data.motivo, data.comentario)
+
+
+@router.put("/tickets/{ticket_id}/prioridad", response_model=Ticket)
+def cambiar_prioridad(ticket_id: str, data: PrioridadUpdate, request: Request) -> Ticket:
+    return get_service(request).cambiar_prioridad(ticket_id, data.prioridad)
 
 
 @router.get("/configuracion/plazos")

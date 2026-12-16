@@ -63,7 +63,7 @@ Estimaciones en horas, de referencia.
   - `test_r7_cambiar_sin_prioridad_devuelve_422_sin_cambios`.
   - `test_r7_cambiar_a_prioridad_fuera_de_la_lista_devuelve_422_sin_cambios`.
 
-- [ ] T4 — R4, R6 y R7: cambiar la prioridad.
+- [x] T4 — R4, R6 y R7: cambiar la prioridad. RED: 4 de 5 tests fallaban, la ruta no existía. `test_r6_cambiar_prioridad_de_ticket_inexistente_devuelve_404` pasaba antes de tiempo, porque la ruta no existía y daba 404 por eso; desde T4 da 404 porque el ticket no existe. GREEN: 101 passed.
 
 ## T5 — R5: no cambiar la prioridad después de responder
 

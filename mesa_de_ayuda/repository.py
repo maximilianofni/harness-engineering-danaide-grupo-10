@@ -164,6 +164,10 @@ class SqlTicketRepository:
             # La clave de `cierres` es el ID del ticket (D8 de MDA-3).
             raise CierreDuplicado() from error
 
+    def update_prioridad(self, ticket_id: UUID, prioridad: str, vence_en: datetime) -> None:
+        with self._engine.begin() as conn:
+            conn.execute(update(slas).where(slas.c.ticket_id == ticket_id).values(prioridad=prioridad, vence_en=vence_en))
+
     def get_plazos(self) -> dict[str, int]:
         with self._engine.connect() as conn:
             return {fila["prioridad"]: fila["horas"] for fila in conn.execute(select(plazos)).mappings()}

@@ -125,6 +125,12 @@ class TicketService:
             raise OperacionNoPermitida("El ticket ya está cerrado") from None
         return self._buscar(ticket.id)
 
+    def cambiar_prioridad(self, raw_id: str, prioridad: str) -> Ticket:
+        ticket = self._existente(raw_id)
+        # El vencimiento se recalcula desde la creación con el plazo vigente (R4 de MDA-4).
+        self._repository.update_prioridad(ticket.id, prioridad, self._vencimiento(ticket.creado_en, prioridad))
+        return self._buscar(ticket.id)
+
     def plazos(self) -> dict[str, int]:
         # Plazo vigente: el modificado en la configuración o, si no hay, el por defecto (D3 de MDA-4).
         return {**self._plazos_por_defecto, **self._repository.get_plazos()}

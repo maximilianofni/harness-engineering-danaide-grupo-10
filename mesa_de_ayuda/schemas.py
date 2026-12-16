@@ -65,6 +65,10 @@ class AsignacionCreate(BaseModel):
     responsable: str
 
 
+class PrioridadUpdate(BaseModel):
+    prioridad: Prioridad
+
+
 class CierreCreate(BaseModel):
     motivo: str
     # D3 de MDA-3: hasta 2000 caracteres.
