@@ -24,7 +24,7 @@ Historia MDA-2 → Criterio R<n> → Test → Implementación → Commit → PR.
 | R9 Una sola respuesta | `test_r9_segunda_respuesta_devuelve_409_sin_cambios`, `test_r9_la_base_rechaza_una_segunda_respuesta`, `test_r9_respuestas_simultaneas_devuelven_409` | Control en el servicio y clave de la tabla `respuestas` (D10) | Cumplido |
 | R10 Responder ticket inexistente | `test_r10_responder_ticket_inexistente_devuelve_404` | `service.TicketNoEncontrado` | Cumplido |
 | R11 Responder sin contenido | `test_r11_responder_sin_contenido_devuelve_422_sin_cambios` | `schemas.RespuestaCreate` | Cumplido |
-| R12 Editar la respuesta | `test_r12_editar_reemplaza_contenido_y_registra_hora`, `test_r12_segunda_edicion_reemplaza_la_hora_anterior`, `test_r12_editar_sin_respuesta_devuelve_404`, `test_r12_editar_ticket_inexistente_devuelve_404`, `test_r12_editar_sin_contenido_devuelve_422_sin_cambios` | `routes.editar_respuesta`, `service.TicketService.editar_respuesta`, `repository.SqlTicketRepository.update_respuesta` | Cumplido para tickets abiertos. El rechazo tras el cierre va en MDA-3 |
+| R12 Editar la respuesta | `test_r12_editar_reemplaza_contenido_y_registra_hora`, `test_r12_segunda_edicion_reemplaza_la_hora_anterior`, `test_r12_editar_sin_respuesta_devuelve_404`, `test_r12_editar_ticket_inexistente_devuelve_404`, `test_r12_editar_sin_contenido_devuelve_422_sin_cambios` | `routes.editar_respuesta`, `service.TicketService.editar_respuesta`, `repository.SqlTicketRepository.update_respuesta` | Cumplido para tickets abiertos. El rechazo tras el cierre se cumplió en MDA-3 (R7) |
 | R13 No borrar la respuesta | `test_r13_borrar_respuesta_devuelve_405_y_no_la_borra` | La ruta no acepta `DELETE` | Cumplido. Test de caracterización |
 | R14 Consultar responsable e historial | `test_r14_ticket_nuevo_no_tiene_responsable_ni_historial`, `test_r14_obtener_devuelve_responsable_e_historial` | `schemas.Ticket`, `repository.SqlTicketRepository._completar` | Cumplido |
 | R15 Consultar respuesta y edición | `test_r15_ticket_nuevo_no_tiene_respuesta`, `test_r15_obtener_devuelve_la_respuesta`, `test_r15_obtener_devuelve_la_hora_de_la_ultima_edicion` | `schemas.Respuesta`, `repository.SqlTicketRepository._completar` | Cumplido |
@@ -87,7 +87,7 @@ Solo la sección 6 (trazabilidad) de `spec.md`, que ahora enlaza los tests. Los 
 ## Riesgos pendientes
 
 1. **Sin prueba contra PostgreSQL real.** En especial las horas con zona horaria y la clave única de `respuestas`.
-2. **R12 tras el cierre.** Hasta MDA-3 no hay tickets cerrados; el rechazo de la edición de un ticket cerrado se especifica y prueba en MDA-3.
+2. **R12 tras el cierre.** Resuelto en MDA-3, criterio R7: ver [PR de MDA-3](../003-cerrar-tickets/pr.md).
 3. **Quién asigna, responde o edita no se registra** (plan, sección C.5). Depende de que se defina la autenticación.
 4. **Sin lista de responsables configurada no se puede asignar.** Hay que definir `MESA_DE_AYUDA_RESPONSABLES` al desplegar.
 
