@@ -137,6 +137,12 @@ class CierreCreate(BaseModel):
         return comentario
 
 
+class EscalamientoCreate(BaseModel):
+    # D2 de MDA-5: el nivel de destino, no "subir" o "bajar".
+    nivel: int
+    motivo: str
+
+
 class RespuestaCreate(BaseModel):
     contenido: str
 

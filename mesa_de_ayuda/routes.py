@@ -7,12 +7,14 @@ from mesa_de_ayuda.permisos import solo_operaciones, usuario_actual
 from mesa_de_ayuda.schemas import (
     AsignacionCreate,
     CierreCreate,
+    EscalamientoCreate,
     PlazoUpdate,
     Prioridad,
     PrioridadUpdate,
     RespuestaCreate,
     Ticket,
     TicketCreate,
+    UsuarioActual,
 )
 from mesa_de_ayuda.service import TicketService
 
@@ -65,6 +67,17 @@ def cerrar_ticket(ticket_id: str, data: CierreCreate, request: Request) -> Ticke
 @router.put("/tickets/{ticket_id}/prioridad", response_model=Ticket)
 def cambiar_prioridad(ticket_id: str, data: PrioridadUpdate, request: Request) -> Ticket:
     return get_service(request).cambiar_prioridad(ticket_id, data.prioridad)
+
+
+@router.post("/tickets/{ticket_id}/escalamiento", response_model=Ticket)
+def escalar_ticket(
+    ticket_id: str,
+    data: EscalamientoCreate,
+    request: Request,
+    usuario: UsuarioActual = Depends(usuario_actual),
+) -> Ticket:
+    # Soporte y operaciones escalan por igual (decisión del 2026-12-16).
+    return get_service(request).escalar(ticket_id, data.nivel, data.motivo, usuario.usuario)
 
 
 @router.get("/configuracion/plazos")

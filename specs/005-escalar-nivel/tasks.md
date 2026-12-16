@@ -32,7 +32,7 @@ Estimaciones en horas, de referencia.
   - `test_r3_historial_conserva_el_orden`.
   - `test_r9_obtener_devuelve_nivel_e_historial`: también en `GET /tickets`.
 
-- [ ] T2 — R2, R3 y R9: subir y bajar de nivel con historial.
+- [x] T2 — R2, R3 y R9: subir y bajar de nivel con historial.
 
 ## T3 — R4, R6 y R7: rechazos por datos y niveles
 

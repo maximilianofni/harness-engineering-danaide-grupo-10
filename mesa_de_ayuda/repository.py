@@ -265,6 +265,29 @@ class SqlTicketRepository:
             # La clave de `cierres` es el ID del ticket (D8 de MDA-3).
             raise CierreDuplicado() from error
 
+    def add_escalamiento(
+        self,
+        ticket_id: UUID,
+        numero: int,
+        nivel_anterior: int,
+        nivel_nuevo: int,
+        motivo: str,
+        escalado_en: datetime,
+        usuario: str | None,
+    ) -> None:
+        with self._engine.begin() as conn:
+            conn.execute(
+                insert(escalamientos).values(
+                    ticket_id=ticket_id,
+                    numero=numero,
+                    nivel_anterior=nivel_anterior,
+                    nivel_nuevo=nivel_nuevo,
+                    motivo=motivo,
+                    escalado_en=escalado_en,
+                    usuario=usuario,
+                )
+            )
+
     def update_prioridad(self, ticket_id: UUID, prioridad: str, vence_en: datetime) -> None:
         with self._engine.begin() as conn:
             conn.execute(update(slas).where(slas.c.ticket_id == ticket_id).values(prioridad=prioridad, vence_en=vence_en))

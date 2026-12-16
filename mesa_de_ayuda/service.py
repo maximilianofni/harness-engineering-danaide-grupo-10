@@ -167,6 +167,14 @@ class TicketService:
         self._repository.update_prioridad(ticket.id, prioridad, self._vencimiento(ticket.creado_en, prioridad))
         return self._buscar(ticket.id)
 
+    def escalar(self, raw_id: str, nivel: int, motivo: str, usuario: str | None) -> Ticket:
+        ticket = self._existente(raw_id)
+        # El historial guarda el escalamiento con el usuario de la sesión (R3 y D8 de MDA-5).
+        self._repository.add_escalamiento(
+            ticket.id, len(ticket.escalamientos) + 1, ticket.nivel, nivel, motivo, self._reloj(), usuario
+        )
+        return self._buscar(ticket.id)
+
     def modificar_plazo(self, prioridad: str, horas: int) -> dict[str, int]:
         # Los vencimientos ya calculados no cambian: se guardan en cada ticket (R12 y D4 de MDA-4).
         self._repository.set_plazo(prioridad, horas)
