@@ -64,6 +64,17 @@ class UsuarioService:
             raise OperacionNoPermitida("El nombre de usuario ya existe") from None
         return self.get(data.usuario)
 
+    def desactivar(self, usuario: str) -> Usuario:
+        actual = self.get(usuario)
+        if not actual.activo:
+            raise OperacionNoPermitida("El usuario ya está desactivado")
+        # Siempre queda al menos un usuario de operaciones activo (R13 de MDA-4b).
+        if actual.rol == "operaciones" and self._repository.contar_activos("operaciones") <= 1:
+            raise OperacionNoPermitida("Es el último usuario de operaciones activo: no se puede desactivar")
+        # Sus sesiones abiertas dejan de valer, porque cada solicitud comprueba que siga activo (R4 y D3).
+        self._repository.desactivar(usuario)
+        return self.get(usuario)
+
     def list(self) -> list[Usuario]:
         return [Usuario(**fila) for fila in self._repository.list()]
 

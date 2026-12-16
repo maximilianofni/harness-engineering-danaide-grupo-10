@@ -175,6 +175,16 @@ class SqlUsuarioRepository:
             # El nombre de usuario es la clave de la tabla.
             raise UsuarioDuplicado() from error
 
+    def desactivar(self, usuario: str) -> None:
+        # Se marca como desactivado: el usuario no se borra (decisión del 2026-12-16).
+        with self._engine.begin() as conn:
+            conn.execute(update(usuarios).where(usuarios.c.usuario == usuario).values(activo=False))
+
+    def contar_activos(self, rol: str) -> int:
+        consulta = select(usuarios.c.usuario).where(usuarios.c.rol == rol, usuarios.c.activo.is_(True))
+        with self._engine.connect() as conn:
+            return len(conn.execute(consulta).all())
+
     def list(self) -> list[dict]:
         consulta = select(usuarios.c.usuario, usuarios.c.rol, usuarios.c.activo).order_by(usuarios.c.usuario)
         with self._engine.connect() as conn:

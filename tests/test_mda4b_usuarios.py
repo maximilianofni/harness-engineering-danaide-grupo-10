@@ -124,3 +124,95 @@ def test_r6_soporte_no_gestiona_usuarios_403(cliente_soporte):
     ]
 
     assert [response.status_code for response in respuestas] == [403, 403, 403]
+
+
+# T6 — R4, R12, R13, R14 y R2 (usuario desactivado)
+
+
+def _desactivar(cliente, usuario):
+    return cliente.post(f"/usuarios/{usuario}/desactivacion")
+
+
+def test_r12_desactivar_conserva_el_usuario_desactivado(cliente):
+    _alta(cliente)
+
+    response = _desactivar(cliente, "lucia")
+
+    assert response.status_code == 200
+    assert response.json() == {"usuario": "lucia", "rol": "soporte", "activo": False}
+    assert {"usuario": "lucia", "rol": "soporte", "activo": False} in cliente.get("/usuarios").json()
+
+
+def test_r2_usuario_desactivado_no_inicia_sesion(cliente):
+    _alta(cliente)
+    _desactivar(cliente, "lucia")
+    incorrecta = cliente.post("/sesiones", json={"usuario": "lucia", "contrasena": "otra-contrasena-1"})
+
+    response = cliente.post("/sesiones", json={"usuario": "lucia", "contrasena": NUEVA})
+
+    assert response.status_code == 401
+    assert response.json() == incorrecta.json()
+
+
+def test_r4_sesion_abierta_de_usuario_desactivado_devuelve_401(cliente, reloj, reloj_sesiones):
+    _alta(cliente)
+    de_lucia = con_sesion(create_app(reloj=reloj, reloj_sesiones=reloj_sesiones), "lucia", NUEVA)
+    assert de_lucia.get("/tickets").status_code == 200
+
+    _desactivar(cliente, "lucia")
+
+    assert de_lucia.get("/tickets").status_code == 401
+    assert de_lucia.post("/tickets", json={"titulo": "No debería", "prioridad": "alta"}).status_code == 401
+    assert cliente.get("/tickets").json() == []
+
+
+def test_r13_no_desactiva_al_ultimo_de_operaciones_409(cliente):
+    _alta(cliente, rol="soporte")
+
+    response = _desactivar(cliente, ADMIN)
+
+    assert response.status_code == 409
+    assert cliente.get(f"/usuarios/{ADMIN}").json()["activo"] is True
+
+
+def test_r13_desactiva_un_operaciones_si_queda_otro(cliente):
+    _alta(cliente, rol="operaciones")
+
+    response = _desactivar(cliente, ADMIN)
+
+    assert response.status_code == 200
+    assert response.json()["activo"] is False
+
+
+def test_r13_un_operaciones_desactivado_no_cuenta_como_activo(cliente, reloj, reloj_sesiones):
+    _alta(cliente, rol="operaciones")
+    _desactivar(cliente, "lucia")
+
+    assert _desactivar(cliente, ADMIN).status_code == 409
+
+
+def test_r12_desactivar_usuario_ya_desactivado_devuelve_409(cliente):
+    _alta(cliente)
+    _desactivar(cliente, "lucia")
+
+    assert _desactivar(cliente, "lucia").status_code == 409
+
+
+def test_r12_desactivar_usuario_inexistente_devuelve_404(cliente):
+    assert _desactivar(cliente, "nadie").status_code == 404
+
+
+def test_r12_soporte_no_desactiva_usuarios_403(cliente, cliente_soporte):
+    _alta(cliente)
+
+    assert _desactivar(cliente_soporte, "lucia").status_code == 403
+    assert cliente.get("/usuarios/lucia").json()["activo"] is True
+
+
+def test_r14_borrar_usuario_devuelve_405_y_lo_conserva(cliente):
+    _alta(cliente)
+
+    response = cliente.delete("/usuarios/lucia")
+
+    assert response.status_code == 405
+    assert cliente.get("/usuarios/lucia").status_code == 200

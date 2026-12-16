@@ -103,7 +103,7 @@ Estimaciones en horas, de referencia.
   - `test_r12_desactivar_usuario_inexistente_devuelve_404`.
   - `test_r14_borrar_usuario_devuelve_405_y_lo_conserva`.
 
-- [ ] T6 — R4, R12, R13 y R14: desactivar, no borrar.
+- [x] T6 — R4, R12, R13 y R14: desactivar, no borrar. RED: 8 de 10 tests fallaban, la ruta de desactivación no existía. Pasaban antes de tiempo `test_r12_desactivar_usuario_inexistente_devuelve_404` (404 por ruta inexistente) y `test_r14_borrar_usuario_devuelve_405_y_lo_conserva` (desde T5 la ruta `/usuarios/{usuario}` existe sin `DELETE`). R2 y R4 para usuarios desactivados ya estaban resueltos en T2 y T3 (se comprueba `activo` al iniciar sesión y en cada solicitud); sus tests fallaban solo porque no se podía desactivar. GREEN: 171 passed. Se sumaron `test_r13_un_operaciones_desactivado_no_cuenta_como_activo` y `test_r12_soporte_no_desactiva_usuarios_403`.
 
 ## T7 — Trazabilidad, cobertura y PR
 

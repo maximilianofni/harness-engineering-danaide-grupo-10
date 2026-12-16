@@ -34,3 +34,8 @@ def listar_usuarios(request: Request) -> list[Usuario]:
 @router_gestion.get("/usuarios/{usuario}", response_model=Usuario)
 def obtener_usuario(usuario: str, request: Request) -> Usuario:
     return get_usuario_service(request).get(usuario)
+
+
+@router_gestion.post("/usuarios/{usuario}/desactivacion", response_model=Usuario)
+def desactivar_usuario(usuario: str, request: Request) -> Usuario:
+    return get_usuario_service(request).desactivar(usuario)
