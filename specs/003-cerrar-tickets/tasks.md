@@ -16,7 +16,7 @@ Estimaciones en horas, de referencia.
   - `test_config_sin_motivos_devuelve_lista_vacia`.
   - `test_r9_ticket_nuevo_esta_abierto_y_sin_cierre`.
 
-- [ ] T1 — Base: lista de motivos y formato del ticket.
+- [x] T1 — Base: lista de motivos y formato del ticket. RED: faltaban `motivos_cierre` en la configuración y `estado` y `cierre` en el ticket. GREEN: 54 passed.
 
 ## T2 — R1, R2 y R9: cerrar un ticket
 

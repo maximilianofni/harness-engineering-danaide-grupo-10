@@ -119,4 +119,6 @@ def _a_ticket(fila: dict) -> Ticket:
     historial = fila["asignaciones"]
     # El responsable actual es el de la última asignación (D4 de MDA-2).
     responsable = historial[-1]["responsable"] if historial else None
-    return Ticket(**fila, responsable=responsable)
+    # Un ticket está cerrado si tiene un cierre registrado (D4 de MDA-3).
+    estado = "cerrado" if fila["cierre"] else "abierto"
+    return Ticket(**fila, responsable=responsable, estado=estado)

@@ -3,6 +3,8 @@
 from datetime import datetime
 from uuid import UUID
 
+from typing import Literal
+
 from pydantic import BaseModel, Field, field_validator
 
 
@@ -30,6 +32,12 @@ class Respuesta(BaseModel):
     editado_en: datetime | None = None
 
 
+class Cierre(BaseModel):
+    motivo: str
+    comentario: str | None = None
+    cerrado_en: datetime
+
+
 class Ticket(BaseModel):
     id: UUID
     titulo: str
@@ -38,6 +46,9 @@ class Ticket(BaseModel):
     responsable: str | None = None
     asignaciones: list[Asignacion] = []
     respuesta: Respuesta | None = None
+    # MDA-3. El estado se deduce del cierre (D4 de MDA-3).
+    estado: Literal["abierto", "cerrado"] = "abierto"
+    cierre: Cierre | None = None
 
 
 class AsignacionCreate(BaseModel):

@@ -12,6 +12,7 @@ class Settings:
     env: str
     database_url: str
     responsables: tuple[str, ...]
+    motivos_cierre: tuple[str, ...]
 
 
 def load_settings() -> Settings:
@@ -19,6 +20,8 @@ def load_settings() -> Settings:
         env=os.environ.get("MESA_DE_AYUDA_ENV", "development"),
         database_url=os.environ.get("DATABASE_URL", DATABASE_URL_POR_DEFECTO),
         responsables=_leer_lista(os.environ.get("MESA_DE_AYUDA_RESPONSABLES", "")),
+        # Lista de motivos de cierre (D1 de MDA-3).
+        motivos_cierre=_leer_lista(os.environ.get("MESA_DE_AYUDA_MOTIVOS_CIERRE", "")),
     )
 
 

@@ -64,6 +64,17 @@ respuestas = Table(
     Column("editado_en", DateTime(timezone=True), nullable=True),
 )
 
+# MDA-3. Tabla nueva: las tablas anteriores no cambian, así que no hacen falta migraciones.
+cierres = Table(
+    "cierres",
+    metadata,
+    # El ID del ticket es la clave: un solo cierre por ticket (D8 de MDA-3).
+    Column("ticket_id", Uuid, ForeignKey("tickets.id"), primary_key=True),
+    Column("motivo", Text, nullable=False),
+    Column("comentario", Text, nullable=True),
+    Column("cerrado_en", DateTime(timezone=True), nullable=False),
+)
+
 
 def crear_engine(database_url: str) -> Engine:
     engine = create_engine(database_url)
@@ -118,7 +129,7 @@ class SqlTicketRepository:
             return self._completar(conn, [dict(fila) for fila in filas])
 
     def _completar(self, conn, filas: list[dict]) -> list[dict]:
-        """Agrega a cada ticket su historial de asignaciones y su respuesta."""
+        """Agrega a cada ticket su historial de asignaciones, su respuesta y su cierre."""
         ids = [fila["id"] for fila in filas]
         if not ids:
             return filas
@@ -143,9 +154,19 @@ class SqlTicketRepository:
                 "editado_en": _utc(respuesta["editado_en"]),
             }
 
+        cierre_de: dict[UUID, dict] = {}
+        consulta = select(cierres).where(cierres.c.ticket_id.in_(ids))
+        for cierre in conn.execute(consulta).mappings():
+            cierre_de[cierre["ticket_id"]] = {
+                "motivo": cierre["motivo"],
+                "comentario": cierre["comentario"],
+                "cerrado_en": _utc(cierre["cerrado_en"]),
+            }
+
         for fila in filas:
             fila["asignaciones"] = historial[fila["id"]]
             fila["respuesta"] = respuesta_de.get(fila["id"])
+            fila["cierre"] = cierre_de.get(fila["id"])
         return filas
 
 
