@@ -66,7 +66,7 @@ Estimaciones en horas, de referencia.
   - `test_r7_operaciones_modifica_plazos`.
 - **Nota.** Para tener un usuario de soporte, T4 lo crea directamente en la base; el alta por la API llega en T5.
 
-- [ ] T4 — R5, R6 y R7: permisos por rol.
+- [x] T4 — R5, R6 y R7: permisos por rol. RED: soporte podía modificar plazos. Los tests de R5 y R7 pasaban desde T3, porque toda sesión válida podía operar tickets: son de caracterización. GREEN: 143 passed. `test_r6_soporte_no_gestiona_usuarios_403` pasa a T5, porque las rutas de usuarios todavía no existen. Se sumó `test_r7_operaciones_opera_tickets`.
 
 ## T5 — R8 a R11 y R15: alta y consulta de usuarios
 

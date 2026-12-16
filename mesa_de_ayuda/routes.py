@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 
-from mesa_de_ayuda.permisos import usuario_actual
+from mesa_de_ayuda.permisos import solo_operaciones, usuario_actual
 
 from mesa_de_ayuda.schemas import (
     AsignacionCreate,
@@ -72,6 +72,6 @@ def consultar_plazos(request: Request) -> dict[str, int]:
     return get_service(request).plazos()
 
 
-@router.put("/configuracion/plazos/{prioridad}")
+@router.put("/configuracion/plazos/{prioridad}", dependencies=[Depends(solo_operaciones)])
 def modificar_plazo(prioridad: Prioridad, data: PlazoUpdate, request: Request) -> dict[str, int]:
     return get_service(request).modificar_plazo(prioridad, data.horas)

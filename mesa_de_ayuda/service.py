@@ -47,6 +47,15 @@ class SesionInvalida(ErrorDeNegocio):
         super().__init__("Sesión inválida o vencida: iniciá sesión")
 
 
+class PermisoDenegado(ErrorDeNegocio):
+    """El rol de la sesión no permite la operación (R6 de MDA-4b)."""
+
+    status_code = 403
+
+    def __init__(self) -> None:
+        super().__init__("Tu rol no permite esta operación")
+
+
 class DatosInvalidos(ErrorDeNegocio):
     status_code = 422
 

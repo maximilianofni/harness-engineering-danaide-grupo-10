@@ -23,6 +23,8 @@ RESPONSABLES = "ana,bruno,carla"
 MOTIVOS_CIERRE = "resuelto,duplicado,fuera de alcance"
 ADMIN = "sofia"
 CONTRASENA_ADMIN = "contrasena-de-prueba-1"
+SOPORTE = "martin"
+CONTRASENA_SOPORTE = "contrasena-de-prueba-2"
 INICIO = datetime(2026, 12, 15, 13, 0, tzinfo=timezone.utc)
 
 
@@ -88,3 +90,18 @@ def cliente(reloj, reloj_sesiones, monkeypatch) -> TestClient:
     monkeypatch.setenv("MESA_DE_AYUDA_RESPONSABLES", RESPONSABLES)
     monkeypatch.setenv("MESA_DE_AYUDA_MOTIVOS_CIERRE", MOTIVOS_CIERRE)
     return con_sesion(create_app(reloj=reloj, reloj_sesiones=reloj_sesiones))
+
+
+@pytest.fixture
+def cliente_soporte(cliente, base_sqlite_temporal, reloj, reloj_sesiones) -> TestClient:
+    """Cliente con sesión de un usuario de soporte, sobre la misma base que `cliente`.
+
+    El usuario se guarda directo en la base, sin pasar por la API de usuarios.
+    """
+    from mesa_de_ayuda.repository import SqlUsuarioRepository, crear_engine
+    from mesa_de_ayuda.seguridad import cifrar_contrasena
+
+    SqlUsuarioRepository(crear_engine(base_sqlite_temporal)).add(
+        SOPORTE, cifrar_contrasena(CONTRASENA_SOPORTE), "soporte"
+    )
+    return con_sesion(create_app(reloj=reloj, reloj_sesiones=reloj_sesiones), SOPORTE, CONTRASENA_SOPORTE)
