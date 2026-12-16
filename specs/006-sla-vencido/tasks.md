@@ -67,7 +67,7 @@ Estimaciones en horas, de referencia.
   - `test_r6_escalado_a_mano_antes_de_vencer_escala_igual_al_vencer`: un escalamiento manual no cuenta como automático.
   - `test_r6_choque_con_escalamiento_manual_se_saltea_sin_error`: con un repositorio que simula la carrera; los demás tickets se escalan igual.
 
-- [ ] T4 — R6: una sola vez.
+- [x] T4 — R6: una sola vez.
 
 ## T5 — R8: revisor periódico
 

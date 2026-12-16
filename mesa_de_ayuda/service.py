@@ -212,10 +212,23 @@ class TicketService:
             # En nivel 3 solo queda la marca: no hay nivel 4 (R7 de MDA-6).
             if not ticket.vencido or ticket.respuesta is not None or ticket.nivel >= NIVEL_MAXIMO:
                 continue
-            # Sin usuario: lo escala el sistema (R5 de MDA-6, D8 de MDA-5).
-            self._repository.add_escalamiento(
-                ticket.id, len(ticket.escalamientos) + 1, ticket.nivel, ticket.nivel + 1, MOTIVO_SLA_VENCIDO, ahora, None
-            )
+            # Una sola vez: un escalamiento sin usuario es uno automático (R6 y D4 de MDA-6).
+            if any(escalamiento.usuario is None for escalamiento in ticket.escalamientos):
+                continue
+            try:
+                # Sin usuario: lo escala el sistema (R5 de MDA-6, D8 de MDA-5).
+                self._repository.add_escalamiento(
+                    ticket.id,
+                    len(ticket.escalamientos) + 1,
+                    ticket.nivel,
+                    ticket.nivel + 1,
+                    MOTIVO_SLA_VENCIDO,
+                    ahora,
+                    None,
+                )
+            except EscalamientoDuplicado:
+                # Una persona lo escaló al mismo tiempo: la revisión siguiente lo vuelve a evaluar (D7 de MDA-6).
+                continue
             escalados += 1
         return escalados
 
