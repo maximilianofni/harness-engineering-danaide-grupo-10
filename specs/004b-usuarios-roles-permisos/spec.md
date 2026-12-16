@@ -84,11 +84,9 @@ Origen: necesidad surgida en [MDA-4](../004-sla-por-prioridad/spec.md), sección
 - La lista de responsables de MDA-2 queda como está.
 - Quién hizo cada acción se registra en la historia de auditoría.
 
-### Propuestas a confirmar
-
-- **No se puede desactivar al último usuario de operaciones activo** (R13). Si no, nadie podría volver a gestionar usuarios ni plazos.
-- **Un usuario desactivado pierde también las sesiones que ya tenía** (R4). Si no, podría seguir usando el sistema hasta 12 horas después de su baja.
-- **El rechazo del inicio de sesión no dice qué dato falló** (R2). Así no se puede averiguar qué nombres de usuario existen.
+- No se puede desactivar al último usuario de operaciones activo: si no, nadie podría volver a gestionar usuarios ni plazos. Criterio R13. Confirmado el 2026-12-16.
+- Un usuario desactivado pierde también las sesiones que ya tenía. Criterio R4. Confirmado el 2026-12-16.
+- El rechazo del inicio de sesión no dice qué dato falló, para no revelar qué nombres de usuario existen. Criterio R2. Confirmado el 2026-12-16.
 
 ### Preguntas abiertas
 
