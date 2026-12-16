@@ -20,6 +20,7 @@ from sqlalchemy import (
     Text,
     Uuid,
     create_engine,
+    delete,
     insert,
     select,
     update,
@@ -167,6 +168,12 @@ class SqlTicketRepository:
     def update_prioridad(self, ticket_id: UUID, prioridad: str, vence_en: datetime) -> None:
         with self._engine.begin() as conn:
             conn.execute(update(slas).where(slas.c.ticket_id == ticket_id).values(prioridad=prioridad, vence_en=vence_en))
+
+    def set_plazo(self, prioridad: str, horas: int) -> None:
+        # Reemplaza el plazo guardado de la prioridad, si lo había (D3 de MDA-4).
+        with self._engine.begin() as conn:
+            conn.execute(delete(plazos).where(plazos.c.prioridad == prioridad))
+            conn.execute(insert(plazos).values(prioridad=prioridad, horas=horas))
 
     def get_plazos(self) -> dict[str, int]:
         with self._engine.connect() as conn:

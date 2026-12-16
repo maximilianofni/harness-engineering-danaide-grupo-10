@@ -95,7 +95,7 @@ Estimaciones en horas, de referencia.
   - `test_r11_horas_invalidas_devuelven_422_sin_cambios`: `0`, `-1`, `2.5` y `"6"` (D5).
   - `test_r12_modificar_plazo_no_cambia_vencimientos_existentes`.
 
-- [ ] T6 — R10, R11 y R12: modificar un plazo.
+- [x] T6 — R10, R11 y R12: modificar un plazo. RED: 12 de 13 tests fallaban, la ruta no existía (405). `test_r12_modificar_plazo_no_cambia_vencimientos_existentes` pasaba antes de tiempo, porque la modificación no se podía hacer; desde T6 pasa porque el vencimiento queda guardado en el ticket (D4). GREEN: 117 passed. Se sumaron `test_r10_modificar_dos_veces_deja_el_ultimo` y los casos `null` y `true` en las horas inválidas.
 
 ## T7 — Trazabilidad, cobertura y PR
 

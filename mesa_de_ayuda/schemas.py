@@ -65,6 +65,11 @@ class AsignacionCreate(BaseModel):
     responsable: str
 
 
+class PlazoUpdate(BaseModel):
+    # D5 de MDA-4: entero mayor que cero, sin conversiones (ni texto, ni decimales, ni booleanos).
+    horas: int = Field(gt=0, strict=True)
+
+
 class PrioridadUpdate(BaseModel):
     prioridad: Prioridad
 

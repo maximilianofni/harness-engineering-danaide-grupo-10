@@ -5,6 +5,8 @@ from fastapi import APIRouter, HTTPException, Request, status
 from mesa_de_ayuda.schemas import (
     AsignacionCreate,
     CierreCreate,
+    PlazoUpdate,
+    Prioridad,
     PrioridadUpdate,
     RespuestaCreate,
     Ticket,
@@ -65,3 +67,8 @@ def cambiar_prioridad(ticket_id: str, data: PrioridadUpdate, request: Request) -
 @router.get("/configuracion/plazos")
 def consultar_plazos(request: Request) -> dict[str, int]:
     return get_service(request).plazos()
+
+
+@router.put("/configuracion/plazos/{prioridad}")
+def modificar_plazo(prioridad: Prioridad, data: PlazoUpdate, request: Request) -> dict[str, int]:
+    return get_service(request).modificar_plazo(prioridad, data.horas)

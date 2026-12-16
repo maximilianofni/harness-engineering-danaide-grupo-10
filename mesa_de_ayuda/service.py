@@ -137,6 +137,11 @@ class TicketService:
         self._repository.update_prioridad(ticket.id, prioridad, self._vencimiento(ticket.creado_en, prioridad))
         return self._buscar(ticket.id)
 
+    def modificar_plazo(self, prioridad: str, horas: int) -> dict[str, int]:
+        # Los vencimientos ya calculados no cambian: se guardan en cada ticket (R12 y D4 de MDA-4).
+        self._repository.set_plazo(prioridad, horas)
+        return self.plazos()
+
     def plazos(self) -> dict[str, int]:
         # Plazo vigente: el modificado en la configuración o, si no hay, el por defecto (D3 de MDA-4).
         return {**self._plazos_por_defecto, **self._repository.get_plazos()}
