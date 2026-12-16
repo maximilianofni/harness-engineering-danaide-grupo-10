@@ -77,7 +77,7 @@ Estimaciones en horas, de referencia.
   - `test_r5_cambiar_prioridad_de_ticket_cerrado_devuelve_409`.
   - `test_ticket_anterior_a_mda4_devuelve_nulos_y_no_cambia_prioridad`: D8.
 
-- [ ] T5 — R5: no cambiar la prioridad después de responder.
+- [x] T5 — R5: no cambiar la prioridad después de responder. RED: el cambio se aceptaba en tickets respondidos y cerrados, y en un ticket anterior a MDA-4 daba un error interno. GREEN: 104 passed.
 
 ## T6 — R10, R11 y R12: modificar un plazo
 

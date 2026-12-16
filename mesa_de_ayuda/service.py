@@ -127,6 +127,12 @@ class TicketService:
 
     def cambiar_prioridad(self, raw_id: str, prioridad: str) -> Ticket:
         ticket = self._existente(raw_id)
+        # La prioridad se cambia solo mientras no haya respuesta (decisión del 2026-12-16).
+        if ticket.respuesta is not None:
+            raise OperacionNoPermitida("El ticket ya tiene respuesta: no se puede cambiar la prioridad")
+        # Sin fecha de creación no hay desde dónde calcular el vencimiento (D8 de MDA-4).
+        if ticket.creado_en is None:
+            raise OperacionNoPermitida("El ticket es anterior a MDA-4: no tiene fecha de creación")
         # El vencimiento se recalcula desde la creación con el plazo vigente (R4 de MDA-4).
         self._repository.update_prioridad(ticket.id, prioridad, self._vencimiento(ticket.creado_en, prioridad))
         return self._buscar(ticket.id)

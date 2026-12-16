@@ -75,3 +75,55 @@ def test_r7_cambiar_a_prioridad_fuera_de_la_lista_devuelve_422_sin_cambios(clien
 
     assert response.status_code == 422
     assert cliente.get(f"/tickets/{ticket_id}").json() == antes
+
+
+# T5 — R5 y tickets anteriores a MDA-4
+
+
+def _crear_respondido(cliente) -> str:
+    ticket_id = _crear(cliente)
+    cliente.post(f"/tickets/{ticket_id}/asignacion", json={"responsable": "ana"})
+    cliente.post(f"/tickets/{ticket_id}/respuesta", json={"contenido": "Liberé espacio"})
+    return ticket_id
+
+
+def test_r5_cambiar_prioridad_de_ticket_respondido_devuelve_409_sin_cambios(cliente):
+    ticket_id = _crear_respondido(cliente)
+    antes = cliente.get(f"/tickets/{ticket_id}").json()
+
+    response = _cambiar(cliente, ticket_id, prioridad="critica")
+
+    assert response.status_code == 409
+    assert cliente.get(f"/tickets/{ticket_id}").json() == antes
+
+
+def test_r5_cambiar_prioridad_de_ticket_cerrado_devuelve_409(cliente):
+    ticket_id = _crear_respondido(cliente)
+    cliente.post(f"/tickets/{ticket_id}/cierre", json={"motivo": "resuelto"})
+    antes = cliente.get(f"/tickets/{ticket_id}").json()
+
+    response = _cambiar(cliente, ticket_id, prioridad="critica")
+
+    assert response.status_code == 409
+    assert cliente.get(f"/tickets/{ticket_id}").json() == antes
+
+
+def test_ticket_anterior_a_mda4_devuelve_nulos_y_no_cambia_prioridad(cliente, base_sqlite_temporal):
+    # D8 de MDA-4: un ticket guardado sin SLA, como los creados antes de MDA-4.
+    from uuid import uuid4
+
+    from sqlalchemy import insert
+
+    from mesa_de_ayuda.repository import crear_engine, tickets
+
+    ticket_id = uuid4()
+    with crear_engine(base_sqlite_temporal).begin() as conn:
+        conn.execute(insert(tickets).values(id=ticket_id, titulo="Ticket viejo", descripcion=None))
+
+    ticket = cliente.get(f"/tickets/{ticket_id}").json()
+    assert (ticket["prioridad"], ticket["creado_en"], ticket["vence_en"]) == (None, None, None)
+
+    response = _cambiar(cliente, str(ticket_id), prioridad="alta")
+
+    assert response.status_code == 409
+    assert cliente.get(f"/tickets/{ticket_id}").json() == ticket
