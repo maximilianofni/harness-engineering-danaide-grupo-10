@@ -106,4 +106,4 @@ Estimaciones en horas, de referencia.
 - **Crítica.** No.
 - **Casos de prueba.** No aplica. Verificación: la suite completa en verde y la tabla con todos los criterios cubiertos.
 
-- [ ] T7 — Trazabilidad, cobertura y PR.
+- [x] T7 — Trazabilidad, cobertura y PR. 117 passed, cobertura 100%. Ver [pr.md](pr.md).

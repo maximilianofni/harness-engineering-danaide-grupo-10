@@ -45,7 +45,7 @@ R1 corresponde a la historia de crear. R2 y R3 corresponden a consultar: obtener
 - Asignar tickets. Historia MDA-2.
 - Responder tickets. Historia MDA-2.
 - Cerrar tickets. Historia MDA-3.
-- Prioridad y vencimientos. Historia MDA-4.
+- Prioridad y vencimientos. Historia MDA-4. **Nota posterior:** desde [MDA-4](../004-sla-por-prioridad/spec.md) (R2) la prioridad es obligatoria al crear un ticket, y crear sin prioridad se rechaza.
 - Escalar tickets. Historia MDA-5.
 - Marcar SLA vencidos. Historia MDA-6.
 - Generar reportes operativos. Historia MDA-7.

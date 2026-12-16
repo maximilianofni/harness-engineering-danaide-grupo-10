@@ -97,4 +97,8 @@ Origen: [MDA-4 SLA por prioridad](../../README.md#mda-4-sla-por-prioridad). Los 
 - Cambiar la prioridad: criterios R4 a R7.
 - Configuración de plazos: criterios R8 a R12.
 - Consultar prioridad y vencimiento: criterio R13.
-- Tests: cada `R<n>` tendrá al menos un test. Se enlazan al implementar.
+- Tests: cada `R<n>` tiene al menos un test. Detalle en [pr.md](pr.md#trazabilidad).
+  - R1 a R3 y R13: [tests/test_mda4_prioridad.py](../../tests/test_mda4_prioridad.py).
+  - R4 a R7: [tests/test_mda4_cambiar_prioridad.py](../../tests/test_mda4_cambiar_prioridad.py).
+  - R8 y R9: [tests/test_mda4_t1_base.py](../../tests/test_mda4_t1_base.py).
+  - R10 a R12: [tests/test_mda4_plazos.py](../../tests/test_mda4_plazos.py).
