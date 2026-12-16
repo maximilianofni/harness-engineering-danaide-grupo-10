@@ -79,10 +79,8 @@ Origen: [MDA-4 SLA por prioridad](../../README.md#mda-4-sla-por-prioridad). Los 
 - La prioridad es obligatoria al crear un ticket. Criterio R2. **Cambia MDA-1:** crear un ticket sin prioridad pasa a rechazarse.
 - La prioridad se puede cambiar mientras el ticket no tenga respuesta, y el vencimiento se recalcula desde la creación. Criterios R4 y R5. Un ticket cerrado siempre tiene respuesta, así que tampoco se le cambia la prioridad.
 
-### Propuestas a confirmar
-
-- **Al modificar un plazo, los tickets existentes conservan su vencimiento** (R12). El nuevo plazo se usa para los tickets que se crean o cambian de prioridad después. La alternativa es recalcular todos los tickets abiertos.
-- **La prioridad se cambia solo mientras el ticket no tiene respuesta** (R5). Después de responder, el plazo ya se cumplió o venció, y cambiarlo no tendría efecto.
+- Al modificar un plazo, los tickets existentes conservan su vencimiento. El nuevo plazo se usa para los tickets que se crean o cambian de prioridad después. Criterio R12. Confirmado el 2026-12-16.
+- La prioridad se cambia solo mientras el ticket no tiene respuesta: después de responder, el plazo ya se cumplió o venció. Criterio R5. Confirmado el 2026-12-16.
 
 ### Preguntas abiertas
 
