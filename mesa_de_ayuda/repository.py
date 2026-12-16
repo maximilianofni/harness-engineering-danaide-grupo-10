@@ -116,6 +116,12 @@ class SqlTicketRepository:
                 .values(contenido=contenido, editado_en=editado_en)
             )
 
+    def add_cierre(self, ticket_id: UUID, motivo: str, comentario: str | None, cerrado_en: datetime) -> None:
+        with self._engine.begin() as conn:
+            conn.execute(
+                insert(cierres).values(ticket_id=ticket_id, motivo=motivo, comentario=comentario, cerrado_en=cerrado_en)
+            )
+
     def get(self, ticket_id: UUID) -> dict | None:
         with self._engine.connect() as conn:
             fila = conn.execute(_seleccionar_tickets().where(tickets.c.id == ticket_id)).mappings().first()

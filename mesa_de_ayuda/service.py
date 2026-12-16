@@ -44,10 +44,12 @@ class TicketService:
         repository: SqlTicketRepository,
         responsables: tuple[str, ...],
         reloj: Callable[[], datetime],
+        motivos_cierre: tuple[str, ...] = (),
     ) -> None:
         self._repository = repository
         self._responsables = responsables
         self._reloj = reloj
+        self._motivos_cierre = motivos_cierre
 
     def create(self, data: TicketCreate) -> Ticket:
         ticket_id = uuid4()
@@ -94,6 +96,11 @@ class TicketService:
             raise RespuestaNoEncontrada()
         # En MDA-2 todo ticket está abierto. El rechazo tras el cierre se agrega en MDA-3.
         self._repository.update_respuesta(ticket.id, contenido, self._reloj())
+        return self._buscar(ticket.id)
+
+    def cerrar(self, raw_id: str, motivo: str, comentario: str | None) -> Ticket:
+        ticket = self._existente(raw_id)
+        self._repository.add_cierre(ticket.id, motivo, comentario, self._reloj())
         return self._buscar(ticket.id)
 
     def _existente(self, raw_id: str) -> Ticket:

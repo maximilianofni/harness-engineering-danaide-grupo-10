@@ -4,7 +4,8 @@ Cada test usa su propia base SQLite en un directorio temporal (constitución:
 SQLite para tests). Así cada `create_app()` arranca sin tickets.
 
 Para MDA-2: `reloj` da horas UTC fijas que avanzan un minuto por uso (D3 de
-MDA-2) y `cliente` es una app con los responsables sintéticos ana, bruno y carla.
+MDA-2) y `cliente` es una app con los responsables sintéticos ana, bruno y carla
+y, desde MDA-3, con los motivos de cierre resuelto, duplicado y fuera de alcance.
 """
 
 from datetime import datetime, timedelta, timezone
@@ -15,6 +16,7 @@ from fastapi.testclient import TestClient
 from mesa_de_ayuda.app import create_app
 
 RESPONSABLES = "ana,bruno,carla"
+MOTIVOS_CIERRE = "resuelto,duplicado,fuera de alcance"
 INICIO = datetime(2026, 12, 15, 13, 0, tzinfo=timezone.utc)
 
 
@@ -48,4 +50,5 @@ def reloj() -> RelojDePrueba:
 @pytest.fixture
 def cliente(reloj, monkeypatch) -> TestClient:
     monkeypatch.setenv("MESA_DE_AYUDA_RESPONSABLES", RESPONSABLES)
+    monkeypatch.setenv("MESA_DE_AYUDA_MOTIVOS_CIERRE", MOTIVOS_CIERRE)
     return TestClient(create_app(reloj=reloj))

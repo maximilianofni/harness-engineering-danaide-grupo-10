@@ -55,6 +55,19 @@ class AsignacionCreate(BaseModel):
     responsable: str
 
 
+class CierreCreate(BaseModel):
+    motivo: str
+    comentario: str | None = None
+
+    @field_validator("comentario")
+    @classmethod
+    def comentario_en_blanco_es_sin_comentario(cls, comentario: str | None) -> str | None:
+        # D3 de MDA-3: un comentario vacío o de solo espacios se guarda como null.
+        if comentario is None or not comentario.strip():
+            return None
+        return comentario
+
+
 class RespuestaCreate(BaseModel):
     contenido: str
 

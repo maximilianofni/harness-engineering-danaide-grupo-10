@@ -24,6 +24,7 @@ def create_app(reloj: Callable[[], datetime] = reloj_utc) -> FastAPI:
         SqlTicketRepository(crear_engine(settings.database_url)),
         responsables=settings.responsables,
         reloj=reloj,
+        motivos_cierre=settings.motivos_cierre,
     )
     app.include_router(router)
     app.add_exception_handler(ErrorDeNegocio, _responder_error_de_negocio)

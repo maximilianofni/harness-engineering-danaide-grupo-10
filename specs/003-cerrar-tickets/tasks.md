@@ -32,7 +32,7 @@ Estimaciones en horas, de referencia.
   - `test_r2_cierre_registra_fecha_y_hora`: `cierre.cerrado_en` es la hora del reloj de prueba.
   - `test_r9_obtener_devuelve_estado_y_cierre`: `GET /tickets/{id}` devuelve lo mismo después de cerrar.
 
-- [ ] T2 — R1, R2 y R9: cerrar un ticket.
+- [x] T2 — R1, R2 y R9: cerrar un ticket. RED: 404, la ruta no existía. GREEN: 59 passed. Los rechazos quedan para T3 y T4.
 
 ## T3 — R3, R5 y R6: rechazos del cierre
 
