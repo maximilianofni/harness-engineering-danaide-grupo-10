@@ -17,6 +17,8 @@ from mesa_de_ayuda.app import create_app
 
 RESPONSABLES = "ana,bruno,carla"
 MOTIVOS_CIERRE = "resuelto,duplicado,fuera de alcance"
+ADMIN = "sofia"
+CONTRASENA_ADMIN = "contrasena-de-prueba-1"
 INICIO = datetime(2026, 12, 15, 13, 0, tzinfo=timezone.utc)
 
 
@@ -24,6 +26,9 @@ INICIO = datetime(2026, 12, 15, 13, 0, tzinfo=timezone.utc)
 def base_sqlite_temporal(tmp_path, monkeypatch):
     url = f"sqlite:///{(tmp_path / 'mesa_de_ayuda.db').as_posix()}"
     monkeypatch.setenv("DATABASE_URL", url)
+    # MDA-4b. Primer usuario de operaciones, sintético (D4 de MDA-4b).
+    monkeypatch.setenv("MESA_DE_AYUDA_ADMIN_USUARIO", ADMIN)
+    monkeypatch.setenv("MESA_DE_AYUDA_ADMIN_CONTRASENA", CONTRASENA_ADMIN)
     return url
 
 

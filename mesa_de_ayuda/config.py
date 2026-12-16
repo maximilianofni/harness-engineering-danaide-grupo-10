@@ -20,6 +20,9 @@ class Settings:
     responsables: tuple[str, ...]
     motivos_cierre: tuple[str, ...]
     plazos_por_defecto: dict[str, int]
+    admin_usuario: str | None
+    admin_contrasena: str | None
+    horas_sesion: int
 
 
 def load_settings() -> Settings:
@@ -31,6 +34,11 @@ def load_settings() -> Settings:
         motivos_cierre=_leer_lista(os.environ.get("MESA_DE_AYUDA_MOTIVOS_CIERRE", "")),
         # Plazos por defecto de cada prioridad (D2 de MDA-4).
         plazos_por_defecto=_leer_plazos(os.environ.get("MESA_DE_AYUDA_PLAZOS_POR_DEFECTO", "")),
+        # Primer usuario de operaciones (D4 de MDA-4b). Solo se usa si no hay usuarios.
+        admin_usuario=os.environ.get("MESA_DE_AYUDA_ADMIN_USUARIO"),
+        admin_contrasena=os.environ.get("MESA_DE_AYUDA_ADMIN_CONTRASENA"),
+        # Duración de la sesión en horas (D7 de MDA-4b, decisión del 2026-12-16).
+        horas_sesion=int(os.environ.get("MESA_DE_AYUDA_HORAS_SESION", "12")),
     )
 
 

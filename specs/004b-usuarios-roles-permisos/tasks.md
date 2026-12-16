@@ -19,7 +19,7 @@ Estimaciones en horas, de referencia.
   - `test_r11_la_contrasena_se_guarda_cifrada`: en la base no figura la contraseña.
   - `test_config_horas_de_sesion_por_defecto_son_12`.
 
-- [ ] T1 — Base: usuarios, contraseñas cifradas y primer usuario.
+- [x] T1 — Base: usuarios, contraseñas cifradas y primer usuario. RED: no existían la tabla `usuarios`, el módulo `seguridad` ni `horas_sesion` en la configuración. GREEN: 128 passed. Se sumaron `test_r16_con_usuarios_ya_no_necesita_las_variables`, `test_r16_nombre_inicial_invalido_no_arranca`, `test_r11_misma_contrasena_da_cifrados_distintos` y `test_config_lee_horas_de_sesion_del_entorno`.
 
 ## T2 — R1 y R2: iniciar sesión
 

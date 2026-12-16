@@ -7,21 +7,30 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from mesa_de_ayuda.config import load_settings
-from mesa_de_ayuda.repository import SqlTicketRepository, crear_engine
+from mesa_de_ayuda.repository import SqlTicketRepository, SqlUsuarioRepository, crear_engine
 from mesa_de_ayuda.routes import router
 from mesa_de_ayuda.service import ErrorDeNegocio, TicketService
+from mesa_de_ayuda.usuarios import UsuarioService
 
 
 def reloj_utc() -> datetime:
     return datetime.now(timezone.utc)
 
 
-def create_app(reloj: Callable[[], datetime] = reloj_utc) -> FastAPI:
-    # El reloj se puede reemplazar en los tests (D3 de MDA-2).
+def create_app(
+    reloj: Callable[[], datetime] = reloj_utc,
+    reloj_sesiones: Callable[[], datetime] = reloj_utc,
+) -> FastAPI:
+    # Los relojes se pueden reemplazar en los tests (D3 de MDA-2 y D8 de MDA-4b).
     settings = load_settings()
+    engine = crear_engine(settings.database_url)
+    usuario_service = UsuarioService(SqlUsuarioRepository(engine), settings.horas_sesion, reloj_sesiones)
+    usuario_service.asegurar_primer_usuario(settings.admin_usuario, settings.admin_contrasena)
+
     app = FastAPI(title="Mesa de Ayuda")
+    app.state.usuario_service = usuario_service
     app.state.ticket_service = TicketService(
-        SqlTicketRepository(crear_engine(settings.database_url)),
+        SqlTicketRepository(engine),
         responsables=settings.responsables,
         reloj=reloj,
         motivos_cierre=settings.motivos_cierre,

@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 from uuid import UUID
 
 from sqlalchemy import (
+    Boolean,
     Column,
     DateTime,
     ForeignKey,
@@ -106,6 +107,43 @@ plazos = Table(
     Column("prioridad", Text, primary_key=True),
     Column("horas", Integer, nullable=False),
 )
+
+
+# MDA-4b. Tablas nuevas: las tablas anteriores no cambian, así que no hacen falta migraciones.
+usuarios = Table(
+    "usuarios",
+    metadata,
+    Column("usuario", Text, primary_key=True),
+    # Solo la contraseña cifrada (D1 de MDA-4b). Nunca la contraseña.
+    Column("contrasena_cifrada", Text, nullable=False),
+    Column("rol", Text, nullable=False),
+    # Los usuarios se desactivan, no se borran (decisión del 2026-12-16).
+    Column("activo", Boolean, nullable=False),
+)
+
+sesiones = Table(
+    "sesiones",
+    metadata,
+    # Solo el hash del token (D2 de MDA-4b).
+    Column("token_hash", Text, primary_key=True),
+    Column("usuario", Text, ForeignKey("usuarios.usuario"), nullable=False, index=True),
+    Column("vence_en", DateTime(timezone=True), nullable=False),
+)
+
+
+class SqlUsuarioRepository:
+    def __init__(self, engine: Engine) -> None:
+        self._engine = engine
+
+    def hay_usuarios(self) -> bool:
+        with self._engine.connect() as conn:
+            return conn.execute(select(usuarios.c.usuario).limit(1)).first() is not None
+
+    def add(self, usuario: str, contrasena_cifrada: str, rol: str) -> None:
+        with self._engine.begin() as conn:
+            conn.execute(
+                insert(usuarios).values(usuario=usuario, contrasena_cifrada=contrasena_cifrada, rol=rol, activo=True)
+            )
 
 
 class SqlTicketRepository:
