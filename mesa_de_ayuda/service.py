@@ -100,6 +100,13 @@ class TicketService:
 
     def cerrar(self, raw_id: str, motivo: str, comentario: str | None) -> Ticket:
         ticket = self._existente(raw_id)
+        # Orden de controles: existencia, datos, estado (D6 de MDA-3).
+        # Solo motivos de la lista, comparados exacto (D1 y D2 de MDA-3).
+        if motivo not in self._motivos_cierre:
+            raise DatosInvalidos("El motivo no está en la lista de motivos de cierre")
+        # Solo se cierra un ticket respondido (decisión del 2026-12-15).
+        if ticket.respuesta is None:
+            raise OperacionNoPermitida("El ticket no tiene respuesta: no se puede cerrar")
         self._repository.add_cierre(ticket.id, motivo, comentario, self._reloj())
         return self._buscar(ticket.id)
 

@@ -49,7 +49,7 @@ Estimaciones en horas, de referencia.
   - `test_r6_motivo_con_otras_mayusculas_devuelve_422`: D2.
   - `test_r1_comentario_demasiado_largo_devuelve_422_sin_cambios`: D3.
 
-- [ ] T3 — R3, R5 y R6: rechazos del cierre.
+- [x] T3 — R3, R5 y R6: rechazos del cierre. RED: 5 de 8 tests fallaban; el cierre se aceptaba sin respuesta, con cualquier motivo y con cualquier largo de comentario. `test_r5_cerrar_ticket_inexistente_devuelve_404`, `test_r6_cerrar_sin_motivo_devuelve_422_sin_cambios` y `test_r1_comentario_de_2000_caracteres_se_acepta` pasaban desde T2. GREEN: 67 passed. Se sumaron `test_r6_motivo_invalido_gana_sobre_ticket_sin_respuesta` (D6) y `test_r1_comentario_de_2000_caracteres_se_acepta` (D3).
 
 ## T4 — R4: no se cierra dos veces
 

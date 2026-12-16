@@ -57,7 +57,8 @@ class AsignacionCreate(BaseModel):
 
 class CierreCreate(BaseModel):
     motivo: str
-    comentario: str | None = None
+    # D3 de MDA-3: hasta 2000 caracteres.
+    comentario: str | None = Field(default=None, max_length=2000)
 
     @field_validator("comentario")
     @classmethod
