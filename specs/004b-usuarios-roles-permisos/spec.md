@@ -102,4 +102,8 @@ Origen: necesidad surgida en [MDA-4](../004-sla-por-prioridad/spec.md), sección
 - Permisos: criterios R5 a R7.
 - Gestión de usuarios: criterios R8 a R15.
 - Primer usuario: criterio R16.
-- Tests: cada `R<n>` tendrá al menos un test. Se enlazan al implementar.
+- Tests: cada `R<n>` tiene al menos un test. Detalle en [pr.md](pr.md#trazabilidad).
+  - R1 a R3: [tests/test_mda4b_sesion.py](../../tests/test_mda4b_sesion.py).
+  - R5 a R7: [tests/test_mda4b_permisos.py](../../tests/test_mda4b_permisos.py).
+  - R2, R4, R6, R8 a R15: [tests/test_mda4b_usuarios.py](../../tests/test_mda4b_usuarios.py).
+  - R11 y R16: [tests/test_mda4b_t1_base.py](../../tests/test_mda4b_t1_base.py).

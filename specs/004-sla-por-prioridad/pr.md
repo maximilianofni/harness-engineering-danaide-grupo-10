@@ -100,7 +100,7 @@ Otros tests:
 ## Riesgos pendientes
 
 1. **Sin prueba contra PostgreSQL real.** En especial el cálculo de horas con zona horaria y el reemplazo de plazos.
-2. **Cualquiera puede modificar los plazos.** No hay autenticación (plan, sección C.4). Hay que definirla antes de exponer la API.
+2. **Cualquiera puede modificar los plazos.** Resuelto en MDA-4b: solo operaciones modifica los plazos. Ver [PR de MDA-4b](../004b-usuarios-roles-permisos/pr.md).
 3. **Tickets anteriores a MDA-4** quedan sin prioridad ni vencimiento y no se les puede asignar una (D8). Revisar si hay bases con datos antes de desplegar.
 4. **Cambio incompatible en `POST /tickets`.** Cualquier cliente que cree tickets sin prioridad empieza a recibir 422.
 
