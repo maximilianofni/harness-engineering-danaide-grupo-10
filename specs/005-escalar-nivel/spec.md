@@ -74,7 +74,7 @@ Origen: [MDA-5 Escalar de nivel (1, 2 y 3)](../../README.md#mda-5-escalar-de-niv
 
 ### Preguntas abiertas
 
-- Qué nivel tienen los tickets creados antes de MDA-5. Se resuelve en el plan como decisión técnica, a revisar por el grupo.
+No quedan preguntas abiertas de negocio. Los tickets creados antes de MDA-5 quedan en nivel 1: lo resuelve el plan (D1), a revisar por el grupo.
 
 ## 6. Trazabilidad
 
