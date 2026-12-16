@@ -51,7 +51,7 @@ Estimaciones en horas, de referencia.
   - `test_r7_sin_motivo_devuelve_422_sin_cambios`: faltante, vacío y de solo espacios.
   - `test_r7_motivo_demasiado_largo_devuelve_422`: D4.
 
-- [ ] T3 — R4, R6 y R7: rechazos por datos y niveles.
+- [x] T3 — R4, R6 y R7: rechazos por datos y niveles.
 
 ## T4 — R5: no escalar después de responder
 

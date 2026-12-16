@@ -169,6 +169,11 @@ class TicketService:
 
     def escalar(self, raw_id: str, nivel: int, motivo: str, usuario: str | None) -> Ticket:
         ticket = self._existente(raw_id)
+        # Se sube o se baja de a un nivel; tampoco se "escala" al mismo nivel (R4 y D3 de MDA-5).
+        if abs(nivel - ticket.nivel) != 1:
+            raise OperacionNoPermitida(
+                f"El ticket está en nivel {ticket.nivel}: solo puede pasar al nivel inmediato superior o inferior"
+            )
         # El historial guarda el escalamiento con el usuario de la sesión (R3 y D8 de MDA-5).
         self._repository.add_escalamiento(
             ticket.id, len(ticket.escalamientos) + 1, ticket.nivel, nivel, motivo, self._reloj(), usuario

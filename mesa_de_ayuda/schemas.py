@@ -139,8 +139,18 @@ class CierreCreate(BaseModel):
 
 class EscalamientoCreate(BaseModel):
     # D2 de MDA-5: el nivel de destino, no "subir" o "bajar".
-    nivel: int
-    motivo: str
+    # D3 de MDA-5: entero de 1 a 3, sin conversiones (ni texto, ni decimales, ni booleanos).
+    nivel: int = Field(ge=1, le=3, strict=True)
+    # D4 de MDA-5: obligatorio y hasta 2000 caracteres.
+    motivo: str = Field(max_length=2000)
+
+    @field_validator("motivo")
+    @classmethod
+    def motivo_no_en_blanco(cls, motivo: str) -> str:
+        # D4 de MDA-5: un motivo vacío o de solo espacios es sin motivo (R7 de MDA-5).
+        if not motivo.strip():
+            raise ValueError("El motivo no puede estar vacío")
+        return motivo
 
 
 class RespuestaCreate(BaseModel):
