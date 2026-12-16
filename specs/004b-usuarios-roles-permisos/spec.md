@@ -2,7 +2,7 @@
 
 Este spec sigue [constitution.md](../../constitution.md). Describe el comportamiento. No elige stack.
 
-**Historia agregada.** No figura en el [README](../../README.md) ni en el [backlog](../backlog.md). Se agregó el 2026-12-16 por decisión de la integrante a cargo de la rama `Curso-IA-Agus`, para proteger la configuración de plazos de MDA-4. **Pendiente de acordar con el grupo.** Se implementa después de MDA-4 y antes de MDA-5.
+**Historia agregada.** No figura en el [README](../../README.md) ni en el [backlog](../backlog.md). Se agregó el 2026-12-16 por decisión tomada en la rama `Curso-IA-Agus`, para proteger la configuración de plazos de MDA-4. **Pendiente de acordar con el grupo.** Se implementa después de MDA-4 y antes de MDA-5.
 
 ## 1. Contexto
 
