@@ -1,0 +1,36 @@
+# Prototipo navegable: Mesa de Ayuda
+
+Prototipo de pantallas para revisar el flujo con el equipo. Usa **datos de ejemplo**:
+no se conecta a la API y los cambios se pierden al recargar la página.
+
+## Cómo entrar
+
+| Usuario  | Rol         | Contraseña        |
+|----------|-------------|-------------------|
+| `sofia`  | Operaciones | `contrasena-demo` |
+| `martin` | Soporte     | `contrasena-demo` |
+
+La pantalla de inicio también tiene botones de acceso rápido.
+
+## Qué se puede recorrer
+
+- **Tickets**: los vencidos sin respuesta aparecen primero; hay pestañas, búsqueda y filtro por prioridad.
+- **Nuevo ticket**: muestra el plazo de cada prioridad.
+- **Detalle**: asignar responsable, responder y editar la respuesta, cambiar la prioridad, escalar o bajar de nivel, cerrar con motivo, y ver el historial.
+- **Plazos de SLA**: soporte solo puede verlos; operaciones puede editarlos.
+- **Usuarios** (solo operaciones): crear y desactivar usuarios.
+- **Reportes** (solo operaciones): resumen, cumplimiento del SLA, motivos de cierre, escalamientos y carga por responsable, filtrados por período.
+
+El reloj del prototipo arranca el 17/12/2026 a las 14:00 UTC. Cada 30 segundos se revisan
+los tickets vencidos y se escalan una vez, como hace la API (MDA-6).
+
+## Técnica
+
+Vite + React + TypeScript + Tailwind, con componentes al estilo [shadcn/ui](https://ui.shadcn.com/).
+
+```bash
+npm install
+npm run dev
+```
+
+La carpeta `.figma/make` tiene los scripts que usa Figma Make para levantarlo y publicarlo.
