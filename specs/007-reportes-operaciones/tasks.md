@@ -37,7 +37,7 @@ Estimaciones en horas, de referencia.
   - `test_r5_fecha_invalida_devuelve_422`: `2026-13-01`, `ayer`, `01/12/2026`.
   - `test_r5_desde_posterior_a_hasta_devuelve_422`.
 
-- [ ] T2 — R3 y R5: período.
+- [x] T2 — R3 y R5: período.
 
 ## T3 — R7, R8 y R9: cumplimiento del SLA
 
