@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { BarChart3, CheckCircle2, LifeBuoy, LogOut, PlusCircle, Ticket, Timer, Users } from "lucide-react";
+import { AlertTriangle, BarChart3, CheckCircle2, LifeBuoy, LogOut, PlusCircle, Ticket, Timer, Users } from "lucide-react";
 
 import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
@@ -7,6 +7,7 @@ import { cn } from "../lib/utils";
 import { ETIQUETA_ROL, type Rol } from "../lib/datos";
 import { useMesa } from "../lib/mesa";
 import { Enlace } from "../lib/rutas";
+import { BotonTema } from "./tema";
 
 interface ItemMenu {
   a: string;
@@ -67,6 +68,7 @@ export function Marco({ ruta, children }: { ruta: string; children: ReactNode })
 
       <div className="flex min-w-0 flex-col">
         <header className="flex h-14 items-center justify-end gap-3 border-b bg-background px-4 md:h-16 md:px-8">
+          <BotonTema />
           <div className="text-right leading-tight">
             <p className="text-sm font-medium">{sesion.nombre}</p>
             <p className="text-xs text-muted-foreground">@{sesion.usuario}</p>
@@ -85,8 +87,12 @@ export function Marco({ ruta, children }: { ruta: string; children: ReactNode })
           role="status"
           className="fixed bottom-4 right-4 z-50 flex max-w-sm items-center gap-2 rounded-lg border bg-background px-4 py-3 text-sm shadow-lg animate-in fade-in-0 slide-in-from-bottom-2"
         >
-          <CheckCircle2 className="size-4 text-emerald-600" aria-hidden />
-          {aviso}
+          {aviso.tono === "alerta" ? (
+            <AlertTriangle className="size-4 shrink-0 text-red-600 dark:text-red-400" aria-hidden />
+          ) : (
+            <CheckCircle2 className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden />
+          )}
+          {aviso.mensaje}
         </div>
       )}
     </div>

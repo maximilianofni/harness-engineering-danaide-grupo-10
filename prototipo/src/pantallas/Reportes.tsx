@@ -47,6 +47,14 @@ function cumplimiento(tickets: Ticket[], momento: Date): Cumplimiento {
   };
 }
 
+// Meta de cumplimiento del SLA: es una propuesta del prototipo, la tiene que definir el negocio.
+const META_CUMPLIMIENTO = 80;
+
+// Fecha UTC (aaaa-mm-dd) corrida en días, para los atajos de período.
+function diaUtc(base: Date, dias = 0): string {
+  return new Date(base.getTime() + dias * 86_400_000).toISOString().slice(0, 10);
+}
+
 function enPeriodo(ticket: Ticket, desde: string, hasta: string): boolean {
   // Día de creación en UTC, con las dos fechas inclusivas (D3 de MDA-7).
   const dia = ticket.creadoEn.slice(0, 10);
@@ -83,12 +91,12 @@ export function Reportes() {
       <Encabezado titulo="Reportes" descripcion="Calculados al momento con los datos actuales." />
 
       <Card className="mb-6">
-        <CardContent className="flex flex-col gap-4 p-5 md:flex-row md:items-end">
-          <div className="flex items-center gap-2 text-sm font-medium md:mb-2">
+        <CardContent className="flex flex-col gap-4 p-5 lg:flex-row lg:items-end">
+          <div className="flex items-center gap-2 text-sm font-medium lg:mb-2">
             <CalendarRange className="size-4 text-muted-foreground" aria-hidden />
             Período de creación
           </div>
-          <div className="grid flex-1 gap-3 sm:grid-cols-2 md:max-w-md">
+          <div className="grid flex-1 gap-3 sm:grid-cols-2 lg:max-w-md">
             <div className="space-y-1.5">
               <Label htmlFor="desde">Desde</Label>
               <Input id="desde" type="date" value={desde} onChange={(e) => setDesde(e.target.value)} aria-invalid={periodoInvalido} />
@@ -98,9 +106,29 @@ export function Reportes() {
               <Input id="hasta" type="date" value={hasta} onChange={(e) => setHasta(e.target.value)} aria-invalid={periodoInvalido} />
             </div>
           </div>
-          <Button variant="ghost" disabled={!desde && !hasta} onClick={() => { setDesde(""); setHasta(""); }}>
-            Ver todos los tickets
-          </Button>
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Atajos de período">
+            {[
+              { texto: "Últimos 7 días", desde: diaUtc(momento, -6), hasta: diaUtc(momento) },
+              { texto: "Este mes", desde: `${diaUtc(momento).slice(0, 7)}-01`, hasta: diaUtc(momento) },
+              { texto: "Todo", desde: "", hasta: "" },
+            ].map((atajo) => {
+              const elegido = desde === atajo.desde && hasta === atajo.hasta;
+              return (
+                <Button
+                  key={atajo.texto}
+                  size="sm"
+                  variant={elegido ? "secondary" : "outline"}
+                  aria-pressed={elegido}
+                  onClick={() => {
+                    setDesde(atajo.desde);
+                    setHasta(atajo.hasta);
+                  }}
+                >
+                  {atajo.texto}
+                </Button>
+              );
+            })}
+          </div>
         </CardContent>
       </Card>
 
@@ -119,7 +147,8 @@ export function Reportes() {
           titulo="Cumplimiento del SLA"
           valor={sla.porcentaje === null ? "—" : `${sla.porcentaje.toLocaleString("es-AR")} %`}
           icono={AlertTriangle}
-          alerta={sla.porcentaje !== null && sla.porcentaje < 80}
+          alerta={sla.porcentaje !== null && sla.porcentaje < META_CUMPLIMIENTO}
+          nota={`Meta propuesta: ${META_CUMPLIMIENTO} %`}
         />
       </div>
 
@@ -128,6 +157,7 @@ export function Reportes() {
           <CardTitle className="text-base">Cumplimiento del SLA por prioridad</CardTitle>
           <CardDescription>
             Cumplimiento = a tiempo ÷ (a tiempo + tarde + vencidos sin respuesta). Los que siguen en plazo no cuentan todavía.
+            En verde, desde la meta propuesta del {META_CUMPLIMIENTO} % (a definir por el negocio).
           </CardDescription>
         </CardHeader>
         <CardContent className="p-0">
@@ -202,7 +232,7 @@ export function Reportes() {
                 <p className="text-xs text-muted-foreground">Manuales</p>
                 <p className="text-xl font-semibold tabular-nums">{escalamientos.length - automaticos}</p>
               </div>
-              <div className="rounded-lg bg-red-50 p-3 text-red-900">
+              <div className="rounded-lg bg-red-50 dark:bg-red-950/40 p-3 text-red-900 dark:text-red-200">
                 <p className="flex items-center gap-1 text-xs">
                   <Zap className="size-3" aria-hidden />
                   Automáticos por SLA vencido
@@ -243,15 +273,28 @@ export function Reportes() {
   );
 }
 
-function Indicador({ titulo, valor, icono: Icono, alerta = false }: { titulo: string; valor: ReactNode; icono: typeof Inbox; alerta?: boolean }) {
+function Indicador({
+  titulo,
+  valor,
+  icono: Icono,
+  alerta = false,
+  nota,
+}: {
+  titulo: string;
+  valor: ReactNode;
+  icono: typeof Inbox;
+  alerta?: boolean;
+  nota?: string;
+}) {
   return (
     <Card>
       <CardContent className="p-5">
         <div className="flex items-center justify-between">
           <p className="text-sm text-muted-foreground">{titulo}</p>
-          <Icono className={cn("size-4 text-muted-foreground", alerta && "text-red-600")} aria-hidden />
+          <Icono className={cn("size-4 text-muted-foreground", alerta && "text-red-600 dark:text-red-400")} aria-hidden />
         </div>
-        <p className={cn("mt-2 text-3xl font-semibold tabular-nums", alerta && "text-red-700")}>{valor}</p>
+        <p className={cn("mt-2 text-3xl font-semibold tabular-nums", alerta && "text-red-700 dark:text-red-300")}>{valor}</p>
+        {nota && <p className="mt-1 text-xs text-muted-foreground">{nota}</p>}
       </CardContent>
     </Card>
   );
@@ -263,7 +306,7 @@ function FilaSla({ etiqueta, datos }: { etiqueta: ReactNode; datos: Cumplimiento
       <TableCell className="pl-5">{etiqueta}</TableCell>
       <TableCell className="text-right tabular-nums">{datos.aTiempo}</TableCell>
       <TableCell className="text-right tabular-nums">{datos.tarde}</TableCell>
-      <TableCell className={cn("text-right tabular-nums", datos.vencidosSinRespuesta > 0 && "font-semibold text-red-700")}>
+      <TableCell className={cn("text-right tabular-nums", datos.vencidosSinRespuesta > 0 && "font-semibold text-red-700 dark:text-red-300")}>
         {datos.vencidosSinRespuesta}
       </TableCell>
       <TableCell>
@@ -274,7 +317,7 @@ function FilaSla({ etiqueta, datos }: { etiqueta: ReactNode; datos: Cumplimiento
             <Progress
               value={datos.porcentaje}
               className="w-24"
-              indicatorClassName={datos.porcentaje >= 80 ? "bg-emerald-500" : "bg-red-500"}
+              indicatorClassName={datos.porcentaje >= META_CUMPLIMIENTO ? "bg-emerald-500" : "bg-red-500"}
             />
             <span className="text-sm tabular-nums">{datos.porcentaje.toLocaleString("es-AR")} %</span>
           </div>
@@ -292,7 +335,7 @@ function FilaCarga({ etiqueta, datos }: { etiqueta: string; datos: { abiertos: n
     <TableRow className="hover:bg-transparent">
       <TableCell className="pl-5 font-medium">{etiqueta}</TableCell>
       <TableCell className="text-right tabular-nums">{datos.abiertos}</TableCell>
-      <TableCell className={cn("pr-5 text-right tabular-nums", datos.vencidos > 0 && "font-semibold text-red-700")}>
+      <TableCell className={cn("pr-5 text-right tabular-nums", datos.vencidos > 0 && "font-semibold text-red-700 dark:text-red-300")}>
         {datos.vencidos}
       </TableCell>
     </TableRow>

@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   AlertTriangle,
   ArrowDown,
@@ -42,6 +42,7 @@ import {
   fechaCorta,
   nivel,
   responsableActual,
+  sumarHoras,
   textoVencimiento,
   type Prioridad,
   type Ticket,
@@ -69,13 +70,14 @@ export function DetalleTicket({ id }: { id: string }) {
     );
   }
 
-  return <Detalle ticket={ticket} />;
+  return <Detalle key={ticket.id} ticket={ticket} />;
 }
 
 function Detalle({ ticket }: { ticket: Ticket }) {
   const momento = ahora();
   const vencido = estaVencido(ticket, momento);
   const cerrado = estado(ticket) === "cerrado";
+  const [cerrando, setCerrando] = useState(false);
 
   return (
     <div className="space-y-6">
@@ -98,7 +100,7 @@ function Detalle({ ticket }: { ticket: Ticket }) {
         </div>
       </div>
 
-      <ProximoPaso ticket={ticket} />
+      <ProximoPaso ticket={ticket} alCerrar={() => setCerrando(true)} />
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
@@ -120,15 +122,22 @@ function Detalle({ ticket }: { ticket: Ticket }) {
         <div className="space-y-6">
           <TarjetaDetalles ticket={ticket} />
           <TarjetaNivel ticket={ticket} />
-          {cerrado ? <TarjetaCierre ticket={ticket} /> : <TarjetaCerrar ticket={ticket} />}
+          {cerrado ? <TarjetaCierre ticket={ticket} /> : <TarjetaCerrar ticket={ticket} abierto={cerrando} setAbierto={setCerrando} />}
         </div>
       </div>
     </div>
   );
 }
 
-// Le dice a la persona qué hacer ahora con el ticket, según su estado.
-function ProximoPaso({ ticket }: { ticket: Ticket }) {
+// Lleva a un control de la pantalla y lo deja listo para usar.
+function irA(id: string) {
+  const elemento = document.getElementById(id);
+  elemento?.scrollIntoView({ behavior: "smooth", block: "center" });
+  elemento?.focus({ preventScroll: true });
+}
+
+// Le dice a la persona qué hacer ahora con el ticket y le da el botón para hacerlo.
+function ProximoPaso({ ticket, alCerrar }: { ticket: Ticket; alCerrar: () => void }) {
   if (ticket.cierre) {
     return (
       <Alert variant="success">
@@ -142,32 +151,75 @@ function ProximoPaso({ ticket }: { ticket: Ticket }) {
   }
   if (ticket.respuesta) {
     return (
-      <Alert variant="info">
-        <Info />
-        <AlertTitle>Próximo paso: cerrar el ticket</AlertTitle>
-        <AlertDescription>
-          Ya tiene respuesta. Podés editarla o cerrar el ticket con un motivo. Ya no se puede reasignar, cambiar la prioridad
-          ni el nivel.
-        </AlertDescription>
-      </Alert>
+      <AvisoConAccion
+        variante="info"
+        icono={<Info />}
+        titulo="Próximo paso: cerrar el ticket"
+        texto="Ya tiene respuesta. Podés editarla o cerrar el ticket con un motivo."
+        accion={
+          <Button size="sm" onClick={alCerrar}>
+            <CheckCircle2 />
+            Cerrar ticket
+          </Button>
+        }
+      />
     );
   }
   if (!responsableActual(ticket)) {
     return (
-      <Alert variant="warning">
-        <UserRound />
-        <AlertTitle>Próximo paso: asignar un responsable</AlertTitle>
-        <AlertDescription>Para poder responder, primero asigná el ticket a una persona del equipo.</AlertDescription>
-      </Alert>
+      <AvisoConAccion
+        variante="warning"
+        icono={<UserRound />}
+        titulo="Próximo paso: asignar un responsable"
+        texto="Para poder responder, primero asigná el ticket a una persona del equipo."
+        accion={
+          <Button size="sm" onClick={() => irA("responsable")}>
+            <UserRound />
+            Asignar responsable
+          </Button>
+        }
+      />
     );
   }
   return (
-    <Alert variant="info">
-      <MessageSquare />
-      <AlertTitle>Próximo paso: responder</AlertTitle>
-      <AlertDescription>
-        Mientras no tenga respuesta podés reasignarlo, cambiar la prioridad o escalarlo de nivel.
-      </AlertDescription>
+    <AvisoConAccion
+      variante="info"
+      icono={<MessageSquare />}
+      titulo="Próximo paso: responder"
+      texto="Mientras no tenga respuesta podés reasignarlo, cambiar la prioridad o escalarlo de nivel."
+      accion={
+        <Button size="sm" onClick={() => irA("respuesta")}>
+          <MessageSquare />
+          Escribir respuesta
+        </Button>
+      }
+    />
+  );
+}
+
+function AvisoConAccion({
+  variante,
+  icono,
+  titulo,
+  texto,
+  accion,
+}: {
+  variante: "info" | "warning";
+  icono: ReactNode;
+  titulo: string;
+  texto: string;
+  accion: ReactNode;
+}) {
+  return (
+    <Alert variant={variante}>
+      {icono}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <AlertTitle>{titulo}</AlertTitle>
+          <AlertDescription>{texto}</AlertDescription>
+        </div>
+        <div className="shrink-0">{accion}</div>
+      </div>
     </Alert>
   );
 }
@@ -187,24 +239,42 @@ function Ayuda({ children }: { children: ReactNode }) {
 
 function TarjetaDetalles({ ticket }: { ticket: Ticket }) {
   const { responsables, asignar, cambiarPrioridad, plazos, avisar } = useMesa();
-  const [error, setError] = useState<string | null>(null);
   const respondido = Boolean(ticket.respuesta);
   const responsable = responsableActual(ticket);
   const momento = ahora();
 
-  function alAsignar(nombre: string) {
-    if (nombre === responsable) return;
-    const fallo = asignar(ticket.id, nombre);
-    setError(fallo);
-    if (!fallo) avisar(responsable ? `Ticket reasignado a ${nombre}.` : `Ticket asignado a ${nombre}.`);
+  // Los cambios quedan pendientes hasta que la persona los guarda: así un clic de más no reasigna
+  // ni recalcula el vencimiento.
+  const [nuevoResponsable, setNuevoResponsable] = useState(responsable ?? "");
+  const [nuevaPrioridad, setNuevaPrioridad] = useState<Prioridad>(ticket.prioridad);
+  const [error, setError] = useState<string | null>(null);
+
+  const cambiaResponsable = nuevoResponsable !== "" && nuevoResponsable !== (responsable ?? "");
+  const cambiaPrioridad = nuevaPrioridad !== ticket.prioridad;
+  const nuevoVencimiento = sumarHoras(ticket.creadoEn, plazos[nuevaPrioridad]);
+  const quedaVencido = Date.parse(nuevoVencimiento) <= momento.getTime();
+
+  function descartar() {
+    setNuevoResponsable(responsable ?? "");
+    setNuevaPrioridad(ticket.prioridad);
+    setError(null);
   }
 
-  function alCambiarPrioridad(valor: string) {
-    const prioridad = valor as Prioridad;
-    if (prioridad === ticket.prioridad) return;
-    const fallo = cambiarPrioridad(ticket.id, prioridad);
-    setError(fallo);
-    if (!fallo) avisar(`Prioridad cambiada a ${ETIQUETA_PRIORIDAD[prioridad]}. El vencimiento se recalculó.`);
+  function guardar() {
+    const avisos: string[] = [];
+    if (cambiaResponsable) {
+      const fallo = asignar(ticket.id, nuevoResponsable);
+      if (fallo) return setError(fallo);
+      avisos.push(responsable ? `Reasignado a ${nuevoResponsable}` : `Asignado a ${nuevoResponsable}`);
+    }
+    if (cambiaPrioridad) {
+      const fallo = cambiarPrioridad(ticket.id, nuevaPrioridad);
+      if (fallo) return setError(fallo);
+      avisos.push(`prioridad ${ETIQUETA_PRIORIDAD[nuevaPrioridad].toLowerCase()}`);
+    }
+    setError(null);
+    const texto = avisos.join(", ");
+    avisar(`${texto.charAt(0).toUpperCase()}${texto.slice(1)}.`);
   }
 
   return (
@@ -222,7 +292,7 @@ function TarjetaDetalles({ ticket }: { ticket: Ticket }) {
 
         <div className="space-y-2">
           <Label htmlFor="responsable">Responsable</Label>
-          <Select value={responsable ?? ""} onValueChange={alAsignar} disabled={respondido}>
+          <Select value={nuevoResponsable} onValueChange={setNuevoResponsable} disabled={respondido}>
             <SelectTrigger id="responsable">
               <SelectValue placeholder="Elegí un responsable" />
             </SelectTrigger>
@@ -237,15 +307,13 @@ function TarjetaDetalles({ ticket }: { ticket: Ticket }) {
           <Ayuda>
             {respondido
               ? "No se puede reasignar: el ticket ya tiene respuesta."
-              : responsable
-                ? "Podés reasignarlo mientras no tenga respuesta. Queda en el historial."
-                : "Solo personas de la lista de responsables."}
+              : "Podés reasignarlo mientras no tenga respuesta. Queda en el historial."}
           </Ayuda>
         </div>
 
         <div className="space-y-2">
           <Label htmlFor="prioridad">Prioridad</Label>
-          <Select value={ticket.prioridad} onValueChange={alCambiarPrioridad} disabled={respondido}>
+          <Select value={nuevaPrioridad} onValueChange={(v) => setNuevaPrioridad(v as Prioridad)} disabled={respondido}>
             <SelectTrigger id="prioridad">
               <SelectValue />
             </SelectTrigger>
@@ -264,13 +332,41 @@ function TarjetaDetalles({ ticket }: { ticket: Ticket }) {
           </Ayuda>
         </div>
 
+        {(cambiaResponsable || cambiaPrioridad) && (
+          <div className="space-y-3 rounded-lg border border-primary/40 bg-primary/5 p-3" role="region" aria-label="Cambios sin guardar">
+            <p className="text-sm font-medium">Cambios sin guardar</p>
+            <ul className="list-disc space-y-1 pl-4 text-sm text-muted-foreground">
+              {cambiaResponsable && (
+                <li>
+                  {responsable ? `Reasignar de ${responsable} a ${nuevoResponsable}.` : `Asignar a ${nuevoResponsable}.`}
+                </li>
+              )}
+              {cambiaPrioridad && (
+                <li>
+                  Prioridad {ETIQUETA_PRIORIDAD[ticket.prioridad].toLowerCase()} → {ETIQUETA_PRIORIDAD[nuevaPrioridad].toLowerCase()}.
+                  Vencería el {fechaCorta(nuevoVencimiento)}
+                  {quedaVencido && <strong className="text-red-700 dark:text-red-300"> (ya vencido)</strong>}.
+                </li>
+              )}
+            </ul>
+            <div className="flex justify-end gap-2">
+              <Button variant="ghost" size="sm" onClick={descartar}>
+                Descartar
+              </Button>
+              <Button size="sm" onClick={guardar}>
+                Guardar cambios
+              </Button>
+            </div>
+          </div>
+        )}
+
         <Separator />
 
         <dl className="space-y-3">
           <Dato etiqueta="Creado">{fechaCorta(ticket.creadoEn)}</Dato>
           <Dato etiqueta="Vence">{fechaCorta(ticket.venceEn)}</Dato>
           <Dato etiqueta="Plazo">
-            <span className={cn(estaVencido(ticket, momento) && "text-red-700")}>{textoVencimiento(ticket, momento)}</span>
+            <span className={cn(estaVencido(ticket, momento) && "text-red-700 dark:text-red-300")}>{textoVencimiento(ticket, momento)}</span>
           </Dato>
         </dl>
       </CardContent>
@@ -282,6 +378,7 @@ function TarjetaRespuesta({ ticket }: { ticket: Ticket }) {
   const { responder, editarRespuesta, avisar } = useMesa();
   const [texto, setTexto] = useState("");
   const [editando, setEditando] = useState(false);
+  const [confirmando, setConfirmando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const cerrado = estado(ticket) === "cerrado";
   const sinResponsable = !responsableActual(ticket);
@@ -289,6 +386,7 @@ function TarjetaRespuesta({ ticket }: { ticket: Ticket }) {
   function enviar() {
     const fallo = responder(ticket.id, texto);
     setError(fallo);
+    setConfirmando(false);
     if (!fallo) {
       setTexto("");
       avisar("Respuesta enviada.");
@@ -381,13 +479,32 @@ function TarjetaRespuesta({ ticket }: { ticket: Ticket }) {
             />
             <div className="flex items-center justify-between gap-2">
               <Ayuda>{sinResponsable ? "Primero se asigna, después se responde." : "Al responder ya no se puede reasignar ni escalar."}</Ayuda>
-              <Button onClick={enviar} disabled={sinResponsable || !texto.trim()}>
+              <Button onClick={() => setConfirmando(true)} disabled={sinResponsable || !texto.trim()}>
                 Enviar respuesta
               </Button>
             </div>
           </>
         )}
       </CardContent>
+
+      <Dialog open={confirmando} onOpenChange={setConfirmando}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>¿Enviar la respuesta?</DialogTitle>
+            <DialogDescription>
+              Después ya no vas a poder reasignar el ticket, cambiar la prioridad ni el nivel. La respuesta se puede editar
+              hasta que se cierre el ticket.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="max-h-48 overflow-y-auto whitespace-pre-line rounded-lg border bg-muted/40 p-3 text-sm">{texto}</div>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setConfirmando(false)}>
+              Seguir editando
+            </Button>
+            <Button onClick={enviar}>Enviar respuesta</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </Card>
   );
 }
@@ -396,23 +513,25 @@ function TarjetaNivel({ ticket }: { ticket: Ticket }) {
   const { escalar, avisar } = useMesa();
   const actual = nivel(ticket);
   const respondido = Boolean(ticket.respuesta);
-  const [destino, setDestino] = useState<number | null>(null);
+  // El cambio se conserva al cerrar, para que el título no cambie durante la animación de salida.
+  const [cambio, setCambio] = useState({ nivel: actual + 1, subir: true });
+  const [abierto, setAbierto] = useState(false);
   const [motivo, setMotivo] = useState("");
   const [error, setError] = useState<string | null>(null);
 
   function abrir(nivelDestino: number) {
-    setDestino(nivelDestino);
+    setCambio({ nivel: nivelDestino, subir: nivelDestino > actual });
     setMotivo("");
     setError(null);
+    setAbierto(true);
   }
 
   function confirmar() {
-    if (destino === null) return;
-    const fallo = escalar(ticket.id, destino, motivo);
+    const fallo = escalar(ticket.id, cambio.nivel, motivo);
     setError(fallo);
     if (!fallo) {
-      avisar(`El ticket pasó a nivel ${destino}.`);
-      setDestino(null);
+      avisar(`El ticket pasó a nivel ${cambio.nivel}.`);
+      setAbierto(false);
     }
   }
 
@@ -433,7 +552,7 @@ function TarjetaNivel({ ticket }: { ticket: Ticket }) {
               aria-current={n === actual ? "step" : undefined}
               className={cn(
                 "rounded-md border px-2 py-2 text-center text-sm",
-                n === actual ? "border-violet-300 bg-violet-50 font-semibold text-violet-800" : "text-muted-foreground",
+                n === actual ? "border-violet-300 dark:border-violet-800 bg-violet-50 dark:bg-violet-950/40 font-semibold text-violet-800 dark:text-violet-300" : "text-muted-foreground",
               )}
             >
               Nivel {n}
@@ -459,11 +578,11 @@ function TarjetaNivel({ ticket }: { ticket: Ticket }) {
         </Ayuda>
       </CardContent>
 
-      <Dialog open={destino !== null} onOpenChange={(abierto) => !abierto && setDestino(null)}>
+      <Dialog open={abierto} onOpenChange={setAbierto}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
-              {destino !== null && destino > actual ? `Escalar a nivel ${destino}` : `Bajar a nivel ${destino}`}
+              {cambio.subir ? `Escalar a nivel ${cambio.nivel}` : `Bajar a nivel ${cambio.nivel}`}
             </DialogTitle>
             <DialogDescription>
               El cambio queda en el historial con tu usuario, la fecha y hora, y el motivo.
@@ -483,7 +602,7 @@ function TarjetaNivel({ ticket }: { ticket: Ticket }) {
             {error ? <p className="text-xs text-destructive">{error}</p> : <Ayuda>Obligatorio. Hasta 2000 caracteres.</Ayuda>}
           </div>
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setDestino(null)}>
+            <Button variant="ghost" onClick={() => setAbierto(false)}>
               Cancelar
             </Button>
             <Button onClick={confirmar} disabled={!motivo.trim()}>
@@ -496,13 +615,27 @@ function TarjetaNivel({ ticket }: { ticket: Ticket }) {
   );
 }
 
-function TarjetaCerrar({ ticket }: { ticket: Ticket }) {
+function TarjetaCerrar({
+  ticket,
+  abierto,
+  setAbierto,
+}: {
+  ticket: Ticket;
+  abierto: boolean;
+  setAbierto: (abierto: boolean) => void;
+}) {
   const { motivosCierre, cerrar, avisar } = useMesa();
-  const [abierto, setAbierto] = useState(false);
   const [motivo, setMotivo] = useState("");
   const [comentario, setComentario] = useState("");
   const [error, setError] = useState<string | null>(null);
   const respondido = Boolean(ticket.respuesta);
+
+  useEffect(() => {
+    if (!abierto) return;
+    setMotivo("");
+    setComentario("");
+    setError(null);
+  }, [abierto]);
 
   function confirmar() {
     const fallo = cerrar(ticket.id, motivo, comentario);
@@ -524,12 +657,7 @@ function TarjetaCerrar({ ticket }: { ticket: Ticket }) {
           variant="outline"
           className="w-full"
           disabled={!respondido}
-          onClick={() => {
-            setMotivo("");
-            setComentario("");
-            setError(null);
-            setAbierto(true);
-          }}
+          onClick={() => setAbierto(true)}
         >
           <CheckCircle2 />
           Cerrar ticket
@@ -654,7 +782,7 @@ function Historial({ ticket }: { ticket: Ticket }) {
                 <span
                   className={cn(
                     "absolute -left-[35px] flex size-6 items-center justify-center rounded-full border bg-background",
-                    e.destacado && "border-red-200 bg-red-50 text-red-700",
+                    e.destacado && "border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300",
                   )}
                 >
                   <Icono className="size-3" aria-hidden />

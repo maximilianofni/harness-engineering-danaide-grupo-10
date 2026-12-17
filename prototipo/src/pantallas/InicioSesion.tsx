@@ -9,6 +9,7 @@ import { Alert, AlertDescription } from "../components/ui/alert";
 import { CONTRASENA_DEMO } from "../lib/datos";
 import { useMesa } from "../lib/mesa";
 import { navegar } from "../lib/rutas";
+import { BotonTema } from "../components/tema";
 
 export function InicioSesion() {
   const { iniciarSesion } = useMesa();
@@ -30,7 +31,10 @@ export function InicioSesion() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted/40 p-4">
+    <div className="relative flex min-h-screen items-center justify-center bg-muted/40 p-4 dark:bg-background">
+      <div className="absolute right-4 top-4">
+        <BotonTema />
+      </div>
       <div className="w-full max-w-sm space-y-6">
         <div className="flex flex-col items-center gap-2 text-center">
           <div className="flex size-11 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow">
@@ -97,7 +101,7 @@ export function InicioSesion() {
               </Button>
             </div>
             <p className="mt-2 text-xs">
-              Contraseña: <code className="rounded bg-sky-100 px-1">{CONTRASENA_DEMO}</code>
+              Contraseña: <code className="rounded bg-sky-100 dark:bg-sky-900/40 px-1">{CONTRASENA_DEMO}</code>
             </p>
           </AlertDescription>
         </Alert>

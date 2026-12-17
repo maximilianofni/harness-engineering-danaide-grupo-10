@@ -21,6 +21,9 @@ La pantalla de inicio también tiene botones de acceso rápido.
 - **Usuarios** (solo operaciones): crear y desactivar usuarios.
 - **Reportes** (solo operaciones): resumen, cumplimiento del SLA, motivos de cierre, escalamientos y carga por responsable, filtrados por período.
 
+**Modo claro y oscuro:** el botón con el sol o la luna, arriba a la derecha (también en el inicio
+de sesión), cambia el modo. La primera vez se usa el del sistema y después se recuerda la elección.
+
 El reloj del prototipo arranca el 17/12/2026 a las 14:00 UTC. Cada 30 segundos se revisan
 los tickets vencidos y se escalan una vez, como hace la API (MDA-6).
 

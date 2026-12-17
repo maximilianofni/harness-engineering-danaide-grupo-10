@@ -64,7 +64,7 @@ export function Usuarios() {
                 </TableCell>
                 <TableCell>
                   {u.activo ? (
-                    <Badge variant="outline" className="border-emerald-200 bg-emerald-50 text-emerald-700">
+                    <Badge variant="outline" className="border-emerald-200 dark:border-emerald-900 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300">
                       Activo
                     </Badge>
                   ) : (

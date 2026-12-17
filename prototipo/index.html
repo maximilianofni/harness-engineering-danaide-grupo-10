@@ -4,6 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Mesa de Ayuda — Prototipo</title>
+    <script>
+      // Aplica el modo guardado (o el del sistema) antes de pintar, para que no parpadee.
+      try {
+        var guardado = localStorage.getItem("mesa-tema");
+        var oscuro = guardado ? guardado === "oscuro" : matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.classList.toggle("dark", oscuro);
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

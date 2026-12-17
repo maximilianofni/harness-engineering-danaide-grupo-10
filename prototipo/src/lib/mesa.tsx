@@ -37,6 +37,11 @@ export interface NuevoUsuario {
   rol: Rol;
 }
 
+export interface Aviso {
+  mensaje: string;
+  tono: "exito" | "alerta";
+}
+
 interface Mesa {
   sesion: Usuario | null;
   usuarios: Usuario[];
@@ -44,8 +49,8 @@ interface Mesa {
   plazos: Record<Prioridad, number>;
   responsables: string[];
   motivosCierre: string[];
-  aviso: string | null;
-  avisar: (mensaje: string) => void;
+  aviso: Aviso | null;
+  avisar: (mensaje: string, tono?: Aviso["tono"]) => void;
   iniciarSesion: (usuario: string, contrasena: string) => string | null;
   cerrarSesion: () => void;
   crearTicket: (datos: NuevoTicket) => Ticket;
@@ -75,13 +80,14 @@ export function ProveedorMesa({ children }: { children: ReactNode }) {
   const [usuarios, setUsuarios] = useState<Usuario[]>(USUARIOS_INICIALES);
   const [tickets, setTickets] = useState<Ticket[]>(TICKETS_INICIALES);
   const [plazos, setPlazos] = useState<Record<Prioridad, number>>(PLAZOS_POR_DEFECTO);
-  const [aviso, setAviso] = useState<string | null>(null);
+  const [aviso, setAviso] = useState<Aviso | null>(null);
   const temporizador = useRef<number | undefined>(undefined);
 
-  const avisar = useCallback((mensaje: string) => {
-    setAviso(mensaje);
+  const avisar = useCallback((mensaje: string, tono: Aviso["tono"] = "exito") => {
+    setAviso({ mensaje, tono });
     window.clearTimeout(temporizador.current);
-    temporizador.current = window.setTimeout(() => setAviso(null), 3500);
+    // Las alertas quedan más tiempo: hay que llegar a leerlas.
+    temporizador.current = window.setTimeout(() => setAviso(null), tono === "alerta" ? 7000 : 3500);
   }, []);
 
   const buscar = (id: string) => tickets.find((t) => t.id === id);
@@ -108,6 +114,21 @@ export function ProveedorMesa({ children }: { children: ReactNode }) {
     const intervalo = window.setInterval(revisar, 30_000);
     return () => window.clearInterval(intervalo);
   }, []);
+
+  // Si el revisor escala un ticket mientras alguien está trabajando, se le avisa.
+  const escaladosAntes = useRef<Set<string> | null>(null);
+  useEffect(() => {
+    const escalados = new Set(tickets.filter(escaloAutomaticamente).map((t) => t.id));
+    const antes = escaladosAntes.current;
+    escaladosAntes.current = escalados;
+    if (!antes || !sesion) return;
+    const nuevos = tickets.filter((t) => escalados.has(t.id) && !antes.has(t.id));
+    if (nuevos.length === 1) {
+      avisar(`El ticket #${nuevos[0].numero} venció sin respuesta y el sistema lo escaló a nivel ${nivel(nuevos[0])}.`, "alerta");
+    } else if (nuevos.length > 1) {
+      avisar(`${nuevos.length} tickets vencieron sin respuesta y el sistema los escaló un nivel.`, "alerta");
+    }
+  }, [tickets, sesion, avisar]);
 
   const valor: Mesa = {
     sesion,

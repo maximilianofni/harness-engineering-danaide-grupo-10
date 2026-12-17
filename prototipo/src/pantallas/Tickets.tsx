@@ -98,7 +98,7 @@ export function Tickets() {
           <div className="relative sm:w-72">
             <Search className="pointer-events-none absolute left-2.5 top-2.5 size-4 text-muted-foreground" aria-hidden />
             <Input
-              placeholder="Buscar por título, número, área o responsable"
+              placeholder="Buscar por título, número, solicitante o responsable"
               aria-label="Buscar tickets"
               className="pl-8"
               value={busqueda}
@@ -129,6 +129,43 @@ export function Tickets() {
             <p className="text-sm text-muted-foreground">Probá con otra pestaña, otra prioridad u otra búsqueda.</p>
           </div>
         ) : (
+          <>
+          {/* En pantallas chicas, tarjetas: se leen sin desplazarse de costado. */}
+          <ul className="divide-y md:hidden">
+            {visibles.map((t) => {
+              const vencido = estaVencido(t, momento);
+              const urgente = vencido && !t.respuesta;
+              return (
+                <li key={t.id}>
+                  <a
+                    href={`#/tickets/${t.id}`}
+                    className={cn(
+                      "block space-y-2 p-4 transition-colors active:bg-muted/60",
+                      urgente && "bg-red-50/60 dark:bg-red-950/30",
+                    )}
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <p className="font-medium leading-snug">{t.titulo}</p>
+                      <span className="shrink-0 font-mono text-xs text-muted-foreground">#{t.numero}</span>
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      {t.solicitante} · {responsableActual(t) ? `Responsable: ${responsableActual(t)}` : "Sin responsable"}
+                    </p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <InsigniaPrioridad prioridad={t.prioridad} />
+                      {nivel(t) > 1 && <InsigniaNivel nivel={nivel(t)} />}
+                      {estado(t) === "cerrado" && <InsigniaEstado estado="cerrado" />}
+                      {urgente && <InsigniaVencido />}
+                    </div>
+                    <p className={cn("text-xs", vencido ? "text-red-700 dark:text-red-300" : "text-muted-foreground")}>
+                      {textoVencimiento(t, momento)}
+                    </p>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="hidden md:block">
           <Table>
             <TableHeader>
               <TableRow className="hover:bg-transparent">
@@ -150,7 +187,7 @@ export function Tickets() {
                 return (
                   <TableRow
                     key={t.id}
-                    className={cn("cursor-pointer", urgente && "bg-red-50/60 hover:bg-red-50")}
+                    className={cn("cursor-pointer", urgente && "bg-red-50/60 dark:bg-red-950/30 hover:bg-red-50 dark:hover:bg-red-950/40")}
                     onClick={() => navegar(`/tickets/${t.id}`)}
                   >
                     <TableCell className="font-mono text-xs text-muted-foreground">#{t.numero}</TableCell>
@@ -179,10 +216,10 @@ export function Tickets() {
                       {urgente ? (
                         <div className="space-y-1">
                           <InsigniaVencido />
-                          <p className="text-xs text-red-700">{textoVencimiento(t, momento)}</p>
+                          <p className="text-xs text-red-700 dark:text-red-300">{textoVencimiento(t, momento)}</p>
                         </div>
                       ) : (
-                        <span className={cn("text-sm", vencido ? "text-red-700" : "text-muted-foreground")}>
+                        <span className={cn("text-sm", vencido ? "text-red-700 dark:text-red-300" : "text-muted-foreground")}>
                           {textoVencimiento(t, momento)}
                         </span>
                       )}
@@ -195,6 +232,8 @@ export function Tickets() {
               })}
             </TableBody>
           </Table>
+          </div>
+          </>
         )}
       </Card>
     </>
