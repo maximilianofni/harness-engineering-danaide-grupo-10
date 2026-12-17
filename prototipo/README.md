@@ -27,6 +27,14 @@ de sesión), cambia el modo. La primera vez se usa el del sistema y después se 
 El reloj del prototipo arranca el 17/12/2026 a las 14:00 UTC. Cada 30 segundos se revisan
 los tickets vencidos y se escalan una vez, como hace la API (MDA-6).
 
+## Estilo
+
+La paleta, la tipografía y los bordes salen del tema **"Discord"** de tweakcn
+(https://tweakcn.com/themes/cmnuxxdex000304jp6puf82w1). Tomamos de esa referencia los gestos de la interfaz
+(menú por categorías, panel de usuario abajo, avatares, contadores rojos, campos rellenos) y un tono cercano.
+No usamos su nombre ni su logo. Un cambio sobre el tema: el gris de los textos secundarios en modo claro
+se oscureció un poco para llegar al contraste mínimo de accesibilidad.
+
 ## Técnica
 
 Vite + React + TypeScript + Tailwind, con componentes al estilo [shadcn/ui](https://ui.shadcn.com/).

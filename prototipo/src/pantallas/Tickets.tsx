@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from ".
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../components/ui/table";
 import { Tabs, TabsList, TabsTrigger } from "../components/ui/tabs";
 import { Encabezado } from "../components/marco";
+import { Avatar } from "../components/avatar";
 import { InsigniaEstado, InsigniaNivel, InsigniaPrioridad, InsigniaVencido } from "../components/insignias";
 import { cn } from "../lib/utils";
 import {
@@ -22,6 +23,7 @@ import {
   responsableActual,
   textoVencimiento,
   type Prioridad,
+  type Ticket,
 } from "../lib/datos";
 import { useMesa } from "../lib/mesa";
 import { navegar } from "../lib/rutas";
@@ -89,7 +91,14 @@ export function Tickets() {
             {(["abiertos", "vencidos", "todos"] as Vista[]).map((v) => (
               <TabsTrigger key={v} value={v}>
                 {v === "abiertos" ? "Abiertos" : v === "vencidos" ? "Vencidos" : "Todos"}
-                <span className="rounded bg-muted-foreground/10 px-1.5 text-xs tabular-nums">{contar(v)}</span>
+                <span
+                  className={cn(
+                    "rounded-full px-1.5 text-xs font-semibold tabular-nums",
+                    v === "vencidos" && contar(v) > 0 ? "bg-destructive text-destructive-foreground" : "bg-foreground/10",
+                  )}
+                >
+                  {contar(v)}
+                </span>
               </TabsTrigger>
             ))}
           </TabsList>
@@ -124,9 +133,19 @@ export function Tickets() {
       <Card className="overflow-hidden">
         {visibles.length === 0 ? (
           <div className="flex flex-col items-center gap-2 px-6 py-16 text-center">
-            <Inbox className="size-8 text-muted-foreground" aria-hidden />
-            <p className="font-medium">No hay tickets para mostrar</p>
-            <p className="text-sm text-muted-foreground">Probá con otra pestaña, otra prioridad u otra búsqueda.</p>
+            {vista === "vencidos" && !busqueda && prioridad === "todas" ? (
+              <>
+                <span className="text-4xl" aria-hidden>🎉</span>
+                <p className="font-bold">¡Nada vencido!</p>
+                <p className="text-sm text-muted-foreground">El equipo está al día. Seguí así.</p>
+              </>
+            ) : (
+              <>
+                <Inbox className="size-8 text-muted-foreground" aria-hidden />
+                <p className="font-bold">No encontramos tickets</p>
+                <p className="text-sm text-muted-foreground">Probá con otra pestaña, otra prioridad u otra búsqueda.</p>
+              </>
+            )}
           </div>
         ) : (
           <>
@@ -149,7 +168,7 @@ export function Tickets() {
                       <span className="shrink-0 font-mono text-xs text-muted-foreground">#{t.numero}</span>
                     </div>
                     <p className="text-xs text-muted-foreground">
-                      {t.solicitante} · {responsableActual(t) ? `Responsable: ${responsableActual(t)}` : "Sin responsable"}
+                      <Responsable ticket={t} solicitante />
                     </p>
                     <div className="flex flex-wrap items-center gap-2">
                       <InsigniaPrioridad prioridad={t.prioridad} />
@@ -200,7 +219,7 @@ export function Tickets() {
                         {t.titulo}
                       </a>
                       <p className="mt-0.5 text-xs text-muted-foreground">
-                        {t.solicitante} · {responsableActual(t) ? `Responsable: ${responsableActual(t)}` : "Sin responsable"}
+                        <Responsable ticket={t} solicitante />
                       </p>
                     </TableCell>
                     <TableCell>
@@ -237,5 +256,23 @@ export function Tickets() {
         )}
       </Card>
     </>
+  );
+}
+
+// Solicitante y responsable en una línea, con el avatar de quien lo tiene asignado.
+function Responsable({ ticket, solicitante = false }: { ticket: Ticket; solicitante?: boolean }) {
+  const responsable = responsableActual(ticket);
+  return (
+    <span className="inline-flex flex-wrap items-center gap-1.5">
+      {solicitante && <span>{ticket.solicitante} ·</span>}
+      {responsable ? (
+        <span className="inline-flex items-center gap-1">
+          <Avatar nombre={responsable} tamano="xs" />
+          {responsable}
+        </span>
+      ) : (
+        <span className="italic">Sin responsable</span>
+      )}
+    </span>
   );
 }

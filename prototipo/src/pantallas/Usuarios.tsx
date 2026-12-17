@@ -21,6 +21,7 @@ import { Encabezado } from "../components/marco";
 import { cn } from "../lib/utils";
 import { ETIQUETA_ROL, type Rol, type Usuario } from "../lib/datos";
 import { useMesa } from "../lib/mesa";
+import { Avatar } from "../components/avatar";
 
 export function Usuarios() {
   const { usuarios, sesion } = useMesa();
@@ -56,8 +57,13 @@ export function Usuarios() {
             {usuarios.map((u) => (
               <TableRow key={u.usuario} className={cn(!u.activo && "text-muted-foreground")}>
                 <TableCell className="pl-5">
-                  <p className="font-medium">{u.nombre}</p>
-                  <p className="text-xs text-muted-foreground">@{u.usuario}</p>
+                  <div className={cn("flex items-center gap-3", !u.activo && "opacity-60 grayscale")}>
+                    <Avatar nombre={u.nombre} clave={u.usuario} />
+                    <div>
+                      <p className="font-medium">{u.nombre}</p>
+                      <p className="text-xs text-muted-foreground">@{u.usuario}</p>
+                    </div>
+                  </div>
                 </TableCell>
                 <TableCell>
                   <Badge variant="secondary">{ETIQUETA_ROL[u.rol]}</Badge>
@@ -112,7 +118,7 @@ function DialogoAlta({ abierto, alCerrar }: { abierto: boolean; alCerrar: () => 
     const fallo = crearUsuario({ usuario, nombre, contrasena, rol });
     setError(fallo);
     if (!fallo) {
-      avisar(`Usuario @${usuario.trim()} creado.`);
+      avisar(`¡@${usuario.trim()} ya es parte del equipo! Puede entrar con su contraseña inicial.`);
       reiniciar();
       alCerrar();
     }

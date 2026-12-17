@@ -36,7 +36,7 @@ export function NuevoTicket() {
     setIntento(true);
     if (!titulo.trim() || !prioridad) return;
     const ticket = crearTicket({ titulo, descripcion, solicitante, prioridad });
-    avisar(`Ticket #${ticket.numero} creado.`);
+    avisar(`¡Ticket #${ticket.numero} creado! Ya está en la lista.`);
     navegar(`/tickets/${ticket.id}`);
   }
 
@@ -46,7 +46,7 @@ export function NuevoTicket() {
         <ArrowLeft className="size-4" aria-hidden />
         Tickets
       </Enlace>
-      <h1 className="mt-3 text-2xl font-semibold tracking-tight">Nuevo ticket</h1>
+      <h1 className="mt-3 text-2xl font-extrabold tracking-tight">Nuevo ticket</h1>
       <p className="mt-1 text-sm text-muted-foreground">El vencimiento se calcula con el plazo de la prioridad que elijas.</p>
 
       <form onSubmit={enviar} noValidate className="mt-6">
@@ -100,7 +100,7 @@ export function NuevoTicket() {
                     aria-checked={prioridad === p}
                     onClick={() => setPrioridad(p)}
                     className={cn(
-                      "flex flex-col items-start gap-1.5 rounded-lg border p-3 text-left transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      "flex flex-col items-start gap-1.5 rounded-lg border p-3 text-left transition-colors hover:bg-foreground/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                       prioridad === p && "border-primary bg-primary/5 ring-1 ring-primary",
                       errorPrioridad && "border-destructive",
                     )}

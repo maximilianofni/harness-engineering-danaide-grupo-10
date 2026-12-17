@@ -58,7 +58,7 @@ export function DetalleTicket({ id }: { id: string }) {
     return (
       <Card className="mx-auto max-w-md text-center">
         <CardHeader>
-          <CardTitle>No encontramos el ticket</CardTitle>
+          <CardTitle>Mmm, no encontramos ese ticket</CardTitle>
           <CardDescription>Puede que el enlace esté mal o que el ticket no exista.</CardDescription>
         </CardHeader>
         <CardContent>
@@ -90,7 +90,7 @@ function Detalle({ ticket }: { ticket: Ticket }) {
           <p className="font-mono text-xs text-muted-foreground">
             #{ticket.numero} · {ticket.solicitante}
           </p>
-          <h1 className="text-2xl font-semibold tracking-tight">{ticket.titulo}</h1>
+          <h1 className="text-2xl font-extrabold tracking-tight">{ticket.titulo}</h1>
           <div className="flex flex-wrap gap-2">
             <InsigniaEstado estado={estado(ticket)} />
             <InsigniaPrioridad prioridad={ticket.prioridad} />
@@ -274,7 +274,7 @@ function TarjetaDetalles({ ticket }: { ticket: Ticket }) {
     }
     setError(null);
     const texto = avisos.join(", ");
-    avisar(`${texto.charAt(0).toUpperCase()}${texto.slice(1)}.`);
+    avisar(`¡Listo! ${texto.charAt(0).toUpperCase()}${texto.slice(1)}.`);
   }
 
   return (
@@ -389,7 +389,7 @@ function TarjetaRespuesta({ ticket }: { ticket: Ticket }) {
     setConfirmando(false);
     if (!fallo) {
       setTexto("");
-      avisar("Respuesta enviada.");
+      avisar("¡Respuesta enviada! Ya le llega al solicitante.");
     }
   }
 
@@ -398,7 +398,7 @@ function TarjetaRespuesta({ ticket }: { ticket: Ticket }) {
     setError(fallo);
     if (!fallo) {
       setEditando(false);
-      avisar("Respuesta editada. Quedó registrada la hora de la edición.");
+      avisar("Respuesta actualizada. Guardamos la hora de la edición.");
     }
   }
 
@@ -421,7 +421,7 @@ function TarjetaRespuesta({ ticket }: { ticket: Ticket }) {
 
         {ticket.respuesta && !editando && (
           <>
-            <div className="rounded-lg border bg-muted/40 p-4 text-sm leading-relaxed">{ticket.respuesta.contenido}</div>
+            <div className="whitespace-pre-line rounded-r-lg border-l-4 border-primary bg-foreground/5 p-4 text-sm leading-relaxed">{ticket.respuesta.contenido}</div>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-xs text-muted-foreground">
                 Respondido el {fechaCorta(ticket.respuesta.respondidoEn)}
@@ -530,7 +530,7 @@ function TarjetaNivel({ ticket }: { ticket: Ticket }) {
     const fallo = escalar(ticket.id, cambio.nivel, motivo);
     setError(fallo);
     if (!fallo) {
-      avisar(`El ticket pasó a nivel ${cambio.nivel}.`);
+      avisar(`Listo, el ticket pasó a nivel ${cambio.nivel}.`);
       setAbierto(false);
     }
   }
@@ -642,7 +642,7 @@ function TarjetaCerrar({
     setError(fallo);
     if (!fallo) {
       setAbierto(false);
-      avisar("Ticket cerrado.");
+      avisar("¡Ticket cerrado! Buen trabajo 🎉");
     }
   }
 
@@ -689,7 +689,7 @@ function TarjetaCerrar({
             </div>
             <div className="space-y-2">
               <Label htmlFor="comentario-cierre">
-                Comentario <span className="font-normal text-muted-foreground">(opcional)</span>
+                Comentario <span className="font-normal normal-case tracking-normal">(opcional)</span>
               </Label>
               <Textarea
                 id="comentario-cierre"

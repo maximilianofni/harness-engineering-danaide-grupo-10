@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Moon, Sun } from "lucide-react";
 
 import { Button } from "./ui/button";
+import { cn } from "../lib/utils";
 
 type Tema = "claro" | "oscuro";
 const CLAVE = "mesa-tema";
@@ -11,7 +12,7 @@ function temaInicial(): Tema {
 }
 
 // Botón para alternar entre modo claro y oscuro. La elección se guarda en el navegador.
-export function BotonTema() {
+export function BotonTema({ className }: { className?: string }) {
   const [tema, setTema] = useState<Tema>(temaInicial);
 
   useEffect(() => {
@@ -28,6 +29,7 @@ export function BotonTema() {
     <Button
       variant="ghost"
       size="icon"
+      className={cn("text-muted-foreground hover:text-foreground", className)}
       onClick={() => setTema(siguiente)}
       aria-label={`Cambiar a modo ${siguiente}`}
       title={`Cambiar a modo ${siguiente}`}

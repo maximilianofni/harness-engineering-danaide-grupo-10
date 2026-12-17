@@ -12,8 +12,8 @@ export function SinPermiso() {
         <div className="flex size-12 items-center justify-center rounded-full bg-muted">
           <Lock className="size-5 text-muted-foreground" aria-hidden />
         </div>
-        <h2 className="text-lg font-semibold">No tenés permiso para ver esta pantalla</h2>
-        <p className="text-sm text-muted-foreground">Esta sección es solo para el rol Operaciones.</p>
+        <h2 className="text-lg font-bold">Este lugar es solo para Operaciones</h2>
+        <p className="text-sm text-muted-foreground">Tu rol no tiene acceso a esta sección. Si la necesitás, pedíselo a alguien de Operaciones.</p>
         <Button asChild className="mt-2">
           <Enlace a="/tickets">Volver a los tickets</Enlace>
         </Button>

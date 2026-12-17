@@ -24,7 +24,7 @@ export function Plazos() {
   function guardar() {
     const fallo = modificarPlazos(numeros);
     setError(fallo);
-    if (!fallo) avisar("Plazos guardados. Se aplican a los tickets nuevos y a los cambios de prioridad.");
+    if (!fallo) avisar("¡Plazos guardados! Valen para los tickets nuevos y los cambios de prioridad.");
   }
 
   return (
