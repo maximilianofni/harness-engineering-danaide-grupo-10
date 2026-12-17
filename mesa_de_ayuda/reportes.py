@@ -11,7 +11,7 @@ from datetime import date, datetime, time, timedelta, timezone
 
 from mesa_de_ayuda.config import PRIORIDADES
 from mesa_de_ayuda.schemas import Ticket
-from mesa_de_ayuda.service import DatosInvalidos, TicketService
+from mesa_de_ayuda.service import NIVEL_INICIAL, NIVEL_MAXIMO, DatosInvalidos, TicketService
 
 
 @dataclass(frozen=True)
@@ -87,6 +87,20 @@ class ReporteService:
         return {
             "periodo": periodo.a_dict(),
             "motivos": {motivo: usados[motivo] for motivo in (*self._motivos_cierre, *anteriores)},
+        }
+
+    def escalamientos(self, periodo: Periodo) -> dict:
+        tickets = self._tickets(periodo)
+        niveles = Counter(ticket.nivel for ticket in tickets)
+        # Cada cambio de nivel, subidas y bajadas. Sin usuario es automático (D9 de MDA-7, D4 de MDA-6).
+        historial = [escalamiento for ticket in tickets for escalamiento in ticket.escalamientos]
+        automaticos = sum(1 for escalamiento in historial if escalamiento.usuario is None)
+        return {
+            "periodo": periodo.a_dict(),
+            # Todos los tickets del período, abiertos y cerrados; siempre los tres niveles (D8 de MDA-7).
+            "tickets_por_nivel": {str(nivel): niveles[nivel] for nivel in range(NIVEL_INICIAL, NIVEL_MAXIMO + 1)},
+            "escalamientos_manuales": len(historial) - automaticos,
+            "escalamientos_automaticos": automaticos,
         }
 
     def _tickets(self, periodo: Periodo) -> list[Ticket]:

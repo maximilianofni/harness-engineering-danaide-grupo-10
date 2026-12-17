@@ -84,7 +84,7 @@ Estimaciones en horas, de referencia.
   - `test_r12_cuenta_escalamientos_manuales_y_automaticos`: subidas y bajadas.
   - `test_r11_respeta_el_periodo`.
 
-- [ ] T5 — R11 y R12: escalamientos.
+- [x] T5 — R11 y R12: escalamientos.
 
 ## T6 — R13: carga por responsable
 
