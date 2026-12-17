@@ -100,7 +100,7 @@ Estimaciones en horas, de referencia.
   - `test_r13_tickets_sin_responsable_van_aparte`.
   - `test_r13_respeta_el_periodo`.
 
-- [ ] T6 — R13: carga por responsable.
+- [x] T6 — R13: carga por responsable.
 
 ## T7 — Trazabilidad, cobertura y PR
 

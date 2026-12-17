@@ -61,7 +61,9 @@ def create_app(
     app.state.usuario_service = usuario_service
     app.state.ticket_service = ticket_service
     app.state.revisor = revisor
-    app.state.reporte_service = ReporteService(ticket_service, motivos_cierre=settings.motivos_cierre)
+    app.state.reporte_service = ReporteService(
+        ticket_service, motivos_cierre=settings.motivos_cierre, responsables=settings.responsables
+    )
     app.include_router(router)
     app.include_router(router_usuarios)
     app.include_router(router_gestion_usuarios)

@@ -38,3 +38,8 @@ def motivos_cierre(request: Request, periodo: Periodo = Depends(periodo)) -> dic
 @router.get("/escalamientos")
 def escalamientos(request: Request, periodo: Periodo = Depends(periodo)) -> dict:
     return get_reporte_service(request).escalamientos(periodo)
+
+
+@router.get("/carga-por-responsable")
+def carga_por_responsable(request: Request, periodo: Periodo = Depends(periodo)) -> dict:
+    return get_reporte_service(request).carga_por_responsable(periodo)

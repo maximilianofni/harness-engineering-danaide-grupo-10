@@ -52,9 +52,15 @@ class Periodo:
 
 
 class ReporteService:
-    def __init__(self, ticket_service: TicketService, motivos_cierre: tuple[str, ...] = ()) -> None:
+    def __init__(
+        self,
+        ticket_service: TicketService,
+        motivos_cierre: tuple[str, ...] = (),
+        responsables: tuple[str, ...] = (),
+    ) -> None:
         self._ticket_service = ticket_service
         self._motivos_cierre = motivos_cierre
+        self._responsables = responsables
 
     def resumen(self, periodo: Periodo) -> dict:
         tickets = self._tickets(periodo)
@@ -103,6 +109,25 @@ class ReporteService:
             "escalamientos_automaticos": automaticos,
         }
 
+    def carga_por_responsable(self, periodo: Periodo) -> dict:
+        # Solo tickets abiertos, por responsable actual (D10 de MDA-7).
+        abiertos = [ticket for ticket in self._tickets(periodo) if ticket.estado == "abierto"]
+        con_responsable = [ticket for ticket in abiertos if ticket.responsable is not None]
+        # Los de la configuración, con 0 si no tienen tickets; después, en orden alfabético,
+        # los que tienen tickets pero ya no están en la configuración (D10 de MDA-7).
+        anteriores = sorted(
+            {ticket.responsable for ticket in con_responsable} - set(self._responsables)
+        )
+        return {
+            "periodo": periodo.a_dict(),
+            "responsables": {
+                nombre: _carga([ticket for ticket in con_responsable if ticket.responsable == nombre])
+                for nombre in (*self._responsables, *anteriores)
+            },
+            # Los abiertos sin responsable van aparte, para que no se pierdan (D10 de MDA-7).
+            "sin_responsable": _carga([ticket for ticket in abiertos if ticket.responsable is None]),
+        }
+
     def _tickets(self, periodo: Periodo) -> list[Ticket]:
         # Datos del momento (R1 de MDA-7), filtrados por período (R3 de MDA-7).
         return [ticket for ticket in self._ticket_service.list() if periodo.incluye(ticket)]
@@ -134,6 +159,11 @@ def _cumplimiento(tickets: list[Ticket]) -> dict:
             round(sum(horas_de_respuesta) / len(horas_de_respuesta), 1) if horas_de_respuesta else None
         ),
     }
+
+
+def _carga(tickets: list[Ticket]) -> dict:
+    # "Vencidos" usa la marca de MDA-6 (D10 de MDA-7).
+    return {"abiertos": len(tickets), "vencidos": sum(1 for ticket in tickets if ticket.vencido)}
 
 
 def _inicio_del_dia(dia: date) -> datetime:
