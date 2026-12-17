@@ -5,6 +5,7 @@ completos con estado, nivel, escalamientos y marca de vencido (D12 de MDA-7).
 No se guardan.
 """
 
+from collections import Counter
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta, timezone
 
@@ -51,8 +52,9 @@ class Periodo:
 
 
 class ReporteService:
-    def __init__(self, ticket_service: TicketService) -> None:
+    def __init__(self, ticket_service: TicketService, motivos_cierre: tuple[str, ...] = ()) -> None:
         self._ticket_service = ticket_service
+        self._motivos_cierre = motivos_cierre
 
     def resumen(self, periodo: Periodo) -> dict:
         tickets = self._tickets(periodo)
@@ -75,6 +77,16 @@ class ReporteService:
                 for prioridad in PRIORIDADES
             },
             "total": _cumplimiento(tickets),
+        }
+
+    def motivos_cierre(self, periodo: Periodo) -> dict:
+        usados = Counter(ticket.cierre.motivo for ticket in self._tickets(periodo) if ticket.cierre is not None)
+        # Los de la configuración, en su orden y con 0 si no se usaron; después, en orden
+        # alfabético, los que se usaron pero ya no están en la configuración (D7 de MDA-7).
+        anteriores = sorted(motivo for motivo in usados if motivo not in self._motivos_cierre)
+        return {
+            "periodo": periodo.a_dict(),
+            "motivos": {motivo: usados[motivo] for motivo in (*self._motivos_cierre, *anteriores)},
         }
 
     def _tickets(self, periodo: Periodo) -> list[Ticket]:

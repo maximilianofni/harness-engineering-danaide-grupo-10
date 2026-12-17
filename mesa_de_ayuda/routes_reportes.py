@@ -28,3 +28,8 @@ def resumen(request: Request, periodo: Periodo = Depends(periodo)) -> dict:
 @router.get("/sla")
 def sla(request: Request, periodo: Periodo = Depends(periodo)) -> dict:
     return get_reporte_service(request).sla(periodo)
+
+
+@router.get("/motivos-cierre")
+def motivos_cierre(request: Request, periodo: Periodo = Depends(periodo)) -> dict:
+    return get_reporte_service(request).motivos_cierre(periodo)

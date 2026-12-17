@@ -70,7 +70,7 @@ Estimaciones en horas, de referencia.
   - `test_r10_motivo_quitado_de_la_configuracion_sigue_apareciendo`.
   - `test_r10_respeta_el_periodo`.
 
-- [ ] T4 — R10: motivos de cierre.
+- [x] T4 — R10: motivos de cierre.
 
 ## T5 — R11 y R12: escalamientos
 
