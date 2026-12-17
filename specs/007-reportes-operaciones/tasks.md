@@ -19,7 +19,7 @@ Estimaciones en horas, de referencia.
   - `test_r2_soporte_no_ve_los_reportes_403`: en las cinco rutas, a medida que existan.
   - `test_r1_operaciones_ve_los_reportes`.
 
-- [ ] T1 — Base, permisos y resumen.
+- [x] T1 — Base, permisos y resumen.
 
 ## T2 — R3 y R5: período
 

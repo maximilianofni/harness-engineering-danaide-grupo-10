@@ -8,9 +8,11 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from mesa_de_ayuda.config import load_settings
+from mesa_de_ayuda.reportes import ReporteService
 from mesa_de_ayuda.repository import SqlTicketRepository, SqlUsuarioRepository, crear_engine
 from mesa_de_ayuda.revisor import RevisorDeVencimientos
 from mesa_de_ayuda.routes import router
+from mesa_de_ayuda.routes_reportes import router as router_reportes
 from mesa_de_ayuda.routes_usuarios import router as router_usuarios
 from mesa_de_ayuda.routes_usuarios import router_gestion as router_gestion_usuarios
 from mesa_de_ayuda.service import ErrorDeNegocio, TicketService
@@ -59,9 +61,11 @@ def create_app(
     app.state.usuario_service = usuario_service
     app.state.ticket_service = ticket_service
     app.state.revisor = revisor
+    app.state.reporte_service = ReporteService(ticket_service)
     app.include_router(router)
     app.include_router(router_usuarios)
     app.include_router(router_gestion_usuarios)
+    app.include_router(router_reportes)
     app.add_exception_handler(ErrorDeNegocio, _responder_error_de_negocio)
     return app
 
