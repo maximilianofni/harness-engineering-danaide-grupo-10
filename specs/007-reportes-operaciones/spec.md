@@ -117,4 +117,10 @@ No quedan preguntas abiertas de negocio. Quedan para el plan, a revisar por el g
 - Motivos de cierre: criterio R10.
 - Escalamientos: criterios R11 y R12.
 - Carga por responsable: criterio R13.
-- Tests: cada `R<n>` tendrá al menos un test. Se enlazan al implementar.
+- Tests: cada `R<n>` tiene al menos un test. Detalle en [pr.md](pr.md#trazabilidad).
+  - R1, R2, R4 y R6: [tests/test_mda7_resumen.py](../../tests/test_mda7_resumen.py).
+  - R3 y R5: [tests/test_mda7_periodo.py](../../tests/test_mda7_periodo.py).
+  - R7 a R9: [tests/test_mda7_sla.py](../../tests/test_mda7_sla.py).
+  - R10: [tests/test_mda7_motivos.py](../../tests/test_mda7_motivos.py).
+  - R11 y R12: [tests/test_mda7_escalamientos.py](../../tests/test_mda7_escalamientos.py).
+  - R13: [tests/test_mda7_carga.py](../../tests/test_mda7_carga.py).
