@@ -8,6 +8,7 @@ No se guardan.
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta, timezone
 
+from mesa_de_ayuda.config import PRIORIDADES
 from mesa_de_ayuda.schemas import Ticket
 from mesa_de_ayuda.service import DatosInvalidos, TicketService
 
@@ -63,9 +64,50 @@ class ReporteService:
             "cerrados": cerrados,
         }
 
+    def sla(self, periodo: Periodo) -> dict:
+        # Los tickets sin prioridad (anteriores a MDA-4) no tienen plazo: quedan fuera (R9 de MDA-7).
+        tickets = [ticket for ticket in self._tickets(periodo) if ticket.prioridad is not None]
+        return {
+            "periodo": periodo.a_dict(),
+            # Siempre las cuatro prioridades, en el orden de la lista (D6 de MDA-7).
+            "por_prioridad": {
+                prioridad: _cumplimiento([ticket for ticket in tickets if ticket.prioridad == prioridad])
+                for prioridad in PRIORIDADES
+            },
+            "total": _cumplimiento(tickets),
+        }
+
     def _tickets(self, periodo: Periodo) -> list[Ticket]:
         # Datos del momento (R1 de MDA-7), filtrados por período (R3 de MDA-7).
         return [ticket for ticket in self._ticket_service.list() if periodo.incluye(ticket)]
+
+
+def _cumplimiento(tickets: list[Ticket]) -> dict:
+    a_tiempo = tarde = vencidos_sin_respuesta = 0
+    horas_de_respuesta: list[float] = []
+    for ticket in tickets:
+        if ticket.respuesta is not None:
+            # Justo en el vencimiento es a tiempo (D2 de MDA-6).
+            if ticket.respuesta.respondido_en <= ticket.vence_en:
+                a_tiempo += 1
+            else:
+                tarde += 1
+            horas_de_respuesta.append((ticket.respuesta.respondido_en - ticket.creado_en) / timedelta(hours=1))
+        elif ticket.vencido:
+            vencidos_sin_respuesta += 1
+        # Un ticket sin respuesta que sigue en plazo todavía no cumplió ni incumplió (D1 de MDA-7).
+    medidos = a_tiempo + tarde + vencidos_sin_respuesta
+    return {
+        "a_tiempo": a_tiempo,
+        "tarde": tarde,
+        "vencidos_sin_respuesta": vencidos_sin_respuesta,
+        # D1 de MDA-7: un decimal; sin tickets medidos, null.
+        "cumplimiento_porcentaje": round(a_tiempo / medidos * 100, 1) if medidos else None,
+        # D2 de MDA-7: solo los respondidos, un decimal; sin respondidos, null.
+        "promedio_horas_respuesta": (
+            round(sum(horas_de_respuesta) / len(horas_de_respuesta), 1) if horas_de_respuesta else None
+        ),
+    }
 
 
 def _inicio_del_dia(dia: date) -> datetime:

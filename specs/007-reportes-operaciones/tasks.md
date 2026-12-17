@@ -55,7 +55,7 @@ Estimaciones en horas, de referencia.
   - `test_r9_tickets_anteriores_a_mda4_no_cuentan`.
   - `test_r3_sla_respeta_el_periodo`.
 
-- [ ] T3 — R7, R8 y R9: cumplimiento del SLA.
+- [x] T3 — R7, R8 y R9: cumplimiento del SLA.
 
 ## T4 — R10: motivos de cierre
 

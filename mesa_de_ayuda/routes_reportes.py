@@ -23,3 +23,8 @@ def periodo(desde: date | None = None, hasta: date | None = None) -> Periodo:
 @router.get("/resumen")
 def resumen(request: Request, periodo: Periodo = Depends(periodo)) -> dict:
     return get_reporte_service(request).resumen(periodo)
+
+
+@router.get("/sla")
+def sla(request: Request, periodo: Periodo = Depends(periodo)) -> dict:
+    return get_reporte_service(request).sla(periodo)
