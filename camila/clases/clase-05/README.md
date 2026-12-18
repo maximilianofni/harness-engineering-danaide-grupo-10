@@ -18,4 +18,8 @@ La idea de la clase: **primero la propuesta, después la edición.** El replanni
 
 ## Resultado
 
-La propuesta está en [replanning-propuesta.md](replanning-propuesta.md). **No edité el backlog**: queda esperando la aprobación, como pide el prompt.
+| Archivo | Qué es |
+|---|---|
+| [replanning-propuesta.md](replanning-propuesta.md) | La propuesta, fase por fase: qué se tacha, qué se difiere y qué se parte |
+| [backlog.md](backlog.md) | El backlog ordenado como quedaría si el grupo aprueba. Es una copia: el del grupo no cambió |
+| [pr.md](pr.md) | El borrador del PR que llevaría este cambio a `main`, para cuando el grupo apruebe |
