@@ -32,6 +32,7 @@ La carpeta tiene tres partes:
 | 1 | Actividad 1 · Afinar el spec de MDA-1 | Cerré las preguntas abiertas del spec de MDA-1 y reescribí sus 12 criterios | [clase-01](clases/clase-01/) |
 | 2 | Tarea 2 · Replanning y próximo spec | Replanning después de MDA-1, borrador de MDA-2 y propuestas de constitución y backlog | [clase-02](clases/clase-02/) |
 | 3 | Laboratorio · Harness de equipo | AGENTS.md con su poda, dos skills adaptadas al grupo y un ensayo de cerrar-fase sobre MDA-1 | [clase-03](clases/clase-03/) |
+| 4 | Laboratorio · Gates, hook propio y checklist de harness seguro | Revisé el PR de gates del grupo (verde, sin merge), corrí la eval del kit sobre mis 10 specs (100/100), completé el checklist y dejé el plan de dos hooks para aprobar | [clase-04](clases/clase-04/) |
 | 5 | Paso 1 · Replanning del backlog para llegar a MDA-6 (prueba) | Propuesta fase por fase, sin editar el backlog: MDA-1 no se tacha (sin merge), se difieren MDA-2, 3 y 7, y propongo MDA-11 para conservar tickets entre reinicios | [clase-05](clases/clase-05/) |
 
 ## Proyecto
