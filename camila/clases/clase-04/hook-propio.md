@@ -1,6 +1,8 @@
 # Parte 2 · Hook propio: plan y script de datos sintéticos
 
-El prompt de la clase pide: "Antes de escribir, mostrame el plan y esperá nuestra aprobación". Primero quedó solo el plan. Con el grupo de acuerdo, escribí el Hook 1 y sus tests en [hooks/](hooks/), **dentro de mi carpeta**: no cambié `.cursor/` ni `hooks.json` del grupo. **No lo pude correr** (no hay Python en esta computadora): alguien del grupo tiene que correr `python -m pytest -q` en `hooks/` antes de copiarlo a `.cursor/hooks/`.
+El prompt de la clase pide: "Antes de escribir, mostrame el plan y esperá nuestra aprobación". Primero quedó solo el plan. Con el grupo de acuerdo, escribí el Hook 1 y sus tests en [hooks/](hooks/), **dentro de mi carpeta**: no cambié `.cursor/` ni `hooks.json` del grupo.
+
+**Resultado de los tests (2026-12-18, Python 3.12 en Windows): 18 pasan.** La primera corrida dio 2 fallas por un error real del hook: en Windows escribía su respuesta con la codificación de la consola y rompía las tildes, así que Cursor no la habría podido leer. Lo corregí en el hook (ahora lee y escribe en UTF-8), sin tocar los tests. Para correrlos: `python -m pytest -q` dentro de `hooks/`.
 
 Leí `.cursor/hooks/comandos.py`, `contexto.py`, `spec_primero.py` y `.cursor/hooks.json` de la rama `gates`.
 

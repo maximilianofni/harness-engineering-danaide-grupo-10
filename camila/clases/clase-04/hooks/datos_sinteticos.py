@@ -123,6 +123,9 @@ def main():
 
 
 if __name__ == "__main__":
+    # Cursor habla con el hook en UTF-8; en Windows la consola usa otra codificación y rompe las tildes.
+    sys.stdin.reconfigure(encoding="utf-8")
+    sys.stdout.reconfigure(encoding="utf-8")
     try:
         main()
     except SystemExit:

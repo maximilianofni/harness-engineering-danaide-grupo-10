@@ -7,7 +7,7 @@ Es mi parte del laboratorio, hecha en mi carpeta. **No toca nada del grupo:** ni
 | Parte | Qué pedía | Cómo está en el grupo | Qué hice yo |
 |---|---|---|---|
 | 1 · Traer el kit, abrir el PR y leer el rojo | Rama `gates`, el kit de la clase 4 y un PR en borrador al `main` del fork | **Hecho por el grupo:** rama `gates`, PR #1 "Gates del grupo: kit de la clase 4", con `COMANDO_TESTS` completo y `.env` en `.gitignore`. Los 4 checks dieron **verde**. El PR sigue abierto, sin merge | Revisé el PR y sus checks, y corrí la eval del kit sobre mis 10 specs ([resultado-eval.md](resultado-eval.md)) |
-| 2 · Un hook propio | Elegir una regla, el evento, si falla abierto o cerrado, y mostrar el plan antes de escribir | Sin hacer | El plan de dos hooks ([hook-propio.md](hook-propio.md)) y el Hook 1, datos sintéticos, escrito con sus tests en [hooks/](hooks/). Falta que alguien con Python corra los tests |
+| 2 · Un hook propio | Elegir una regla, el evento, si falla abierto o cerrado, y mostrar el plan antes de escribir | Sin hacer | El plan de dos hooks ([hook-propio.md](hook-propio.md)) y el Hook 1, datos sintéticos, escrito con sus tests en [hooks/](hooks/): **18 tests pasan** |
 | 3 · El checklist | Las ocho filas, con cómo se resuelve cada control y dónde está | La plantilla está vacía en la rama `gates` | Lo completé con el estado real del repo y marqué lo pendiente con quién ([checklist-harness-seguro.md](checklist-harness-seguro.md)) |
 
 ## Lo más importante que encontré

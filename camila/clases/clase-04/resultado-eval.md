@@ -32,3 +32,7 @@ La eval de la clase 4 (`evals/eval_spec.py`, en la rama `gates` del grupo) solo 
 - La eval mide **forma**: ids sin saltos, EARS, tamaño, secciones y que no aparezca el stack. No mide si los criterios dicen algo útil.
 - El spec del grupo tiene 5 criterios muy generales ("deberá crear ese ticket") y saca lo mismo que uno con 12 criterios concretos. Por eso la clase insiste en que la eval va junto con la revisión de una persona.
 - Cuatro de mis specs están justo en el tope de 12 (MDA-1, MDA-2, MDA-5 y MDA-9). Si crecen, la eval baja 20 puntos y hay que partirlos.
+
+## Confirmación con el script real (2026-12-18)
+
+Con Python instalado, corrí `evals/eval_spec.py` de la rama `gates`, sin cambios, sobre una copia de los specs (el del grupo y mis 10). **Los 11 sacan 100/100**, igual que la versión en JavaScript. También corrí los tests del código del grupo en `main`: **16 pasan**.
