@@ -54,6 +54,7 @@ Origen: [MDA-6 SLA vencido: marcar y escalar](../../README.md#mda-6-sla-vencido-
 - Un nuevo plazo por nivel, para que el ticket siga subiendo hasta el nivel 3.
 - Escalar automáticamente más de una vez el mismo ticket.
 - Notificar por mail u otro medio cuando un ticket vence.
+- Horas hábiles, horarios de atención y feriados. El vencimiento se cuenta en horas corridas, como en MDA-4.
 - Reportes de vencimientos. Historia MDA-7.
 - Decisiones de stack. Están en [constitution.md](../../constitution.md).
 
@@ -70,6 +71,11 @@ Origen: [MDA-6 SLA vencido: marcar y escalar](../../README.md#mda-6-sla-vencido-
 - Una persona puede bajarlo de nivel con las reglas de MDA-5, y el sistema no lo vuelve a subir. Criterio R6.
 - Filtro para listar solo los vencidos, para soporte y operaciones. Criterio R12.
 - Al vencer no cambian la prioridad ni el responsable. Los vencidos sin respuesta aparecen primero en el listado, del más atrasado al menos atrasado. Criterios R9 y R11.
+
+### Confirmado por el grupo en la clase (2026-12-18)
+
+- **¿Horas hábiles?** No. El plazo se cuenta en horas corridas, sin horario de atención ni feriados, igual que el vencimiento de MDA-4. El vencimiento ya está calculado cuando el ticket vence: MDA-6 no lo recalcula.
+- **¿Y el nivel 3?** Un ticket vencido sin respuesta en nivel 3 queda marcado como vencido y no sube más, porque no hay nivel 4. No se avisa a nadie: las notificaciones siguen fuera de alcance. Criterio R7.
 
 ### Preguntas abiertas
 
