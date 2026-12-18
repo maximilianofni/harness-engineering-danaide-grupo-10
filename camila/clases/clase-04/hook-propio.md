@@ -1,6 +1,6 @@
-# Parte 2 · Plan de hook propio (para aprobar antes de escribirlo)
+# Parte 2 · Hook propio: plan y script de datos sintéticos
 
-El prompt de la clase pide: "Antes de escribir, mostrame el plan y esperá nuestra aprobación". Por eso esto es **solo el plan**. No escribí ningún script ni cambié `.cursor/hooks.json`.
+El prompt de la clase pide: "Antes de escribir, mostrame el plan y esperá nuestra aprobación". Primero quedó solo el plan. Con el grupo de acuerdo, escribí el Hook 1 y sus tests en [hooks/](hooks/), **dentro de mi carpeta**: no cambié `.cursor/` ni `hooks.json` del grupo. **No lo pude correr** (no hay Python en esta computadora): alguien del grupo tiene que correr `python -m pytest -q` en `hooks/` antes de copiarlo a `.cursor/hooks/`.
 
 Leí `.cursor/hooks/comandos.py`, `contexto.py`, `spec_primero.py` y `.cursor/hooks.json` de la rama `gates`.
 
