@@ -120,18 +120,18 @@ footer{padding:32px 0 48px;color:var(--ink2);font-size:14px}
   <div>
    <div class="who">Cami · UX · Grupo 10 · Ingeniería de Agentes para el Desarrollo de Software</div>
    <h1>Una mesa de ayuda donde lo urgente se ve primero</h1>
-   <p class="lead">Mi propuesta de UX y UI para la Mesa de Ayuda: cada rol entra directo a su trabajo, cada ticket dice cuál es el próximo paso y las tareas frecuentes se hacen en 1 o 2 clics. Está armada con Material 3 y se puede probar.</p>
+   <p class="lead">Mi propuesta de UX y UI para la Mesa de Ayuda: cada rol entra directo a su trabajo, cada ticket dice cuál es el próximo paso y las tareas frecuentes se hacen en 1 o 2 clics. Está armada con Material 3, y en la versión 2 suma notas internas, pausa por espera del cliente y plazos en horario hábil. Se puede probar.</p>
    <div class="btns">
-    <a class="btn filled" href="https://claude.ai/artifact/87XnG3GeuURVaa4SNonnAU"><span class="ms" aria-hidden="true">play_arrow</span>Probar el prototipo</a>
+    <a class="btn filled" href="https://claude.ai/artifact/4YKSxEcX22Q2nhaU1uZxFj"><span class="ms" aria-hidden="true">play_arrow</span>Probar el prototipo v2</a>
     <a class="btn out" href="https://github.com/maximilianofni/harness-engineering-danaide-grupo-10/tree/cami-ux-prueba-curso/camila"><span class="ms" aria-hidden="true">folder_open</span>Ver mi carpeta en GitHub</a>
    </div>
   </div>
-  <figure><img src="capturas/admin-asignar.png" alt="Prototipo: la admin asigna un ticket urgente desde la lista. El menú ofrece solo personas del nivel del ticket, con cuántos tickets activos tiene cada una."></figure>
+  <figure><img src="capturas-v2/admin-sin-asignar.png" alt="Prototipo v2: la admin entra a Sin asignar. El ticket urgente muestra en grande que quedan 10 minutos para la primera respuesta, el próximo paso Asignar y la línea de tiempo de atención."></figure>
  </div>
 </header>
 
 <nav class="toc" aria-label="Secciones"><div class="wrap">
- <a href="#vencimientos">Aclaración: vencimientos</a><a href="#problema">El problema</a><a href="#decisiones">Decisiones</a><a href="#clics">Recorridos y clics</a><a href="#roles">Cada rol</a><a href="#historias">Las 7 historias</a><a href="#clases">Tareas del curso</a><a href="#proyecto">Propuestas para el proyecto</a><a href="#grupo">Lo que decide el grupo</a><a href="#verificacion">Cómo lo verifiqué</a><a href="#links">Todos los links</a>
+ <a href="#vencimientos">Aclaración: vencimientos</a><a href="#problema">El problema</a><a href="#decisiones">Decisiones</a><a href="#v2">Lo nuevo en v2</a><a href="#clics">Recorridos y clics</a><a href="#roles">Cada rol</a><a href="#historias">Las 10 historias</a><a href="#clases">Tareas del curso</a><a href="#proyecto">Propuestas para el proyecto</a><a href="#grupo">Lo que decide el grupo</a><a href="#verificacion">Cómo lo verifiqué</a><a href="#links">Todos los links</a>
 </div></nav>
 
 <main>
@@ -223,10 +223,29 @@ footer{padding:32px 0 48px;color:var(--ink2);font-size:14px}
  </div>
 </section>
 
+<section id="v2">
+ <div class="wrap">
+  <h2>Lo nuevo en v2: la atención se puede seguir, pausar y medir en horario hábil</h2>
+  <p class="lead">Al revisar cuándo empieza a correr el plazo, vi que el reloj estaba bien, porque corre desde que el cliente avisa. Lo que faltaba era lo de alrededor. Sumé tres historias propuestas y cambié la estética del prototipo.</p>
+  <div class="dec">
+   <div><div class="k">MDA-8 y MDA-9</div><h3>Línea de tiempo, notas internas y "esperando al cliente"</h3><p>El cuadro de texto tiene dos modos: <strong>Responder al cliente</strong> o <strong>Nota interna</strong>. La nota se ve con borde punteado y candado, y no le llega al cliente. La línea de tiempo muestra cuánto tiempo pasó en cada etapa: sin asignar, con cada persona y esperando al cliente.</p><p>Si la persona le pide algo al cliente, pone el ticket <strong>en espera</strong> y el plazo de resolución se detiene. "El cliente respondió" lo reanuda con un clic. Si nadie lo reanuda, se reanuda solo a los 3 días hábiles.</p><p class="muted small">Por qué: cuando un ticket se complica, el equipo necesita dejar registro sin escribirle al cliente. Además, no es justo que el plazo corra mientras se espera una respuesta del cliente.</p></div>
+   <figure><img class="shot" src="capturas-v2/espera-y-linea-de-tiempo.png" alt="Ticket en espera del cliente: el plazo de resolución dice Detenido, el próximo paso ofrece El cliente respondió, y la línea de tiempo muestra las etapas Sin asignar, Ana y Esperando al cliente."><figcaption>Mientras se espera al cliente, Escalar está deshabilitado y dice por qué. La barra de etapas muestra dónde se fue el tiempo.</figcaption></figure>
+  </div>
+  <div class="dec">
+   <div><div class="k">MDA-10</div><h3>Los plazos cuentan en horario hábil</h3><p>Los plazos cuentan de lunes a viernes de 9 a 18. Fuera de horario, el ticket dice <strong>"Reloj detenido hasta lun 09:00"</strong>, y los vencimientos dicen el día ("venció ayer 17:00").</p><p>Los urgentes pueden correr las 24 h si hay guardia. Eso lo tiene que confirmar Martín, así que el prototipo tiene un interruptor para probar las dos opciones.</p><p class="muted small">Por qué: con tiempo corrido, al cliente se le prometía algo que el equipo no puede cumplir de noche ni los fines de semana.</p></div>
+   <figure><img class="shot" src="capturas-v2/fin-de-semana.png" alt="Sábado a las 10: el ticket muestra los plazos vencidos el viernes y la marca Reloj detenido hasta lun 09:00."><figcaption>Con "+1 día" se pasa del viernes al sábado: lo que vencía el viernes figura como vencido y el reloj queda detenido hasta el lunes.</figcaption></figure>
+  </div>
+  <div class="dec">
+   <div><div class="k">Estética</div><h3>Material 3 por dentro, paneles y píldoras por fuera</h3><p>De la pantalla de referencia tomé:</p><ul><li>el fondo gris con paneles blancos redondeados;</li><li>las pestañas en píldora;</li><li>las píldoras negras y grises para la jerarquía;</li><li>los números grandes y finos para el tiempo;</li><li>las barras apiladas con rayado.</li></ul><p>De Material 3 mantuve la estructura lista-detalle, los componentes y el modo oscuro.</p><p class="muted small">La regla de color no cambia: el color se usa solo para el tiempo. El verde menta aparece únicamente cuando un plazo se cumplió. El detalle está en <a href="https://github.com/maximilianofni/harness-engineering-danaide-grupo-10/blob/cami-ux-prueba-curso/camila/proyecto/diseno/estilo-v2.md">estilo-v2.md</a>.</p></div>
+   <figure><img class="shot" src="capturas-v2/reportes.png" alt="Reportes de v2: tarjetas por nivel con números grandes, cumplimiento de SLA en porcentaje con cantidades, barras apiladas por prioridad y el tiempo promedio sin asignar y con persona por nivel."><figcaption>Los reportes suman "esperando al cliente" y "dónde se va el tiempo" en cada nivel, sin señalar personas.</figcaption></figure>
+  </div>
+ </div>
+</section>
+
 <section class="alt" id="historias">
  <div class="wrap">
-  <h2>Las 7 historias</h2>
-  <p class="lead">Para cada historia hay un borrador de spec con criterios EARS (12 como máximo) y una nota de UX que explica cómo se usa y cómo se ve.</p>
+  <h2>Las 10 historias</h2>
+  <p class="lead">Son las 7 del curso y 3 que propongo (MDA-8, 9 y 10). Para cada historia hay un borrador de spec con criterios EARS (12 como máximo) y una nota de UX que explica cómo se usa y cómo se ve.</p>
   <div class="cards" id="storyCards"></div>
  </div>
 </section>
@@ -255,6 +274,9 @@ footer{padding:32px 0 48px;color:var(--ink2);font-size:14px}
   <p class="lead">Son propuestas mías. Nada de esto cambia los archivos del grupo hasta que el grupo lo apruebe.</p>
   <div class="q">
    <div class="hot"><strong>Vencimientos (MDA-6):</strong> ¿marcar y avisar, como propongo, o marcar y escalar, como pide la historia? <a href="#vencimientos" style="color:inherit">Ver la aclaración</a>.</div>
+   <div class="hot"><strong>Pausa por espera del cliente (MDA-9):</strong> ¿Martín acepta que el plazo de resolución se detenga mientras se espera al cliente, con un máximo de 3 días hábiles?</div>
+   <div class="hot"><strong>Urgentes fuera de horario (MDA-10):</strong> ¿hay guardia? Si la hay, los urgentes corren las 24 h; si no, también cuentan en horario hábil. El prototipo deja probar las dos opciones.</div>
+   <div><strong>Cambio de horario:</strong> si cambia el horario hábil o se suma un feriado, ¿se recalculan los vencimientos de los tickets abiertos?</div>
    <div><strong>Orden por vencimiento:</strong> las bandejas de trabajo necesitan ordenar por "vence antes", y hoy el spec de MDA-1 solo ordena del más reciente al más antiguo.</div>
    <div><strong>Filtros nuevos:</strong> la interfaz necesita filtrar por estado, nivel y persona asignada. El spec de MDA-1 solo filtra por prioridad, cliente y categoría.</div>
    <div><strong>Quién crea tickets:</strong> ningún spec lo dice. El prototipo deja crear al admin y a soporte, y no a operaciones.</div>
@@ -273,6 +295,7 @@ footer{padding:32px 0 48px;color:var(--ink2);font-size:14px}
     <ul class="clean">
      <li><strong>El prototipo lo probé en Chrome:</strong> en modo claro, en modo oscuro y en pantalla de celular.</li>
      <li><strong>Corrí 17 recorridos con clics automáticos</strong> (asignar, responder, reasignar, escalar, tomar, finalizar, reabrir, bajar de nivel, crear, buscar, avisos y reportes). Todos funcionaron y no hubo errores de código. La única falla fue del propio test, no de la app.</li>
+     <li><strong>El prototipo v2 lo probé igual:</strong> en modo claro, en modo oscuro y en el celular, con 15 recorridos automáticos de lo nuevo: responder, poner en espera, reanudar, notas internas, escalar bloqueado en espera, tomar, horario hábil, fin de semana, avisos y finalizar desde la espera. Los 15 funcionaron, sin errores de código.</li>
      <li><strong>Revisé los specs con las reglas del curso:</strong> 12 criterios como máximo, un solo "deberá" por criterio y sin mencionar tecnología.</li>
     </ul>
     <h3 style="margin-top:24px">Lo que no está hecho</h3>
@@ -291,7 +314,8 @@ footer{padding:32px 0 48px;color:var(--ink2);font-size:14px}
  <div class="wrap">
   <h2>Todos los links</h2>
   <div class="links-grid">
-   <a href="https://claude.ai/artifact/87XnG3GeuURVaa4SNonnAU"><span class="ms" aria-hidden="true">play_circle</span><span><strong>Prototipo con Material 3</strong><br><span class="muted small">Versión principal, con todos los roles</span></span></a>
+   <a href="https://claude.ai/artifact/4YKSxEcX22Q2nhaU1uZxFj"><span class="ms" aria-hidden="true">play_circle</span><span><strong>Prototipo v2</strong><br><span class="muted small">Versión principal: 10 historias, notas, espera y horario hábil</span></span></a>
+   <a href="https://claude.ai/artifact/87XnG3GeuURVaa4SNonnAU"><span class="ms" aria-hidden="true">history</span><span><strong>Prototipo v1 con Material 3</strong><br><span class="muted small">Las 7 historias del curso, estética Material 3 clásica</span></span></a>
    <a href="https://claude.ai/artifact/VGMnVHnCk2cXWu1Jfyu52n"><span class="ms" aria-hidden="true">history</span><span><strong>Primera simulación: MDA-1</strong><br><span class="muted small">Crear, buscar y filtrar tickets</span></span></a>
    <a href="https://claude.ai/artifact/P3F1iVRdML7Z2NYkr8EGKB"><span class="ms" aria-hidden="true">history</span><span><strong>Primera simulación: MDA-2</strong><br><span class="muted small">Asignar, reasignar y responder</span></span></a>
    <a href="https://github.com/maximilianofni/harness-engineering-danaide-grupo-10/tree/cami-ux-prueba-curso/camila"><span class="ms" aria-hidden="true">folder_open</span><span><strong>Mi carpeta en GitHub</strong><br><span class="muted small">Rama cami-ux-prueba-curso</span></span></a>
@@ -325,10 +349,13 @@ const stories=[
  ['MDA-1','Crear y consultar tickets','El ticket lleva título, cliente, categoría, prioridad y descripción. El listado va del más reciente al más antiguo, con filtros y buscador por título o id, y los tickets no se pierden si el sistema se reinicia.','12 criterios','historias/mda-1-crear-consultar/spec.md',null],
  ['MDA-2','Asignar y responder','El admin asigna los tickets que llegan; soporte reasigna solo los suyos. Responde la persona asignada, con una respuesta para el cliente. Estados: abierto, asignado, respondido y finalizado.','12 criterios','historias/mda-2-asignar-responder/spec.md','historias/mda-2-asignar-responder/ux-ui.md'],
  ['MDA-3','Cerrar tickets','Finaliza la persona asignada o el admin, con una resolución para el cliente. Solo el admin reabre, con un motivo, y el ticket vuelve a la misma persona.','11 criterios','historias/mda-3-cerrar/spec.md','historias/mda-3-cerrar/ux-ui.md'],
- ['MDA-4','SLA por prioridad','Plazos de 1ª respuesta y de resolución: urgente 1 h y 4 h; alta 4 h y 1 día; media 8 h y 3 días; baja 1 día y 5 días. Corren las 24 horas y se toman de la configuración.','11 criterios','historias/mda-4-sla/spec.md','historias/mda-4-sla/ux-ui.md'],
+ ['MDA-4','SLA por prioridad','Plazos de 1ª respuesta y de resolución: urgente 1 h y 4 h; alta 4 h y 1 día; media 8 h y 3 días; baja 1 día y 5 días. Se toman de la configuración y, desde la propuesta MDA-10, cuentan en horario hábil.','11 criterios','historias/mda-4-sla/spec.md','historias/mda-4-sla/ux-ui.md'],
  ['MDA-5','Escalar de nivel','Cada persona de soporte tiene un nivel. Escala la persona asignada o el admin, siempre con motivo; solo el admin baja de nivel. Al escalar, el ticket lo toma alguien del nivel nuevo.','12 criterios','historias/mda-5-escalar/spec.md','historias/mda-5-escalar/ux-ui.md'],
  ['MDA-6','SLA vencido','Marca el ticket y avisa al admin, con lo necesario para decidir. No escala solo: lo decide una persona.','11 criterios · distinto a lo que pide la historia','historias/mda-6-sla-vencido/spec.md','historias/mda-6-sla-vencido/ux-ui.md'],
- ['MDA-7','Reportes para operaciones','Tickets sin finalizar por nivel y cumplimiento de SLA por período y por prioridad, siempre con la cantidad al lado del porcentaje. Rol nuevo: operaciones, de solo lectura.','10 criterios','historias/mda-7-reportes/spec.md','historias/mda-7-reportes/ux-ui.md']];
+ ['MDA-7','Reportes para operaciones','Tickets sin finalizar por nivel y cumplimiento de SLA por período y por prioridad, siempre con la cantidad al lado del porcentaje. Rol nuevo: operaciones, de solo lectura.','10 criterios','historias/mda-7-reportes/spec.md','historias/mda-7-reportes/ux-ui.md'],
+ ['MDA-8','Línea de tiempo y notas internas (propuesta)','Notas del equipo que no le llegan al cliente y el tiempo de cada etapa: sin asignar, con cada persona y esperando al cliente. Sin señalar culpables: muestra etapas.','11 criterios · historia nueva','historias/mda-8-linea-de-tiempo/spec.md','historias/mda-8-linea-de-tiempo/ux-ui.md'],
+ ['MDA-9','Esperando al cliente (propuesta)','La persona asignada pausa el plazo de resolución con un motivo. "El cliente respondió" lo reanuda, y después de 3 días hábiles se reanuda solo.','12 criterios · historia nueva · Martín confirma la pausa','historias/mda-9-espera-cliente/spec.md','historias/mda-9-espera-cliente/ux-ui.md'],
+ ['MDA-10','Horario hábil (propuesta)','Los plazos cuentan de lunes a viernes de 9 a 18, sin feriados. Fuera de horario, el ticket dice cuándo vuelve a correr. Si los urgentes tienen guardia, corren las 24 h.','8 criterios · historia nueva · cambia MDA-4','historias/mda-10-horario-habil/spec.md','historias/mda-10-horario-habil/ux-ui.md']];
 document.getElementById('storyCards').innerHTML=stories.map(([id,t,d,n,spec,ux])=>{const flag=id==='MDA-6';return`<div class="card${flag?' flag':''}"><span class="id">${id}</span><h3>${esc(t)}</h3>${flag?'<a class="badge" href="#vencimientos">Ver la aclaración importante</a>':''}<p>${esc(d)}</p><span class="muted small">${esc(n)}</span><div class="links"><a href="${G+spec}">Spec</a>${ux?`<a href="${G+ux}">Nota de UX</a>`:''}</div></div>`}).join('');
 const classes=[
  ['Clase 1','Afinar el spec de MDA-1','Pedía cerrar las preguntas abiertas del spec y que cada criterio fuera verificable.','Respondí las 7 preguntas abiertas y reescribí los 12 criterios en formato EARS. Sumé cliente, categoría y prioridad, que pedía Martín, y armé la primera simulación.','clases/clase-01/README.md'],
