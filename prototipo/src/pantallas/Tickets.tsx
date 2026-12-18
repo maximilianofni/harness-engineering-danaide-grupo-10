@@ -94,7 +94,8 @@ export function Tickets() {
                 <span
                   className={cn(
                     "rounded-full px-1.5 text-xs font-semibold tabular-nums",
-                    v === "vencidos" && contar(v) > 0 ? "bg-destructive text-destructive-foreground" : "bg-foreground/10",
+                    // Rojo solo mientras haya vencidos sin responder; si ya se respondieron todos, gris como las demás.
+                    v === "vencidos" && urgentes.length > 0 ? "bg-destructive text-destructive-foreground" : "bg-foreground/10",
                   )}
                 >
                   {contar(v)}
