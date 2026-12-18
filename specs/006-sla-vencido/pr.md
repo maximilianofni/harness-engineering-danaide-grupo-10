@@ -1,8 +1,10 @@
 # PR — MDA-6 SLA vencido: marcar y escalar
 
-**Rama:** `Curso-IA-Agus` → `main`.
-**Estado:** listo para revisión humana. Los commits están solo en `Curso-IA-Agus`. No se hizo merge.
+**Rama:** `MDA-6-sla-vencido` → `main` del fork.
+**Estado:** listo para revisión humana. Cerrado con `/cerrar-fase`: el verificador marcó la casilla de MDA-6 en el backlog. **No se hizo merge**: lo hace una persona del grupo después de revisar.
 **Depende de:** MDA-4, MDA-5 y MDA-4b. MDA-4b todavía hay que acordarla con el grupo.
+
+> **Atención, quien revisa:** `main` solo tiene MDA-1. Como MDA-2 a MDA-5 y MDA-4b no tienen merge, este PR las trae también: 65 commits (MDA-1 a MDA-6, MDA-4b y el kit de gates). `/siguiente-fase` pide frenar si la fase anterior tiene una rama sin mergear; seguimos porque la clase pidió llegar a MDA-6, y lo dejamos anotado acá. Si el grupo prefiere, se puede revisar por historia siguiendo los commits `MDA-n`.
 
 ## Resumen
 
@@ -21,9 +23,37 @@ Une el vencimiento de MDA-4 con el escalamiento de MDA-5:
   - El listado muestra primero los vencidos sin respuesta, del más atrasado al menos atrasado.
   - El listado acepta el filtro `?vencido=true` o `?vencido=false`.
 
-Decisiones de negocio del 2026-12-16. Decisiones técnicas D1 a D11 en [plan.md](plan.md). Sin dependencias nuevas.
+Decisiones de negocio del 2026-12-16, confirmadas por el grupo en la clase del 2026-12-18 (ver abajo). Decisiones técnicas D1 a D11 en [plan.md](plan.md). Sin dependencias nuevas.
 
-## Trazabilidad
+## Preguntas de la clase, respondidas por el grupo
+
+| Pregunta | Respuesta | Dónde queda |
+|---|---|---|
+| ¿Horas hábiles? | No. Horas corridas, sin horario de atención ni feriados, igual que el vencimiento de MDA-4. | Spec, «Confirmado por el grupo» y «Fuera de alcance» |
+| ¿Y el nivel 3? | Queda marcado como vencido y no sube más. No se avisa a nadie: las notificaciones siguen fuera de alcance. | Spec, criterio R7 |
+
+Ninguna respuesta cambia los criterios ni el código: confirman lo que ya estaba.
+
+## Gates
+
+Corridos en la máquina con el kit de la clase 4 (`.github/workflows/gates.yml`). En GitHub corren solos al abrir este PR.
+
+| Gate | Resultado local | Nota |
+|---|---|---|
+| Trazabilidad | ✅ «MDA-6: tachada, 12 criterios con test» | Ver desvío 3. |
+| Eval de los specs (umbral 70) | ✅ MDA-1, MDA-3, MDA-5 y MDA-6 con 100; MDA-2, MDA-4 y MDA-4b con 80 | MDA-6 empezó en 35: ver desvío 2. MDA-2, MDA-4 y MDA-4b pasan de 12 criterios, «conviene partir la fase». |
+| Tests | ✅ 239 passed | `python -m pytest -q` |
+| Lint (ruff, E, F y W sin E501) | ✅ | Encontró un import sin uso: ver desvío 4. |
+| Tests del kit | ✅ 23 passed | `evals/tests`, `gates/tests` y el verificador de cierre. |
+| Secretos (gitleaks) | ⏳ solo en GitHub | No hay gitleaks en la máquina. |
+
+## Desvíos del cierre
+
+1. **Formato del backlog.** El verificador y el gate buscan una casilla `- [ ]` con `MDA-n` en la misma línea. Nuestro backlog tiene cuatro casillas por fase sin la clave, así que el gate daba verde sin chequear nada. La línea «Criterio de finalización» de la fase 6 ahora nombra MDA-6 y enlaza el spec (paso 7 de `/siguiente-fase`). **Propuesta para el grupo:** aplicar el mismo formato a todas las fases.
+2. **Eval de specs.** Las líneas de trazabilidad `- R6: [tests/...]` se leían como criterios repetidos: MDA-6 sacaba 35 (y MDA-1 y MDA-3, 55). Pasaron a `- Tests de R6: [...]` en los tres specs. **Ningún criterio cambió.** El de MDA-1 es de otro integrante del grupo: el cambio es solo de formato.
+3. **Trazabilidad lee una fase de más.** La línea «Alcance» de la fase 6 dice «Depende de MDA-4 y MDA-5», y el gate la toma como una fase MDA-4. Hoy es solo un aviso; si se tacha, contaría mal.
+4. **Lint.** `tests/test_mda4_plazos.py` importaba `TestClient` sin usarlo desde MDA-4b T3. Se sacó.
+5. **La casilla se marca en este PR, antes del merge.** Es como funciona `/cerrar-fase`: queda en `[x]` en la rama y entra a `main` recién cuando el grupo aprueba el merge.
 
 Historia MDA-6 → Criterio R<n> → Test → Implementación → Commit → PR.
 
@@ -54,7 +84,11 @@ Historia MDA-6 → Criterio R<n> → Test → Implementación → Commit → PR.
 | T4 | `d5fab46` | MDA-6 T4: R6 escalar una sola vez y choque con escalamiento manual |
 | T5 | `46551ef` | MDA-6 T5: R8 revisor periodico de vencidos |
 | T6 | `efca410` | MDA-6 T6: R11 y R12 orden y filtro del listado |
-| T7 | commit `MDA-6 T7` en `Curso-IA-Agus` | MDA-6 T7: trazabilidad, cobertura y texto del PR |
+| T7 | `627d9a8` | MDA-6 T7: trazabilidad, cobertura y texto del PR |
+| Spec | `f2b22bf` | MDA-6: spec de SLA vencido con las respuestas del grupo |
+| Gates | `b4daafa` | Gates: kit de la clase 4 y skills de fase |
+| Gates | `07049cd` | Gates: corregir lo que encontraron lint y la eval de specs |
+| Cierre | último commit de la rama | MDA-6: cerrar fase |
 
 ## API nueva o modificada
 
@@ -100,7 +134,7 @@ No hay ruta para disparar la revisión: la hace el sistema solo.
 
 ## Calidad y seguridad
 
-- Linter y chequeo de tipos: no ejecutados. La constitución no los define.
+- Lint: ruff con las reglas del gate, en verde. Chequeo de tipos: no ejecutado; la constitución no lo define.
 - Sin secretos en el repositorio.
 - El revisor no tiene ruta HTTP: no se puede disparar desde afuera.
 
@@ -117,5 +151,7 @@ No hay ruta para disparar la revisión: la hace el sistema solo.
 - Confirmar el cambio en el orden del listado de MDA-1.
 - Probar `docker compose up` con PostgreSQL real, con `MESA_DE_AYUDA_MINUTOS_REVISION_SLA=1`. Crear un ticket crítico, modificar su plazo a 1 hora en la configuración y comprobar que, pasada la hora, sube a nivel 2 y aparece primero en el listado.
 - Revisar MDA-1 a MDA-5 antes, porque esta historia depende de ellas.
+- **Leer los tests, no solo los nombres:** los gates vinculan cada criterio con un test por su número (`test_r<n>_...`), y un `test_r3` de otra historia también cuenta. Que el test cubra el criterio lo confirma una persona.
+- Decidir los desvíos 1 a 3 de «Desvíos del cierre».
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

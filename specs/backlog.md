@@ -56,7 +56,7 @@ Historia: [MDA-6 SLA vencido: marcar y escalar](../README.md#mda-6-sla-vencido-m
 - [ ] Objetivo. Marcar un ticket con el SLA vencido y escalarlo.
 - [ ] Alcance. Marcar un ticket con el SLA vencido y escalarlo. Depende de MDA-4 y MDA-5.
 - [ ] Resultado esperado. Un ticket con el SLA vencido marcado y escalado.
-- [ ] Criterio de finalización de MDA-6. El comportamiento de la historia está hecho, cada criterio R tiene al menos un test y el cambio entra por Merge Request con revisión humana. → [spec](006-sla-vencido/spec.md)
+- [x] Criterio de finalización de MDA-6. El comportamiento de la historia está hecho, cada criterio R tiene al menos un test y el cambio entra por Merge Request con revisión humana. → [spec](006-sla-vencido/spec.md)
 
 ## Fase 7 — MDA-7: Reportes para operaciones
 
