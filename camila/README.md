@@ -17,10 +17,13 @@ La carpeta tiene tres partes:
 | MDA-1 Crear y consultar tickets | Título, cliente, categoría, prioridad y descripción obligatorios; listado del más reciente al más antiguo, con filtros y buscador; los tickets sobreviven a un reinicio. 12 criterios | [spec](historias/mda-1-crear-consultar/spec.md) · [simulación](historias/mda-1-crear-consultar/simulacion.html) ([online](https://claude.ai/artifact/VGMnVHnCk2cXWu1Jfyu52n)) |
 | MDA-2 Asignar y responder | El admin asigna los tickets que llegan; soporte reasigna solo los suyos; responde la persona asignada; estados abierto → asignado → respondido → finalizado. 12 criterios | [spec](historias/mda-2-asignar-responder/spec.md) · [ux-ui](historias/mda-2-asignar-responder/ux-ui.md) · [simulación](historias/mda-2-asignar-responder/simulacion.html) ([online](https://claude.ai/artifact/P3F1iVRdML7Z2NYkr8EGKB)) |
 | MDA-3 Cerrar tickets | Finaliza la persona asignada o el admin, con una resolución para el cliente. El admin puede reabrir. 11 criterios | [spec](historias/mda-3-cerrar/spec.md) · [ux-ui](historias/mda-3-cerrar/ux-ui.md) |
-| MDA-4 SLA por prioridad | Plazos de primera respuesta y de resolución por prioridad, en tiempo corrido y por configuración. 11 criterios | [spec](historias/mda-4-sla/spec.md) · [ux-ui](historias/mda-4-sla/ux-ui.md) |
+| MDA-4 SLA por prioridad | Plazos de primera respuesta y de resolución por prioridad, por configuración. Desde el 2026-12-18 cuentan en horario hábil (MDA-10). 11 criterios | [spec](historias/mda-4-sla/spec.md) · [ux-ui](historias/mda-4-sla/ux-ui.md) |
 | MDA-5 Escalar de nivel | Cada persona de soporte tiene un nivel. Escala la persona asignada o el admin; el admin baja; alguien del nivel nuevo toma el ticket. 12 criterios | [spec](historias/mda-5-escalar/spec.md) · [ux-ui](historias/mda-5-escalar/ux-ui.md) |
 | MDA-6 SLA vencido | Marca el ticket y avisa al admin. No escala solo: lo decide una persona. 11 criterios | [spec](historias/mda-6-sla-vencido/spec.md) · [ux-ui](historias/mda-6-sla-vencido/ux-ui.md) |
 | MDA-7 Reportes | Abiertos por nivel y cumplimiento de SLA, para el rol nuevo operaciones. 10 criterios | [spec](historias/mda-7-reportes/spec.md) · [ux-ui](historias/mda-7-reportes/ux-ui.md) |
+| MDA-8 Línea de tiempo y notas (nueva) | Notas internas del equipo y tiempo por etapa del ticket. 11 criterios | [spec](historias/mda-8-linea-de-tiempo/spec.md) · [ux-ui](historias/mda-8-linea-de-tiempo/ux-ui.md) |
+| MDA-9 Esperando al cliente (nueva) | Pausa el plazo de resolución mientras se espera al cliente, con motivo y un máximo de 3 días hábiles. 12 criterios | [spec](historias/mda-9-espera-cliente/spec.md) · [ux-ui](historias/mda-9-espera-cliente/ux-ui.md) |
+| MDA-10 Horario hábil (nueva) | Los plazos cuentan de lunes a viernes de 9 a 18; urgente con guardia, a confirmar con Martín. 8 criterios | [spec](historias/mda-10-horario-habil/spec.md) · [ux-ui](historias/mda-10-horario-habil/ux-ui.md) |
 
 ## Clases
 
