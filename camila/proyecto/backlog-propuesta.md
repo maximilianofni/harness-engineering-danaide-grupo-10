@@ -8,6 +8,7 @@
 > 2. **Dos historias nuevas:** Usuarios y roles (antes de MDA-2) y Avisos por mail (después de MDA-2).
 > 3. **MDA-2 partida en dos:** 2a Asignar y reasignar, y 2b Responder.
 > 4. **MDA-3 aclara que "cerrar" y "finalizar" son lo mismo.**
+> 5. **Tres historias nuevas (2026-12-18):** MDA-10 Horario hábil, MDA-8 Línea de tiempo y notas internas, y MDA-9 Esperando al cliente. Los números son propuestos: estas historias no están en el backlog del curso.
 
 Fases en el orden de [README.md](../../README.md). La casilla sigue en `[ ]` mientras la fase no está cerrada. Escribir el spec no la marca. Una fase está cerrada cuando su comportamiento está hecho, cada criterio R tiene al menos un test y el cambio entró por Merge Request con revisión humana.
 
@@ -22,6 +23,9 @@ No hay URL de Jira en el encargo. La trazabilidad apunta al ancla de la historia
 - [ ] **Avisos por mail** (historia nueva). Mail a la persona de soporte cuando se le asigna un ticket. Spec: a escribir.
 - [ ] **MDA-3 Cerrar (finalizar) tickets.** Incluye la resolución final para el cliente y reabrir. Spec: [borrador](../historias/mda-3-cerrar/spec.md). Historia: [MDA-3](../../README.md#mda-3-cerrar-tickets).
 - [ ] **MDA-4 SLA por prioridad.** Usa la fecha de primera respuesta de MDA-2b. Spec: [borrador](../historias/mda-4-sla/spec.md). Historia: [MDA-4](../../README.md#mda-4-sla-por-prioridad).
+- [ ] **MDA-10 Horario hábil** (historia nueva). Los plazos corren solo en horario hábil; reemplaza el tiempo corrido de MDA-4. Spec: [borrador](../historias/mda-10-horario-habil/spec.md).
 - [ ] **MDA-5 Escalar de nivel (1, 2 y 3).** Spec: [borrador](../historias/mda-5-escalar/spec.md). Historia: [MDA-5](../../README.md#mda-5-escalar-de-nivel-1-2-y-3).
 - [ ] **MDA-6 SLA vencido: marcar y avisar.** Depende de MDA-4 y MDA-5. Spec: [borrador](../historias/mda-6-sla-vencido/spec.md). Historia: [MDA-6](../../README.md#mda-6-sla-vencido-marcar-y-escalar).
 - [ ] **MDA-7 Reportes para operaciones.** Spec: [borrador](../historias/mda-7-reportes/spec.md). Historia: [MDA-7](../../README.md#mda-7-reportes-para-operaciones).
+- [ ] **MDA-8 Línea de tiempo y notas internas** (historia nueva). Notas que solo ve el equipo y tiempo por etapa. Spec: [borrador](../historias/mda-8-linea-de-tiempo/spec.md).
+- [ ] **MDA-9 Esperando al cliente** (historia nueva). Pausa el plazo de resolución mientras se espera al cliente. Depende de MDA-10. Spec: [borrador](../historias/mda-9-espera-cliente/spec.md).

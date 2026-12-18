@@ -13,7 +13,7 @@ Cada ticket tiene dos compromisos de tiempo (SLA), según su prioridad:
 - **Primera respuesta:** cuánto puede tardar la primera respuesta al cliente (MDA-2).
 - **Resolución:** cuánto puede tardar en quedar `finalizado` (MDA-3).
 
-Los plazos corren en **tiempo corrido**, todos los días a toda hora, desde que se crea el ticket. Vienen de la configuración, para poder cambiarlos sin tocar el código. Los valores iniciales propuestos son:
+Los plazos corren desde que se crea el ticket y **solo en horario hábil**, según [MDA-10](../mda-10-horario-habil/spec.md) (cambio del 2026-12-18: antes eran en tiempo corrido). El plazo de resolución se detiene mientras se espera al cliente ([MDA-9](../mda-9-espera-cliente/spec.md)). Vienen de la configuración, para poder cambiarlos sin tocar el código. Los valores iniciales propuestos son:
 
 | Prioridad | Primera respuesta | Resolución |
 |---|---|---|
@@ -48,7 +48,7 @@ para ajustarlos sin cambiar el código.
 
 - R1. Cuando el sistema registra un ticket, el sistema deberá calcular su vencimiento de primera respuesta sumando a la fecha y hora de creación el plazo de primera respuesta de su prioridad.
 - R2. Cuando el sistema registra un ticket, el sistema deberá calcular su vencimiento de resolución sumando a la fecha y hora de creación el plazo de resolución de su prioridad.
-- R3. El sistema deberá contar los plazos en tiempo corrido, sin descontar noches, fines de semana ni feriados.
+- R3. El sistema deberá contar los plazos según el horario hábil de MDA-10.
 - R4. El sistema deberá tomar los plazos de cada prioridad de la configuración.
 
 ### Evaluar el cumplimiento
@@ -78,7 +78,7 @@ para ajustarlos sin cambiar el código.
 Respondidas por Cami (2026-12-11):
 
 - Plazos: la escala corta de la tabla, cargada por configuración (R4).
-- Tiempo: corrido, 24×7 (R3).
+- Tiempo: en horario hábil, según MDA-10 (R3). El 2026-12-11 había elegido tiempo corrido; lo cambié el 2026-12-18 porque con tiempo corrido los plazos vencen de noche y los fines de semana, cuando nadie trabaja.
 
 Propuestas mías, para confirmar con el grupo:
 

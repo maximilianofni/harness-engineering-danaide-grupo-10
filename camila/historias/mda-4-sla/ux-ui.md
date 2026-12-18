@@ -42,4 +42,4 @@ En la bandeja, una opción de orden: **"Vence antes"**. Para trabajar sirve más
 ## Riesgos de experiencia
 
 - **Ansiedad por el reloj.** Si todo está en rojo, nada es urgente. Por eso solo se resalta lo que está por vencer.
-- **El tiempo corrido castiga los fines de semana.** Un ticket de prioridad baja creado un viernes a la noche vence el miércoles siguiente, aunque nadie trabaje el fin de semana. Conviene explicárselo a soporte; si molesta, el horario hábil va en otra historia.
+- **El tiempo corrido castigaba los fines de semana.** Un ticket de prioridad baja creado un viernes a la noche vencía el sábado. Lo resuelve [MDA-10](../mda-10-horario-habil/ux-ui.md): los plazos corren solo en horario hábil.
