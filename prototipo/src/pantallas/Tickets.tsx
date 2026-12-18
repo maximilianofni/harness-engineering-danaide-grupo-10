@@ -10,7 +10,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from ".
 import { Tabs, TabsList, TabsTrigger } from "../components/ui/tabs";
 import { Encabezado } from "../components/marco";
 import { Avatar } from "../components/avatar";
-import { InsigniaEstado, InsigniaNivel, InsigniaPrioridad, InsigniaVencido } from "../components/insignias";
+import { InsigniaEstado, InsigniaNivel, InsigniaPrioridad } from "../components/insignias";
 import { cn } from "../lib/utils";
 import {
   ETIQUETA_PRIORIDAD,
@@ -174,9 +174,8 @@ export function Tickets() {
                       <InsigniaPrioridad prioridad={t.prioridad} />
                       {nivel(t) > 1 && <InsigniaNivel nivel={nivel(t)} />}
                       {estado(t) === "cerrado" && <InsigniaEstado estado="cerrado" />}
-                      {urgente && <InsigniaVencido />}
                     </div>
-                    <p className={cn("text-xs", vencido ? "text-red-700 dark:text-red-300" : "text-muted-foreground")}>
+                    <p className={cn("text-xs", vencido ? "text-red-700 dark:text-red-300" : "text-muted-foreground", urgente && "font-semibold")}>
                       {textoVencimiento(t, momento)}
                     </p>
                   </a>
@@ -232,16 +231,16 @@ export function Tickets() {
                       <InsigniaEstado estado={estado(t)} />
                     </TableCell>
                     <TableCell className="min-w-44">
-                      {urgente ? (
-                        <div className="space-y-1">
-                          <InsigniaVencido />
-                          <p className="text-xs text-red-700 dark:text-red-300">{textoVencimiento(t, momento)}</p>
-                        </div>
-                      ) : (
-                        <span className={cn("text-sm", vencido ? "text-red-700 dark:text-red-300" : "text-muted-foreground")}>
-                          {textoVencimiento(t, momento)}
-                        </span>
-                      )}
+                      {/* Una sola línea, centrada como los badges de Estado y Nivel; el rojo marca el vencido. */}
+                      <span
+                        className={cn(
+                          "whitespace-nowrap text-sm",
+                          vencido ? "text-red-700 dark:text-red-300" : "text-muted-foreground",
+                          urgente && "font-semibold",
+                        )}
+                      >
+                        {textoVencimiento(t, momento)}
+                      </span>
                     </TableCell>
                     <TableCell>
                       <ChevronRight className="size-4 text-muted-foreground" aria-hidden />
