@@ -88,4 +88,4 @@ Origen: [MDA-3 Cerrar tickets](../../README.md#mda-3-cerrar-tickets). El actor e
 - Tests: cada `R<n>` tiene al menos un test. Detalle en [pr.md](pr.md#trazabilidad).
   - R1 a R6: [tests/test_mda3_cerrar.py](../../tests/test_mda3_cerrar.py).
   - R7 y R8: [tests/test_mda3_despues_del_cierre.py](../../tests/test_mda3_despues_del_cierre.py).
-  - R9: [tests/test_mda3_t1_base.py](../../tests/test_mda3_t1_base.py) y [tests/test_mda3_cerrar.py](../../tests/test_mda3_cerrar.py).
+  - Tests de R9: [tests/test_mda3_t1_base.py](../../tests/test_mda3_t1_base.py) y [tests/test_mda3_cerrar.py](../../tests/test_mda3_cerrar.py).

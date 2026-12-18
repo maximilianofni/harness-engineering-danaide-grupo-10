@@ -11,7 +11,6 @@ from datetime import timedelta
 
 import pytest
 from conftest import INICIO, con_sesion
-from fastapi.testclient import TestClient
 
 from mesa_de_ayuda.app import create_app
 

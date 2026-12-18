@@ -98,6 +98,6 @@ No quedan preguntas abiertas de negocio. Quedan para el plan, a revisar por el g
   - R8 (configuración) y R10: [tests/test_mda6_t1_base.py](../../tests/test_mda6_t1_base.py).
   - R1 a R3 y R10: [tests/test_mda6_marca.py](../../tests/test_mda6_marca.py).
   - R4, R5, R7 y R9: [tests/test_mda6_escalar_vencidos.py](../../tests/test_mda6_escalar_vencidos.py).
-  - R6: [tests/test_mda6_una_sola_vez.py](../../tests/test_mda6_una_sola_vez.py).
-  - R8: [tests/test_mda6_revisor.py](../../tests/test_mda6_revisor.py).
+  - Tests de R6: [tests/test_mda6_una_sola_vez.py](../../tests/test_mda6_una_sola_vez.py).
+  - Tests de R8: [tests/test_mda6_revisor.py](../../tests/test_mda6_revisor.py).
   - R11 y R12: [tests/test_mda6_listado.py](../../tests/test_mda6_listado.py).
